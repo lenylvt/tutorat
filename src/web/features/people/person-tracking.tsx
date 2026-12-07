@@ -1,0 +1,120 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+
+import { api } from "@/web/lib/api";
+import { call } from "@/web/lib/api-call";
+import { auditLabel } from "@/web/lib/audit-labels";
+import { formatDateTime, formatShortDay } from "@/web/lib/format";
+import { Section } from "@/web/lib/screen/section";
+import { toastError } from "@/web/lib/toast-error";
+import { Badge } from "@/web/lib/ui/badge";
+import { Button } from "@/web/lib/ui/button";
+
+import type { PersonFile } from "./people-queries";
+import { Nothing } from "./nothing";
+
+function Suspensions({ file }: { file: PersonFile }) {
+  const queryClient = useQueryClient();
+
+  const lift = useMutation({
+    mutationFn: async (suspensionId: string) =>
+      call(
+        api.api.team.people[":id"].suspensions[":suspensionId"].lift.$post({
+          param: { id: file.person.id, suspensionId },
+        }),
+      ),
+    onError: (error) => toastError(error),
+    onSettled: async () => queryClient.invalidateQueries({ queryKey: ["team", "people"] }),
+  });
+
+  return (
+    <Section isFlush title="Suspensions">
+      {file.suspensions.length === 0 && <Nothing>Aucune suspension.</Nothing>}
+      {file.suspensions.map(({ suspension, createdByName }) => (
+        <div className="flex flex-col gap-1 px-4 py-3" key={suspension.id}>
+          <span className="flex flex-wrap items-center gap-2">
+            <Badge variant={suspension.liftedAt ? "secondary" : "warning"}>
+              {suspension.kind === "blocked" ? "Blocage" : "Suspension"}
+              {suspension.endsOn && ` jusqu’au ${formatShortDay(suspension.endsOn)}`}
+            </Badge>
+            <span className="text-muted-foreground text-sm">
+              par {createdByName} · {formatDateTime(suspension.createdAt)}
+              {suspension.liftedAt && " · levée"}
+            </span>
+          </span>
+          <p>Raison interne : {suspension.internalReason}</p>
+          <p className="text-muted-foreground">Message : {suspension.messageToUser}</p>
+          {!suspension.liftedAt && (
+            <Button
+              className="self-start"
+              onClick={() => lift.mutate(suspension.id)}
+              size="sm"
+              variant="outline"
+            >
+              Lever la suspension
+            </Button>
+          )}
+        </div>
+      ))}
+    </Section>
+  );
+}
+
+/** What the team watches: suspensions, cancellations, written reports and its own actions. */
+export function PersonTracking({ file }: { file: PersonFile }) {
+  return (
+    <div className="grid items-start gap-5 lg:grid-cols-2">
+      <Suspensions file={file} />
+      <Section isFlush title="Annulations">
+        {file.cancellations.length === 0 && <Nothing>Aucune annulation.</Nothing>}
+        {file.cancellations.map((cancellation) => (
+          <div className="flex flex-col px-4 py-2.5" key={cancellation.id}>
+            <span>
+              {formatDateTime(cancellation.createdAt)}
+              {cancellation.lessonId && (
+                <>
+                  {" · "}
+                  <Link
+                    className="underline-offset-4 hover:underline"
+                    params={{ lessonId: cancellation.lessonId }}
+                    to="/seances/$lessonId"
+                  >
+                    la séance
+                  </Link>
+                </>
+              )}
+            </span>
+            {cancellation.note && (
+              <span className="text-muted-foreground">« {cancellation.note} »</span>
+            )}
+          </div>
+        ))}
+      </Section>
+      <Section isFlush title="Signalements écrits">
+        {file.reports.length === 0 && <Nothing>Aucun signalement.</Nothing>}
+        {file.reports.map((report) => (
+          <div className="flex flex-col px-4 py-2.5" key={report.id}>
+            <span className="text-muted-foreground text-sm">
+              {formatDateTime(report.createdAt)}
+            </span>
+            <p className="whitespace-pre-wrap">{report.body}</p>
+          </div>
+        ))}
+      </Section>
+      <Section isFlush title="Journal de l’équipe">
+        {file.journal.length === 0 && <Nothing>Aucune action de l’équipe.</Nothing>}
+        {file.journal.map(({ entry, actorName }) => (
+          <div className="flex items-center justify-between gap-2 px-4 py-2.5" key={entry.id}>
+            <span>
+              {auditLabel(entry.action)}
+              {actorName && <span className="text-muted-foreground"> · {actorName}</span>}
+            </span>
+            <span className="shrink-0 text-muted-foreground text-sm">
+              {formatDateTime(entry.createdAt)}
+            </span>
+          </div>
+        ))}
+      </Section>
+    </div>
+  );
+}
