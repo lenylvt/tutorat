@@ -73,7 +73,6 @@ export function createAuth({ env, db, baseURL, onMagicLink }: AuthOptions) {
             to: email,
             subject: "Votre lien de connexion au tutorat",
             ...renderMail({
-              appUrl: env.APP_URL,
               heading: "Votre lien de connexion",
               paragraphs: [
                 "Touchez le bouton pour vous connecter au tutorat. Le lien reste valable 30 minutes.",

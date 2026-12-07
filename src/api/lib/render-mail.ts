@@ -1,5 +1,4 @@
 type MailContent = {
-  appUrl: string;
   heading: string;
   paragraphs: ReadonlyArray<string>;
   action?: { label: string; url: string };
@@ -42,8 +41,6 @@ function renderAction(action: { label: string; url: string }) {
 }
 
 function renderHtml(content: MailContent) {
-  const logoUrl = escapeHtml(new URL("/icons/icon-192.png", content.appUrl).href);
-
   const paragraphs = content.paragraphs
     .map(
       (paragraph) =>
@@ -70,10 +67,7 @@ function renderHtml(content: MailContent) {
   <tr><td align="center" style="padding:32px 16px">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px">
       <tr><td style="padding:0 8px 16px">
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-          <td style="padding-right:10px"><img src="${logoUrl}" width="32" height="32" alt="" style="display:block;border-radius:8px"></td>
-          <td style="font-family:${FONT};font-size:15px;line-height:20px;font-weight:600;color:${COLOR.foreground}">Tutorat</td>
-        </tr></table>
+        <p style="margin:0;font-family:${FONT};font-size:15px;line-height:20px;font-weight:600;color:${COLOR.foreground}">Tutorat</p>
       </td></tr>
       <tr><td style="background:${COLOR.card};border-radius:24px;padding:32px 28px">
         <h1 style="margin:0 0 12px;font-family:${FONT};font-size:22px;line-height:28px;font-weight:600;color:${COLOR.foreground}">${escapeHtml(content.heading)}</h1>

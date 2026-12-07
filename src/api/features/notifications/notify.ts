@@ -59,7 +59,6 @@ async function deliver(
         to: user.email,
         subject: content.title,
         ...renderMail({
-          appUrl: env.APP_URL,
           heading: content.title,
           paragraphs: [content.body],
           action: {
