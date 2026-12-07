@@ -5,6 +5,7 @@ import { useSession, useViewer } from "@/web/features/session";
 import { Alert, AlertDescription, AlertTitle } from "@/web/lib/ui/alert";
 
 import { ChromeColor } from "./chrome-color";
+import { HistoryButtons } from "./history-buttons";
 import { NavDrawer } from "./nav-drawer";
 import { NavList } from "./nav-list";
 import { NotificationsDrawer } from "./notifications-drawer";
@@ -55,7 +56,10 @@ export function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="pt-[env(safe-area-inset-top)]">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-2 py-1.5">
-            <ProfileMenu />
+            <div className="flex min-w-0 items-center gap-1">
+              <HistoryButtons />
+              <ProfileMenu />
+            </div>
             <NotificationsDrawer />
           </div>
         </header>
