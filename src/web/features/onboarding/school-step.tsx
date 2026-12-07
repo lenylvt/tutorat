@@ -1,6 +1,6 @@
 import { useForm } from "@tanstack/react-form";
 
-import { LEVEL_LABELS } from "@/shared/levels";
+import { LEVEL_LABELS, TRACK_LABELS, hasTrack } from "@/shared/levels";
 import { schoolProfileSchema } from "@/shared/me";
 import { useSchool, useSession, useViewer } from "@/web/features/session";
 import { ChoiceSelect } from "@/web/lib/controls/choice-select";
@@ -21,7 +21,12 @@ const LEVEL_OPTIONS = (["2nde", "1re", "tle"] as const).map((value) => ({
   label: LEVEL_LABELS[value],
 }));
 
-/** Level, class and displayed name; terminales can offer to tutor. */
+const TRACK_OPTIONS = (["generale", "stmg"] as const).map((value) => ({
+  value,
+  label: TRACK_LABELS[value],
+}));
+
+/** Level, voie, class and displayed name; terminales can offer to tutor. */
 export function SchoolStep({ onDone }: { onDone: () => void }) {
   const viewer = useViewer();
   const { features } = useSession();
@@ -30,7 +35,7 @@ export function SchoolStep({ onDone }: { onDone: () => void }) {
 
   const defaultValues: SchoolProfile = {
     level: viewer.level === "alumni" || viewer.level === null ? "2nde" : viewer.level,
-    track: viewer.track,
+    track: viewer.track ?? "generale",
     classId: viewer.classId ?? "",
     name: viewer.name,
     wantsToTutor: viewer.tutorStatus !== "none",
@@ -42,7 +47,10 @@ export function SchoolStep({ onDone }: { onDone: () => void }) {
     onSubmit: async ({ value }) => {
       const schoolClass = school.classes.find((candidate) => candidate.id === value.classId);
 
-      await save.mutateAsync({ ...value, track: schoolClass?.track ?? null });
+      await save.mutateAsync({
+        ...value,
+        track: hasTrack(value.level) ? (schoolClass?.track ?? value.track) : null,
+      });
 
       onDone();
     },
@@ -77,7 +85,32 @@ export function SchoolStep({ onDone }: { onDone: () => void }) {
           )}
         </form.Field>
         <form.Subscribe selector={(state) => state.values.level}>
-          {(level) => (
+          {(level) =>
+            hasTrack(level) && (
+              <form.Field name="track">
+                {(field) => (
+                  <div className="flex flex-col gap-2">
+                    <Label>Voie</Label>
+                    <Segmented
+                      label="Voie"
+                      onChange={(track) => {
+                        field.handleChange(track);
+
+                        form.setFieldValue("classId", "");
+                      }}
+                      options={TRACK_OPTIONS}
+                      value={field.state.value ?? "generale"}
+                    />
+                  </div>
+                )}
+              </form.Field>
+            )
+          }
+        </form.Subscribe>
+        <form.Subscribe
+          selector={(state) => ({ level: state.values.level, track: state.values.track })}
+        >
+          {({ level, track }) => (
             <form.Field name="classId">
               {(field) => {
                 const message = field.state.meta.isTouched
@@ -85,7 +118,15 @@ export function SchoolStep({ onDone }: { onDone: () => void }) {
                   : undefined;
 
                 const options = school.classes
-                  .filter((schoolClass) => schoolClass.level === level && schoolClass.active)
+                  .filter(
+                    (schoolClass) =>
+                      schoolClass.level === level &&
+                      schoolClass.active &&
+                      // A class with no voie is mixed: it fits both.
+                      (!hasTrack(level) ||
+                        schoolClass.track === null ||
+                        schoolClass.track === track),
+                  )
                   .map((schoolClass) => ({ value: schoolClass.id, label: schoolClass.name }));
 
                 return (

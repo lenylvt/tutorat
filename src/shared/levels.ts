@@ -11,7 +11,16 @@ export const LEVEL_LABELS = {
   alumni: "Ancien élève",
 } satisfies Record<Level, string>;
 
-export const TRACK_LABELS = { generale: "Générale", stmg: "STMG" } satisfies Record<Track, string>;
+// "stmg" is the lycée's voie technologique; the label names the voie, as pupils say it.
+export const TRACK_LABELS = { generale: "Générale", stmg: "Technologique" } satisfies Record<
+  Track,
+  string
+>;
+
+/** Only première and terminale split into voies. */
+export function hasTrack(level: Level | null) {
+  return level === "1re" || level === "tle";
+}
 
 export const NEXT_LEVEL = {
   "2nde": "1re",
