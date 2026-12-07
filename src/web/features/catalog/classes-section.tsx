@@ -4,6 +4,7 @@ import { LEVEL_LABELS, TRACK_LABELS } from "@/shared/levels";
 import type { School } from "@/web/features/session";
 import { Section } from "@/web/lib/screen/section";
 import { SortableList } from "@/web/lib/controls/sortable-list";
+import { DeleteButton } from "@/web/lib/controls/delete-button";
 import { Button } from "@/web/lib/ui/button";
 
 import { ActiveSwitch } from "./active-switch";
@@ -19,7 +20,7 @@ export function ClassesSection({
   classes: Array<SchoolClass>;
   canEdit: boolean;
 }) {
-  const { create, update, order } = useClassMutations();
+  const { create, update, order, remove } = useClassMutations();
 
   function row(schoolClass: SchoolClass) {
     const draft = {
@@ -44,6 +45,15 @@ export function ClassesSection({
         {canEdit && (
           <ClassDialog
             initial={draft}
+            deleteAction={
+              <DeleteButton
+                className="sm:mr-auto"
+                consequence="Ses élèves gardent leur compte mais n’ont plus de classe : ils en choisiront une dans leur profil."
+                label="Supprimer la classe"
+                onConfirm={() => remove.mutate(schoolClass.id)}
+                question={`Supprimer ${schoolClass.name} ?`}
+              />
+            }
             onSave={(next) => update.mutate({ id: schoolClass.id, ...next })}
             submitLabel="Enregistrer"
             title={`Modifier ${schoolClass.name}`}

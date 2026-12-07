@@ -26,6 +26,8 @@ type ChapterDialogProps = {
   triggerLabel: ReactNode;
   initial: ChapterDraft;
   onSave: (draft: ChapterDraft) => void;
+  /** Shown on the left of the footer when editing: a DeleteButton. */
+  deleteAction?: ReactNode;
 };
 
 /** Adds or renames a chapter of the subject and level on screen. */
@@ -36,6 +38,7 @@ export function ChapterDialog({
   triggerLabel,
   initial,
   onSave,
+  deleteAction,
 }: ChapterDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState(initial);
@@ -98,6 +101,7 @@ export function ChapterDialog({
             </Field>
           </DialogPanel>
           <DialogFooter>
+            {deleteAction}
             <DialogClose render={<Button variant="ghost" />}>Annuler</DialogClose>
             <Button type="submit">{submitLabel}</Button>
           </DialogFooter>

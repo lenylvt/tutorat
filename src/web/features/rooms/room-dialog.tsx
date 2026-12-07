@@ -35,6 +35,8 @@ type RoomDialogProps = {
   triggerLabel: ReactNode;
   initial?: RoomDraft;
   onSave: (draft: RoomDraft) => void;
+  /** Shown on the left of the footer when editing: a DeleteButton. */
+  deleteAction?: ReactNode;
 };
 
 export function RoomDialog({
@@ -44,6 +46,7 @@ export function RoomDialog({
   triggerLabel,
   initial = EMPTY_ROOM,
   onSave,
+  deleteAction,
 }: RoomDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState<RoomDraft>(initial);
@@ -137,6 +140,7 @@ export function RoomDialog({
             </Field>
           </DialogPanel>
           <DialogFooter>
+            {deleteAction}
             <DialogClose render={<Button variant="ghost" />}>Annuler</DialogClose>
             <Button type="submit">{submitLabel}</Button>
           </DialogFooter>

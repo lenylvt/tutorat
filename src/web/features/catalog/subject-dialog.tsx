@@ -36,6 +36,8 @@ type SubjectDialogProps = {
   triggerLabel: ReactNode;
   initial?: SubjectDraft;
   onSave: (draft: SubjectDraft) => void;
+  /** Shown on the left of the footer when editing: a DeleteButton. */
+  deleteAction?: ReactNode;
 };
 
 /** One form for adding and renaming a subject: the draft resets each time it opens. */
@@ -46,6 +48,7 @@ export function SubjectDialog({
   triggerLabel,
   initial = EMPTY_SUBJECT,
   onSave,
+  deleteAction,
 }: SubjectDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState<SubjectDraft>(initial);
@@ -114,6 +117,7 @@ export function SubjectDialog({
             </Label>
           </DialogPanel>
           <DialogFooter>
+            {deleteAction}
             <DialogClose render={<Button variant="ghost" />}>Annuler</DialogClose>
             <Button type="submit">{submitLabel}</Button>
           </DialogFooter>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import type { School } from "@/web/features/session";
+import { DeleteButton } from "@/web/lib/controls/delete-button";
 import { Section } from "@/web/lib/screen/section";
 import { Button } from "@/web/lib/ui/button";
 import { Input } from "@/web/lib/ui/input";
@@ -15,7 +16,7 @@ export function LanguagesSection({
   languages: School["languages"];
   canEdit: boolean;
 }) {
-  const { create, update } = useLanguageMutations();
+  const { create, update, remove } = useLanguageMutations();
   const [name, setName] = useState("");
 
   return (
@@ -38,6 +39,15 @@ export function LanguagesSection({
             label={language.name}
             onChange={(active) => update.mutate({ id: language.id, name: language.name, active })}
           />
+          {canEdit && (
+            <DeleteButton
+              consequence="Les élèves qui l’avaient déclarée ne l’ont plus dans leur profil."
+              isIconOnly
+              label={`Supprimer ${language.name}`}
+              onConfirm={() => remove.mutate(language.id)}
+              question={`Supprimer ${language.name} ?`}
+            />
+          )}
         </div>
       ))}
       {canEdit && (

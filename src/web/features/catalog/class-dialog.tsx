@@ -41,6 +41,8 @@ type ClassDialogProps = {
   triggerLabel: ReactNode;
   initial?: ClassDraft;
   onSave: (draft: ClassDraft) => void;
+  /** Shown on the left of the footer when editing: a DeleteButton. */
+  deleteAction?: ReactNode;
 };
 
 export function ClassDialog({
@@ -50,6 +52,7 @@ export function ClassDialog({
   triggerLabel,
   initial = EMPTY_CLASS,
   onSave,
+  deleteAction,
 }: ClassDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState<ClassDraft>(initial);
@@ -134,6 +137,7 @@ export function ClassDialog({
             </Field>
           </DialogPanel>
           <DialogFooter>
+            {deleteAction}
             <DialogClose render={<Button variant="ghost" />}>Annuler</DialogClose>
             <Button type="submit">{submitLabel}</Button>
           </DialogFooter>

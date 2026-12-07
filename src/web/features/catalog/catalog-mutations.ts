@@ -57,7 +57,15 @@ export function useSubjectMutations() {
     (current, ids) => ({ ...current, subjects: byPosition(reorder(current.subjects, ids)) }),
   );
 
-  return { create, update, order };
+  const remove = useCatalogMutation(
+    async (id: string) => call(catalog.subjects[":id"].$delete({ param: { id } })),
+    (current, id) => ({
+      subjects: current.subjects.filter((subject) => subject.id !== id),
+      chapters: current.chapters.filter((chapter) => chapter.subjectId !== id),
+    }),
+  );
+
+  return { create, update, order, remove };
 }
 
 /** Create, edit and reorder chapters, within one subject and level. */
@@ -95,5 +103,13 @@ export function useChapterMutations() {
     (current, ids) => ({ ...current, chapters: byPosition(reorder(current.chapters, ids)) }),
   );
 
-  return { create, update, order };
+  const remove = useCatalogMutation(
+    async (id: string) => call(catalog.chapters[":id"].$delete({ param: { id } })),
+    (current, id) => ({
+      ...current,
+      chapters: current.chapters.filter((chapter) => chapter.id !== id),
+    }),
+  );
+
+  return { create, update, order, remove };
 }

@@ -1,5 +1,6 @@
 import { count, eq } from "drizzle-orm";
 import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
 
 import {
   allowedEmails,
@@ -8,6 +9,7 @@ import {
   languages,
   periods,
   schoolYears,
+  users,
 } from "../../../shared/db/schema";
 import { schoolYearSchema, holidaySchema, periodsSchema } from "../../../shared/team/calendar";
 import {
@@ -125,6 +127,31 @@ export const teamSchoolDataRoutes = new Hono<AppEnv>()
 
     return c.json(holiday);
   })
+  .delete("/years/:id", async (c) => {
+    const viewer = requireAdministrator(c);
+    const db = c.get("db");
+    const id = c.req.param("id");
+
+    const [year] = await db.select().from(schoolYears).where(eq(schoolYears.id, id));
+
+    if (year?.isCurrent) {
+      throw new HTTPException(409, {
+        message: "C’est l’année en cours : choisissez-en une autre avant de la supprimer.",
+      });
+    }
+
+    // Its holidays go with it (cascade).
+    await db.delete(schoolYears).where(eq(schoolYears.id, id));
+
+    await audit(db, viewer.id, {
+      action: "year.delete",
+      targetType: "year",
+      targetId: id,
+      before: year,
+    });
+
+    return c.body(null, 204);
+  })
   .delete("/holidays/:id", async (c) => {
     const viewer = requireAdministrator(c);
     const db = c.get("db");
@@ -204,6 +231,25 @@ export const teamSchoolDataRoutes = new Hono<AppEnv>()
 
     return c.json(updated);
   })
+  .delete("/classes/:id", async (c) => {
+    const viewer = requireAdministrator(c);
+    const db = c.get("db");
+    const id = c.req.param("id");
+
+    // Pupils keep their account and level; they pick a class again from their profile.
+    await db.update(users).set({ classId: null }).where(eq(users.classId, id));
+
+    const [before] = await db.delete(classes).where(eq(classes.id, id)).returning();
+
+    await audit(db, viewer.id, {
+      action: "class.delete",
+      targetType: "class",
+      targetId: id,
+      before,
+    });
+
+    return c.body(null, 204);
+  })
   .put("/classes/order", validate("json", reorderSchema), async (c) => {
     requireAdministrator(c);
 
@@ -253,6 +299,22 @@ export const teamSchoolDataRoutes = new Hono<AppEnv>()
     });
 
     return c.json(language);
+  })
+  .delete("/languages/:id", async (c) => {
+    const viewer = requireAdministrator(c);
+    const db = c.get("db");
+    const id = c.req.param("id");
+
+    const [before] = await db.delete(languages).where(eq(languages.id, id)).returning();
+
+    await audit(db, viewer.id, {
+      action: "language.delete",
+      targetType: "language",
+      targetId: id,
+      before,
+    });
+
+    return c.body(null, 204);
   })
   .get("/allowlist", async (c) => {
     requireAdministrator(c);

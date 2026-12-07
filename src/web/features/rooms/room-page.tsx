@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { PencilIcon } from "lucide-react";
 
 import { canAdminister } from "@/shared/roles";
 import { LessonRow } from "@/web/features/lessons";
 import { useViewer } from "@/web/features/session";
+import { DeleteButton } from "@/web/lib/controls/delete-button";
 import { Page } from "@/web/lib/screen/page";
 import { Section } from "@/web/lib/screen/section";
 import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
@@ -19,7 +21,8 @@ import { roomQuery, useRoomMutations } from "./room-queries";
 export function RoomPage({ roomId }: { roomId: string }) {
   const file = useQuery(roomQuery(roomId));
   const canEdit = canAdminister(useViewer().roles);
-  const { update } = useRoomMutations();
+  const { update, remove } = useRoomMutations();
+  const navigate = useNavigate();
   const room = file.data?.room;
 
   return (
@@ -61,6 +64,16 @@ export function RoomPage({ roomId }: { roomId: string }) {
                   Modifier
                 </>
               }
+            />
+            <DeleteButton
+              consequence="Ses séances à venir n’ont plus de salle et sont à replacer dans le planning. « Fermer la salle » la garde pour plus tard."
+              label="Supprimer"
+              onConfirm={() => {
+                remove.mutate(room.id);
+
+                void navigate({ to: "/equipe/salles" });
+              }}
+              question={`Supprimer ${room.name} ?`}
             />
           </>
         )

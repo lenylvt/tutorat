@@ -58,7 +58,12 @@ export function useClassMutations() {
     }),
   );
 
-  return { create, update, order };
+  const remove = useSchoolMutation(
+    async (id: string) => call(school.classes[":id"].$delete({ param: { id } })),
+    (current, id) => ({ ...current, classes: current.classes.filter((row) => row.id !== id) }),
+  );
+
+  return { create, update, order, remove };
 }
 
 /** Languages offered in the profile, for the language-specific help. */
@@ -83,5 +88,13 @@ export function useLanguageMutations() {
     }),
   );
 
-  return { create, update };
+  const remove = useSchoolMutation(
+    async (id: string) => call(school.languages[":id"].$delete({ param: { id } })),
+    (current, id) => ({
+      ...current,
+      languages: current.languages.filter((row) => row.id !== id),
+    }),
+  );
+
+  return { create, update, remove };
 }

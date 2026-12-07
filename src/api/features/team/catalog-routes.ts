@@ -5,6 +5,7 @@ import { HTTPException } from "hono/http-exception";
 import { parisDate } from "../../../shared/calendar/paris-time";
 import {
   chapters,
+  files,
   lessons,
   requests,
   subjects,
@@ -18,6 +19,7 @@ import { requireAdministrator, requireTeam } from "../../lib/require-team";
 import { loadSchoolCalendar } from "../../lib/schedule/school-calendar";
 import { validate } from "../../lib/validate";
 import { loadLessonCards } from "../lessons/lesson-cards";
+import { catalogUsageMessage } from "./catalog-usage";
 
 /** Programmes: subjects → levels → chapters, edited like a CMS and reordered by drag and drop. */
 export const teamCatalogRoutes = new Hono<AppEnv>()
@@ -147,6 +149,53 @@ export const teamCatalogRoutes = new Hono<AppEnv>()
     });
 
     return c.json(chapter);
+  })
+  .delete("/subjects/:id", async (c) => {
+    const viewer = requireAdministrator(c);
+    const db = c.get("db");
+    const id = c.req.param("id");
+
+    const refusal = await catalogUsageMessage(db, { subjectId: id });
+
+    if (refusal) {
+      throw new HTTPException(409, { message: refusal });
+    }
+
+    // Shared files keep existing without a subject; chapters, tutors' picks and groups cascade.
+    await db.update(files).set({ subjectId: null }).where(eq(files.subjectId, id));
+
+    const [before] = await db.delete(subjects).where(eq(subjects.id, id)).returning();
+
+    await audit(db, viewer.id, {
+      action: "subject.delete",
+      targetType: "subject",
+      targetId: id,
+      before,
+    });
+
+    return c.body(null, 204);
+  })
+  .delete("/chapters/:id", async (c) => {
+    const viewer = requireAdministrator(c);
+    const db = c.get("db");
+    const id = c.req.param("id");
+
+    const refusal = await catalogUsageMessage(db, { chapterId: id });
+
+    if (refusal) {
+      throw new HTTPException(409, { message: refusal });
+    }
+
+    const [before] = await db.delete(chapters).where(eq(chapters.id, id)).returning();
+
+    await audit(db, viewer.id, {
+      action: "chapter.delete",
+      targetType: "chapter",
+      targetId: id,
+      before,
+    });
+
+    return c.body(null, 204);
   })
   .put("/chapters/order", validate("json", reorderSchema), async (c) => {
     const viewer = requireAdministrator(c);

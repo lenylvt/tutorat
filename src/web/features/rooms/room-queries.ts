@@ -67,5 +67,12 @@ export function useRoomMutations() {
     invalidate,
   });
 
-  return { create, update };
+  const remove = useOptimisticMutation({
+    queryKey: roomsQuery.queryKey,
+    mutationFn: async (id: string) => call(rooms[":id"].$delete({ param: { id } })),
+    apply: (current, id) => ({ ...current, rooms: current.rooms.filter((room) => room.id !== id) }),
+    invalidate,
+  });
+
+  return { create, update, remove };
 }

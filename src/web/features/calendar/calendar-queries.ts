@@ -72,6 +72,15 @@ export function useCalendarMutations() {
     }),
   );
 
+  const deleteYear = useCalendarMutation(
+    async (id: string) => call(school.years[":id"].$delete({ param: { id } })),
+    (current, id) => ({
+      ...current,
+      years: current.years.filter((year) => year.id !== id),
+      holidays: current.holidays.filter((holiday) => holiday.schoolYearId !== id),
+    }),
+  );
+
   const saveHoliday = useCalendarMutation(
     async ({ id, yearId, ...draft }: HolidayDraft & { id: string | null; yearId: string }) =>
       id === null
@@ -113,5 +122,13 @@ export function useCalendarMutations() {
     (current, periods) => ({ ...current, periods }),
   );
 
-  return { createYear, updateYear, makeCurrent, saveHoliday, deleteHoliday, savePeriods };
+  return {
+    createYear,
+    updateYear,
+    deleteYear,
+    makeCurrent,
+    saveHoliday,
+    deleteHoliday,
+    savePeriods,
+  };
 }

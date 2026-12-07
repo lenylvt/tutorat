@@ -27,6 +27,8 @@ type YearDialogProps = {
   triggerLabel: ReactNode;
   initial?: YearDraft;
   onSave: (draft: YearDraft) => void;
+  /** Shown on the left of the footer when editing: a DeleteButton. */
+  deleteAction?: ReactNode;
 };
 
 export function YearDialog({
@@ -36,6 +38,7 @@ export function YearDialog({
   triggerLabel,
   initial = EMPTY_YEAR,
   onSave,
+  deleteAction,
 }: YearDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState<YearDraft>(initial);
@@ -122,6 +125,7 @@ export function YearDialog({
             )}
           </DialogPanel>
           <DialogFooter>
+            {deleteAction}
             <DialogClose render={<Button variant="ghost" />}>Annuler</DialogClose>
             <Button type="submit">{submitLabel}</Button>
           </DialogFooter>

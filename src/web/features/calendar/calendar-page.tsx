@@ -4,6 +4,7 @@ import { CalendarIcon, PencilIcon, PlusIcon } from "lucide-react";
 import { canAdminister } from "@/shared/roles";
 import { useViewer } from "@/web/features/session";
 import { formatShortDay } from "@/web/lib/format";
+import { DeleteButton } from "@/web/lib/controls/delete-button";
 import { Page } from "@/web/lib/screen/page";
 import { Section } from "@/web/lib/screen/section";
 import { EmptyState, ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
@@ -19,7 +20,7 @@ import { YearDialog } from "./year-dialog";
 export function CalendarPage() {
   const calendar = useQuery(teamCalendarQuery);
   const canEdit = canAdminister(useViewer().roles);
-  const { createYear, updateYear, makeCurrent } = useCalendarMutations();
+  const { createYear, updateYear, deleteYear, makeCurrent } = useCalendarMutations();
   const years = calendar.data?.years ?? [];
   const currentYear = years.find((year) => year.isCurrent);
 
@@ -86,6 +87,18 @@ export function CalendarPage() {
                         endsOn: year.endsOn,
                         firstWeekAOn: year.firstWeekAOn,
                       }}
+                      deleteAction={
+                        // The current year runs the whole site: another becomes current first.
+                        !year.isCurrent && (
+                          <DeleteButton
+                            className="sm:mr-auto"
+                            consequence="Ses vacances sont supprimées avec elle."
+                            label="Supprimer l’année"
+                            onConfirm={() => deleteYear.mutate(year.id)}
+                            question={`Supprimer ${year.label} ?`}
+                          />
+                        )
+                      }
                       onSave={(draft) => updateYear.mutate({ id: year.id, ...draft })}
                       submitLabel="Enregistrer"
                       title={`Modifier ${year.label}`}

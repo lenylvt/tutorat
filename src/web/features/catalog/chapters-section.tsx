@@ -5,6 +5,7 @@ import { ChapterLink } from "@/web/features/links";
 import { Section } from "@/web/lib/screen/section";
 import { Segmented } from "@/web/lib/controls/segmented";
 import { SortableList } from "@/web/lib/controls/sortable-list";
+import { DeleteButton } from "@/web/lib/controls/delete-button";
 import { Badge } from "@/web/lib/ui/badge";
 import { Button } from "@/web/lib/ui/button";
 
@@ -42,7 +43,7 @@ export function ChaptersSection({
   canEdit,
   onLevelChange,
 }: ChaptersSectionProps) {
-  const { create, update, order } = useChapterMutations();
+  const { create, update, order, remove } = useChapterMutations();
 
   const shown = chapters.filter(
     (chapter) => chapter.subjectId === subject.id && chapter.level === level,
@@ -74,6 +75,15 @@ export function ChaptersSection({
         {canEdit && (
           <ChapterDialog
             initial={draft}
+            deleteAction={
+              <DeleteButton
+                className="sm:mr-auto"
+                consequence="Les tuteurs qui l’avaient choisi ne le proposent plus. Si des séances ou des demandes l’utilisent, la suppression est refusée : masquez-le plutôt."
+                label="Supprimer le chapitre"
+                onConfirm={() => remove.mutate(chapter.id)}
+                question={`Supprimer « ${chapter.title} » ?`}
+              />
+            }
             onSave={(next) => update.mutate({ id: chapter.id, ...next })}
             submitLabel="Enregistrer"
             title="Modifier le chapitre"

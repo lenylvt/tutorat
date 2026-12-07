@@ -89,6 +89,23 @@ export const roomRoutes = new Hono<AppEnv>()
 
     return c.json(room);
   })
+  .delete("/:id", async (c) => {
+    const viewer = requireAdministrator(c);
+    const db = c.get("db");
+    const id = c.req.param("id");
+
+    // Its lessons go back to "no room yet" and show in the planning to be placed again.
+    await db
+      .update(lessons)
+      .set({ roomId: null, isRoomPending: true })
+      .where(eq(lessons.roomId, id));
+
+    const [before] = await db.delete(rooms).where(eq(rooms.id, id)).returning();
+
+    await audit(db, viewer.id, { action: "room.delete", targetType: "room", targetId: id, before });
+
+    return c.body(null, 204);
+  })
   .put("/:id/openings", validate("json", roomOpeningsSchema), async (c) => {
     const viewer = requireAdministrator(c);
     const db = c.get("db");

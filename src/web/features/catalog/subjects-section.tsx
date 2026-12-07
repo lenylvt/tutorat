@@ -4,6 +4,7 @@ import { TRACK_LABELS } from "@/shared/levels";
 import { cn } from "@/web/lib/cn";
 import { Section } from "@/web/lib/screen/section";
 import { SortableList } from "@/web/lib/controls/sortable-list";
+import { DeleteButton } from "@/web/lib/controls/delete-button";
 import { Badge } from "@/web/lib/ui/badge";
 import { Button } from "@/web/lib/ui/button";
 
@@ -22,7 +23,7 @@ type SubjectsSectionProps = {
 };
 
 export function SubjectsSection({ subjects, selectedId, canEdit, onSelect }: SubjectsSectionProps) {
-  const { create, update, order } = useSubjectMutations();
+  const { create, update, order, remove } = useSubjectMutations();
 
   function row(subject: Subject) {
     const isSelected = subject.id === selectedId;
@@ -53,6 +54,15 @@ export function SubjectsSection({ subjects, selectedId, canEdit, onSelect }: Sub
               isOrientation: subject.isOrientation,
               active: subject.active,
             }}
+            deleteAction={
+              <DeleteButton
+                className="sm:mr-auto"
+                consequence="Ses chapitres sont supprimés avec elle. Si des séances, demandes ou groupes l’utilisent, la suppression est refusée : masquez-la plutôt."
+                label="Supprimer la matière"
+                onConfirm={() => remove.mutate(subject.id)}
+                question={`Supprimer ${subject.name} ?`}
+              />
+            }
             onSave={(draft) => update.mutate({ id: subject.id, ...draft })}
             submitLabel="Enregistrer"
             title={`Modifier ${subject.name}`}
