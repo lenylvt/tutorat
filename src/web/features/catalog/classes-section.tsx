@@ -3,6 +3,7 @@ import { PencilIcon } from "lucide-react";
 
 import { TRACK_LABELS } from "@/shared/levels";
 import type { School } from "@/web/features/session";
+import { cn } from "@/web/lib/cn";
 import { DeleteButton } from "@/web/lib/controls/delete-button";
 import { SortableList } from "@/web/lib/controls/sortable-list";
 import { Section } from "@/web/lib/screen/section";
@@ -44,18 +45,27 @@ export function ClassesSection({
     };
 
     const students = studentCounts.get(schoolClass.id) ?? 0;
+    // "Tous", not "Élèves": terminale pupils are usually tutors.
+    const peopleSearch = { tab: "all", classId: schoolClass.id } as const;
 
     return (
       <div className="flex min-h-11 items-center gap-2">
         <div className="flex min-w-0 flex-1 flex-col px-2">
-          <span className={schoolClass.active ? "font-medium" : "text-muted-foreground"}>
+          <Link
+            className={cn(
+              "self-start underline-offset-4 hover:underline",
+              schoolClass.active ? "font-medium" : "text-muted-foreground",
+            )}
+            search={peopleSearch}
+            to="/equipe/personnes"
+          >
             {schoolClass.name} <span className="text-muted-foreground">({schoolClass.code})</span>
-          </span>
+          </Link>
           <span className="text-muted-foreground text-sm tabular-nums">
             {schoolClass.track ? `${TRACK_LABELS[schoolClass.track]} · ` : ""}
             <Link
               className="underline-offset-4 hover:underline"
-              search={{ tab: "students", classId: schoolClass.id }}
+              search={peopleSearch}
               to="/equipe/personnes"
             >
               {students} élève{students > 1 ? "s" : ""}

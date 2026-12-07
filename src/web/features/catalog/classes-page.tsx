@@ -39,7 +39,8 @@ export function ClassesPage({ search, onSearchChange }: ClassesPageProps) {
     const counts = new Map<string, number>();
 
     for (const person of people.data ?? []) {
-      if (person.classId && person.roles.includes("student")) {
+      // Every pupil counts: in terminale they are often tutors, not students.
+      if (person.classId) {
         counts.set(person.classId, (counts.get(person.classId) ?? 0) + 1);
       }
     }
@@ -47,7 +48,9 @@ export function ClassesPage({ search, onSearchChange }: ClassesPageProps) {
     return counts;
   }, [people.data]);
 
-  const students = people.data?.filter((person) => person.roles.includes("student")) ?? [];
+  const students =
+    people.data?.filter((person) => person.level !== null && person.level !== "alumni") ?? [];
+
   const withoutClass = students.filter((person) => person.classId === null).length;
 
   const shown = school.classes.filter(
