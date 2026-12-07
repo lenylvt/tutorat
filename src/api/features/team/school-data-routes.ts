@@ -2,7 +2,7 @@ import { count, eq } from "drizzle-orm";
 import { Hono } from "hono";
 
 import {
-  allowedIdentifiants,
+  allowedEmails,
   classes,
   holidays,
   languages,
@@ -257,32 +257,28 @@ export const teamSchoolDataRoutes = new Hono<AppEnv>()
   .get("/allowlist", async (c) => {
     requireAdministrator(c);
 
-    const rows = await c
-      .get("db")
-      .select()
-      .from(allowedIdentifiants)
-      .orderBy(allowedIdentifiants.identifiant);
+    const rows = await c.get("db").select().from(allowedEmails).orderBy(allowedEmails.email);
 
-    return c.json(rows.map((row) => row.identifiant));
+    return c.json(rows.map((row) => row.email));
   })
   .put("/allowlist", validate("json", allowlistSchema), async (c) => {
     const viewer = requireAdministrator(c);
     const db = c.get("db");
-    const identifiants = [...new Set(c.req.valid("json").identifiants)];
+    const emails = [...new Set(c.req.valid("json").emails)];
 
-    await db.delete(allowedIdentifiants);
+    await db.delete(allowedEmails);
 
-    for (let start = 0; start < identifiants.length; start += 50) {
+    for (let start = 0; start < emails.length; start += 50) {
       await db
-        .insert(allowedIdentifiants)
-        .values(identifiants.slice(start, start + 50).map((identifiant) => ({ identifiant })));
+        .insert(allowedEmails)
+        .values(emails.slice(start, start + 50).map((email) => ({ email })));
     }
 
     await audit(db, viewer.id, {
       action: "allowlist.replace",
       targetType: "allowlist",
-      after: { count: identifiants.length },
+      after: { count: emails.length },
     });
 
-    return c.json({ count: identifiants.length });
+    return c.json({ count: emails.length });
   });

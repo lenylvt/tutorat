@@ -34,5 +34,5 @@ export const languageSchema = z.object({
 });
 
 export const allowlistSchema = z.object({
-  identifiants: z.array(z.string().trim().toLowerCase().min(1)).max(5000),
+  emails: z.array(z.string().trim().toLowerCase().pipe(z.email())).max(5000),
 });

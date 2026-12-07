@@ -65,7 +65,6 @@ export const meRoutes = new Hono<AppEnv>()
       .update(users)
       .set({
         name: profile.name,
-        personalEmail: profile.personalEmail === "" ? null : profile.personalEmail,
         classId: schoolClass?.id ?? viewer.classId,
         maxStudents: profile.maxStudents,
       })

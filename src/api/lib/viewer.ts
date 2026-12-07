@@ -47,8 +47,6 @@ export async function loadViewer(db: Db, userId: string) {
     id: user.id,
     name: user.name,
     email: user.email,
-    identifiant: user.identifiant,
-    personalEmail: user.personalEmail,
     level: user.level,
     track: user.track,
     classId: user.classId,

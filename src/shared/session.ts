@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-import { identifiantSchema } from "./auth";
+import { signInEmailSchema } from "./auth";
 
 export const magicLinkRequestSchema = z.object({
-  identifiant: identifiantSchema,
+  email: signInEmailSchema,
   callbackPath: z.string().startsWith("/").optional(),
 });

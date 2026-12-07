@@ -5,9 +5,12 @@ function capitalize(word: string) {
     .join("-");
 }
 
-/** "jean-marc.dupont2" → "Jean-Marc Dupont": monlycee.net identifiants are prénom.nom plus an optional number. */
-export function displayName(identifiant: string) {
-  return identifiant
+/**
+ * "jean-marc.dupont2@example.org" → "Jean-Marc Dupont": a first guess from the address,
+ * which the person corrects at onboarding.
+ */
+export function displayName(email: string) {
+  return (email.split("@")[0] ?? "")
     .replaceAll(/\d+/g, "")
     .split(/[._]/)
     .filter((word) => word.length > 0)

@@ -15,7 +15,7 @@ export function ProfilePage() {
   return (
     <Page title="Profil">
       <Section
-        description={`${viewer.identifiant}@monlycee.net${viewer.level ? ` · ${LEVEL_LABELS[viewer.level]}` : ""}`}
+        description={`${viewer.email}${viewer.level ? ` · ${LEVEL_LABELS[viewer.level]}` : ""}`}
         title="Mon profil"
       >
         <div className="flex flex-col gap-5">

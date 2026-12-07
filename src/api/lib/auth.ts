@@ -4,12 +4,14 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { admin, magicLink } from "better-auth/plugins";
 import { z } from "zod";
 
-import { MONLYCEE_DOMAIN } from "../../shared/auth";
 import { displayName } from "../../shared/display-name";
 import { accounts, sessions, users, verifications } from "../../shared/db/schema";
 import type { Db } from "./db";
+import { isEmailAllowed } from "./is-email-allowed";
 import { sendMail } from "./mail";
 
+/** Shown when access is restricted and the address is not on the list. */
+export const NOT_ALLOWED_MESSAGE = "Cette adresse n’est pas sur la liste du lycée.";
 const YEAR_IN_SECONDS = 60 * 60 * 24 * 365;
 const emailBodySchema = z.object({ email: z.string() }).loose();
 
@@ -20,10 +22,6 @@ type AuthOptions = {
   /** Called with each magic link sent, so dev can show it on screen. */
   onMagicLink?: (url: string) => void;
 };
-
-function identifiantOf(email: string) {
-  return email.toLowerCase().replace(`@${MONLYCEE_DOMAIN}`, "");
-}
 
 export function createAuth({ env, db, baseURL, onMagicLink }: AuthOptions) {
   return betterAuth({
@@ -36,12 +34,9 @@ export function createAuth({ env, db, baseURL, onMagicLink }: AuthOptions) {
     }),
     // A year, renewed at each visit: students sign in once on their phone.
     session: { expiresIn: YEAR_IN_SECONDS, updateAge: 60 * 60 * 24 },
-    user: {
-      additionalFields: { identifiant: { type: "string", required: false, input: false } },
-    },
     advanced: { cookiePrefix: "tutorat" },
     hooks: {
-      // Only monlycee.net addresses may ask for a link, whichever route sends it.
+      // The access list applies to Better Auth's own endpoint too, not only to /api/session.
       before: createAuthMiddleware(async (ctx) => {
         if (ctx.path !== "/sign-in/magic-link") {
           return;
@@ -49,19 +44,21 @@ export function createAuth({ env, db, baseURL, onMagicLink }: AuthOptions) {
 
         const body = emailBodySchema.safeParse(ctx.body);
 
-        if (!body.success || !body.data.email.toLowerCase().endsWith(`@${MONLYCEE_DOMAIN}`)) {
-          throw new APIError("BAD_REQUEST", { message: "Adresse monlycee.net attendue." });
+        if (!body.success) {
+          throw new APIError("BAD_REQUEST", { message: "Adresse e-mail attendue." });
+        }
+
+        if (!(await isEmailAllowed(db, body.data.email))) {
+          throw new APIError("FORBIDDEN", { message: NOT_ALLOWED_MESSAGE });
         }
       }),
     },
     databaseHooks: {
       user: {
         create: {
-          before: async (user) => {
-            const identifiant = identifiantOf(user.email);
-
-            return { data: { ...user, identifiant, name: user.name || displayName(identifiant) } };
-          },
+          before: async (user) => ({
+            data: { ...user, name: user.name || displayName(user.email) },
+          }),
         },
       },
     },

@@ -20,5 +20,5 @@ R2_ACCOUNT_ID=
 R2_ACCESS_KEY_ID=
 R2_SECRET_ACCESS_KEY=
 
-# Optional: comma-separated ENT identifiants made admin at their first sign-in (production bootstrap).
-ADMIN_IDENTIFIANTS=
+# Optional: comma-separated e-mail addresses made admin at their first sign-in (production bootstrap).
+ADMIN_EMAILS=

@@ -27,7 +27,7 @@ const ALL = "all";
 
 function matches(person: Person, filters: PeopleFilters) {
   return (
-    matchesText(filters.q ?? "", person.name, person.identifiant, person.classCode) &&
+    matchesText(filters.q ?? "", person.name, person.email, person.classCode) &&
     (!filters.role || person.roles.includes(filters.role)) &&
     (!filters.level || person.level === filters.level) &&
     (!filters.classId || person.classId === filters.classId) &&
@@ -84,7 +84,7 @@ export function PeoplePage({ filters, onFiltersChange }: PeoplePageProps) {
     >
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <SearchInput
-          label="Nom, identifiant, classe"
+          label="Nom, e-mail, classe"
           onChange={(q) => set({ q: q === "" ? undefined : q })}
           value={filters.q ?? ""}
         />
@@ -191,7 +191,7 @@ export function PeoplePage({ filters, onFiltersChange }: PeoplePageProps) {
                     )}
                   </Link>
                   <span className="truncate text-muted-foreground text-sm">
-                    {person.identifiant}
+                    {person.email}
                     {person.lastSeenAt && ` · vu ${formatAgo(person.lastSeenAt)}`}
                   </span>
                 </div>

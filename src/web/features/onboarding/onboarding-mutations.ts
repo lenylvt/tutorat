@@ -32,12 +32,8 @@ export function useSaveSchoolProfile() {
 
 export function useSaveMaxStudents() {
   return useSessionMutation(
-    async (profile: {
-      name: string;
-      personalEmail: string;
-      classId: string;
-      maxStudents: number;
-    }) => call(api.api.me.profile.$patch({ json: profile })),
+    async (profile: { name: string; classId: string; maxStudents: number }) =>
+      call(api.api.me.profile.$patch({ json: profile })),
   );
 }
 

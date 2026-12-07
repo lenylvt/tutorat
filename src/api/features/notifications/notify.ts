@@ -49,16 +49,13 @@ async function deliver(
     }
   }
 
-  // Mail is the fallback: the personal address if given, else the monlycee.net one.
+  // Mail is the fallback, to the address the person signs in with.
   if (!isPushed && isEmailEnabled) {
-    const [user] = await db
-      .select({ email: users.email, personalEmail: users.personalEmail })
-      .from(users)
-      .where(eq(users.id, userId));
+    const [user] = await db.select({ email: users.email }).from(users).where(eq(users.id, userId));
 
     if (user) {
       await sendMail(env, {
-        to: user.personalEmail ?? user.email,
+        to: user.email,
         subject: content.title,
         text: `${content.body}\n\nOuvrir le tutorat : ${new URL(content.link ?? "/", env.APP_URL).href}`,
       });

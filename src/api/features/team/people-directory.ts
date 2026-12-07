@@ -41,7 +41,7 @@ export async function loadPeopleDirectory(db: Db) {
   return rows.map(({ user, classCode }) => ({
     id: user.id,
     name: user.name,
-    identifiant: user.identifiant,
+    email: user.email,
     level: user.level,
     track: user.track,
     classId: user.classId,

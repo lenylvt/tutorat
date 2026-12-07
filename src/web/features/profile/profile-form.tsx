@@ -9,7 +9,7 @@ import { call } from "@/web/lib/api-call";
 import { ChoiceSelect } from "@/web/lib/controls/choice-select";
 import { toastError, toastSuccess } from "@/web/lib/toast-error";
 import { Button } from "@/web/lib/ui/button";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/web/lib/ui/field";
+import { Field, FieldError, FieldLabel } from "@/web/lib/ui/field";
 import { Input } from "@/web/lib/ui/input";
 import { Label } from "@/web/lib/ui/label";
 import {
@@ -37,7 +37,6 @@ export function ProfileForm() {
 
   const defaultValues: Profile = {
     name: viewer.name,
-    personalEmail: viewer.personalEmail ?? "",
     classId: viewer.classId ?? "",
     maxStudents: viewer.maxStudents,
   };
@@ -76,32 +75,6 @@ export function ProfileForm() {
                 value={field.state.value}
               />
               {message && <FieldError match>{message}</FieldError>}
-            </Field>
-          );
-        }}
-      </form.Field>
-      <form.Field name="personalEmail">
-        {(field) => {
-          const message = field.state.meta.isTouched
-            ? field.state.meta.errors[0]?.message
-            : undefined;
-
-          return (
-            <Field invalid={message !== undefined}>
-              <FieldLabel>E-mail personnel (facultatif)</FieldLabel>
-              <Input
-                autoComplete="email"
-                inputMode="email"
-                onBlur={field.handleBlur}
-                onChange={(event) => field.handleChange(event.target.value)}
-                type="email"
-                value={field.state.value}
-              />
-              {message ? (
-                <FieldError match>{message}</FieldError>
-              ) : (
-                <FieldDescription>Seulement pour les notifications.</FieldDescription>
-              )}
             </Field>
           );
         }}

@@ -28,5 +28,6 @@ API (`src/api/features/`): one folder per domain; every CMS endpoint lives under
 - `tsconfig.web.json` includes `worker-configuration.d.ts`, or `AppType` loses `Env` and responses type as `any`.
 - `src/web/lib/composer-*.ts` and `lib/ui/**` are coss registry files: unlinted, keep their flat paths.
 - Push messages carry no payload; `public/sw.js` fetches `/api/me/notifications/latest`.
+- Sign-in takes any e-mail address, not the ENT identifiant: monlycee.net rejects Cloudflare Email Service (450, reverse hostname).
 - Mail goes through Cloudflare Email Service (`EMAIL` binding, from `MAIL_FROM` on lenylvt.cc); with `DEV_SHOW_MAGIC_LINK=true` it is only logged and the link shows on screen.
 - `src/web/routes/_app/equipe/` is at the 20-file limit.

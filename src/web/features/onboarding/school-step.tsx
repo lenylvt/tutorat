@@ -21,7 +21,7 @@ const LEVEL_OPTIONS = (["2nde", "1re", "tle"] as const).map((value) => ({
   label: LEVEL_LABELS[value],
 }));
 
-/** Level, class, displayed name and an optional personal address; terminales can offer to tutor. */
+/** Level, class and displayed name; terminales can offer to tutor. */
 export function SchoolStep({ onDone }: { onDone: () => void }) {
   const viewer = useViewer();
   const { features } = useSession();
@@ -33,7 +33,6 @@ export function SchoolStep({ onDone }: { onDone: () => void }) {
     track: viewer.track,
     classId: viewer.classId ?? "",
     name: viewer.name,
-    personalEmail: viewer.personalEmail ?? "",
     wantsToTutor: viewer.tutorStatus !== "none",
   };
 
@@ -129,34 +128,6 @@ export function SchoolStep({ onDone }: { onDone: () => void }) {
                   <FieldError match>{message}</FieldError>
                 ) : (
                   <FieldDescription>Tel qu’il s’affiche aux autres.</FieldDescription>
-                )}
-              </Field>
-            );
-          }}
-        </form.Field>
-        <form.Field name="personalEmail">
-          {(field) => {
-            const message = field.state.meta.isTouched
-              ? field.state.meta.errors[0]?.message
-              : undefined;
-
-            return (
-              <Field invalid={message !== undefined}>
-                <FieldLabel>E-mail personnel (facultatif)</FieldLabel>
-                <Input
-                  autoComplete="email"
-                  inputMode="email"
-                  onBlur={field.handleBlur}
-                  onChange={(event) => field.handleChange(event.target.value)}
-                  type="email"
-                  value={field.state.value}
-                />
-                {message ? (
-                  <FieldError match>{message}</FieldError>
-                ) : (
-                  <FieldDescription>
-                    Seulement pour les notifications, à la place de l’adresse monlycee.net.
-                  </FieldDescription>
                 )}
               </Field>
             );

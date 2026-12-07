@@ -59,7 +59,7 @@ export const SWITCH_SETTINGS = [
   {
     key: "isAccessRestricted",
     label: "Limiter l’accès à la liste du lycée",
-    description: "Seuls les identifiants de la liste d’accès peuvent se connecter.",
+    description: "Seules les adresses de la liste d’accès peuvent se connecter.",
   },
 ] satisfies ReadonlyArray<{ key: SwitchSetting; label: string; description: string }>;
 

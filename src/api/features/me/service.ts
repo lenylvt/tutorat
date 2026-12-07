@@ -41,7 +41,6 @@ export async function saveSchoolProfile(db: Db, viewer: Viewer, profile: SchoolP
       track: schoolClass.track ?? profile.track,
       classId: schoolClass.id,
       name: profile.name,
-      personalEmail: profile.personalEmail === "" ? null : profile.personalEmail,
       tutorStatus,
     })
     .where(eq(users.id, viewer.id));

@@ -16,7 +16,7 @@ const allowlistQuery = {
   queryFn: async () => call(api.api.team.school.allowlist.$get()),
 };
 
-function parseIdentifiants(text: string) {
+function parseEmails(text: string) {
   return [
     ...new Set(
       text
@@ -30,15 +30,12 @@ function parseIdentifiants(text: string) {
 function AllowlistEditor({ initial, canEdit }: { initial: Array<string>; canEdit: boolean }) {
   const queryClient = useQueryClient();
   const [text, setText] = useState(initial.join("\n"));
-  const identifiants = parseIdentifiants(text);
+  const emails = parseEmails(text);
 
   const save = useMutation({
-    mutationFn: async () => call(api.api.team.school.allowlist.$put({ json: { identifiants } })),
+    mutationFn: async () => call(api.api.team.school.allowlist.$put({ json: { emails } })),
     onSuccess: (result) =>
-      toastSuccess(
-        "Liste enregistrée",
-        `${result.count} identifiant${result.count > 1 ? "s" : ""}.`,
-      ),
+      toastSuccess("Liste enregistrée", `${result.count} adresse${result.count > 1 ? "s" : ""}.`),
     onError: (error) => toastError(error, () => save.mutate()),
     onSettled: async () => queryClient.invalidateQueries({ queryKey: allowlistQuery.queryKey }),
   });
@@ -53,17 +50,16 @@ function AllowlistEditor({ initial, canEdit }: { initial: Array<string>; canEdit
       }}
     >
       <Field>
-        <FieldLabel>Identifiants ENT autorisés</FieldLabel>
+        <FieldLabel>Adresses e-mail autorisées</FieldLabel>
         <Textarea
           className="min-h-40 font-mono"
           disabled={!canEdit}
           onChange={(event) => setText(event.target.value)}
-          placeholder={"jeanne.martin\npaul.durand"}
+          placeholder={"jeanne.martin@exemple.fr\npaul.durand@exemple.fr"}
           value={text}
         />
         <FieldDescription className="tabular-nums">
-          {identifiants.length} identifiant{identifiants.length > 1 ? "s" : ""}, un par ligne.
-          Collez la liste exportée de l’ENT.
+          {emails.length} adresse{emails.length > 1 ? "s" : ""}, une par ligne.
         </FieldDescription>
       </Field>
       {canEdit && (
@@ -84,8 +80,8 @@ export function AllowlistSection({ canEdit }: { canEdit: boolean }) {
     <Section
       description={
         isRestricted
-          ? "L’accès est limité : seuls ces identifiants peuvent se connecter."
-          : "L’accès est ouvert à tous les identifiants. Activez la restriction dans Réglages pour utiliser cette liste."
+          ? "L’accès est limité : seules ces adresses peuvent se connecter."
+          : "L’accès est ouvert à toute adresse. Activez la restriction dans Réglages pour utiliser cette liste."
       }
       title="Liste d’accès"
     >

@@ -84,7 +84,7 @@ function PersonContent({ file }: { file: PersonFile }) {
     <div className="grid gap-5 lg:grid-cols-2">
       <Section
         className="lg:col-span-2"
-        description={`${person.identifiant}@monlycee.net${person.level ? ` · ${LEVEL_LABELS[person.level]}` : ""}${person.className ? ` · ${person.className}` : ""}`}
+        description={`${person.email}${person.level ? ` · ${LEVEL_LABELS[person.level]}` : ""}${person.className ? ` · ${person.className}` : ""}`}
         title="Profil"
       >
         <div className="flex flex-col gap-5">

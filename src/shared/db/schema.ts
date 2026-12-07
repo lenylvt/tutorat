@@ -55,9 +55,6 @@ export const users = sqliteTable(
     banned: integer("banned", { mode: "boolean" }),
     banReason: text("ban_reason"),
     banExpires: integer("ban_expires", { mode: "timestamp_ms" }),
-    // The monlycee.net identifiant, the part before @monlycee.net.
-    identifiant: text("identifiant").notNull().unique(),
-    personalEmail: text("personal_email"),
     level: text("level", { enum: LEVELS }),
     track: text("track", { enum: TRACKS }),
     classId: text("class_id"),
@@ -181,8 +178,8 @@ export const classes = sqliteTable("classes", {
 });
 
 // Filled by the staff when access is restricted to the lycée's list.
-export const allowedIdentifiants = sqliteTable("allowed_identifiants", {
-  identifiant: text("identifiant").primaryKey(),
+export const allowedEmails = sqliteTable("allowed_emails", {
+  email: text("email").primaryKey(),
   createdAt: createdAt(),
 });
 

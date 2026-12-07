@@ -41,18 +41,17 @@ Toute action du staff, des référents et de l'admin va dans le **journal** (qui
 
 ### 3.1 Connexion
 
-1. L'élève saisit son **identifiant monlycee.net**. Le site complète `@monlycee.net` et vérifie le format (lettres, points, chiffres).
-2. Un lien de connexion part par mail. L'écran suivant affiche un bouton **« Ouvrir ma messagerie »** qui pointe vers `https://web-mail.monlycee.net`.
+1. L'élève saisit **son adresse e-mail**, celle qu'il consulte (monlycee.net refuse les mails de Cloudflare, donc pas d'identifiant ENT).
+2. Un lien de connexion part par mail ; l'écran suivant rappelle l'adresse et conseille de regarder les spams.
 3. Le lien ouvre une session **longue (1 an, renouvelée à chaque visite)**. L'admin ou le staff peut déconnecter une personne ou tout le monde.
-4. Pour l'instant, toute adresse monlycee.net est acceptée. Plus tard, une liste d'identifiants importée par le staff pourra restreindre l'accès (réglage `accès réservé à la liste`).
+4. Toute adresse est acceptée, sauf si le réglage `accès réservé à la liste` est activé : seules les adresses collées par le staff dans la liste d'accès peuvent alors se connecter.
 
 ### 3.2 Première visite (tout le monde)
 
 1. Écran d'information : ce que fait le site, et le fait que **les échanges sont visibles par l'équipe et le staff**. L'élève doit l'accepter pour continuer.
 2. Niveau (2nde, 1re, Tle), voie (générale, STMG) et classe précise (ex. 1re 4). Les listes de classes sont gérées par le staff.
-3. Nom et prénom affichés : déduits de l'identifiant, puis corrigeables.
-4. Mail perso **facultatif**, seulement pour les notifications.
-5. Installation de l'app (PWA) : guide pas à pas iPhone et Android, avec captures. On peut le passer, sauf si c'est un tuteur et que le staff l'a rendu obligatoire.
+3. Nom et prénom affichés : devinés depuis l'adresse, puis corrigeables.
+4. Installation de l'app (PWA) : guide pas à pas iPhone et Android, avec captures. On peut le passer, sauf si c'est un tuteur et que le staff l'a rendu obligatoire.
 
 ### 3.3 Première visite (tuteur en plus)
 
@@ -196,7 +195,7 @@ Sobre et minimaliste. Pas de texte inutile : les explications apparaissent une f
 | Demande sans réponse, nouveau signalement, salle pleine | référents (+ staff pour les salles)              |
 | Message groupé de l'équipe                              | les destinataires choisis                        |
 
-Canaux : **push web** (PWA) en premier. Le **mail perso** sert de secours s'il est renseigné, sinon l'adresse monlycee.net. Chacun règle ses préférences par type d'événement.
+Canaux : **push web** (PWA) en premier. Le **mail** de connexion sert de secours. Chacun règle ses préférences par type d'événement.
 
 ---
 
@@ -204,7 +203,7 @@ Canaux : **push web** (PWA) en premier. Le **mail perso** sert de secours s'il e
 
 Tables définies dans `src/shared/db/schema.ts` ; les schémas Zod en sont dérivés.
 
-- **Comptes** : `users` (identifiant, nom affiché, mail perso, niveau, voie, classe, statut), `user_roles`, `sessions`, `verifications` (Better Auth).
+- **Comptes** : `users` (e-mail, nom affiché, niveau, voie, classe, statut), `user_roles`, `sessions`, `verifications` (Better Auth).
 - **Lycée** : `school_years`, `holidays`, `periods` (créneaux : jour, numéro, début, fin), `classes`.
 - **Programmes** : `subjects` (nom, voie, actif), `chapters` (matière, niveau, ordre, titre, actif).
 - **Tuteurs** : `tutor_subjects` (tuteur, matière), `tutor_chapters`, `availabilities` (tuteur, jour, créneau, semaine A/B), `availability_exceptions` (tuteur, date, créneau, dispo oui/non).

@@ -1,4 +1,4 @@
-import { ArrowRightIcon, LinkIcon, MailIcon } from "lucide-react";
+import { ArrowRightIcon, LinkIcon } from "lucide-react";
 import { useForm } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 
-import { MONLYCEE_DOMAIN, identifiantSchema } from "@/shared/auth";
+import { signInEmailSchema } from "@/shared/auth";
 import { sessionQuery } from "@/web/features/session";
 import { api } from "@/web/lib/api";
 import { call, errorMessage } from "@/web/lib/api-call";
@@ -30,26 +30,19 @@ import { useVisualViewport } from "./use-visual-viewport";
 
 // The link usually opens in another tab: checking the session now and then brings this one in too.
 const SESSION_POLL_MS = 3000;
-const WEBMAIL_URL = "https://web-mail.monlycee.net";
 
-const formSchema = z.object({ identifiant: identifiantSchema });
+const formSchema = z.object({ email: signInEmailSchema });
 
-type Sent = { identifiant: string; devLink: string | null };
+type Sent = { email: string; devLink: string | null };
 
-function SentPanel({ identifiant, devLink }: Sent) {
+function SentPanel({ email, devLink }: Sent) {
   return (
     <CardPanel className="flex flex-col gap-4">
       <p className="text-muted-foreground">
         Un lien de connexion a été envoyé à{" "}
-        <span className="font-medium text-foreground">
-          {identifiant}@{MONLYCEE_DOMAIN}
-        </span>
-        .
+        <span className="break-all font-medium text-foreground">{email}</span>. Pensez à regarder
+        dans les spams.
       </p>
-      <Button render={<a href={WEBMAIL_URL} rel="noreferrer" target="_blank" />} size="lg">
-        <MailIcon aria-hidden="true" />
-        Ouvrir ma messagerie
-      </Button>
       {devLink && (
         <Button render={<a href={devLink} />} size="lg" variant="outline">
           <LinkIcon aria-hidden="true" />
@@ -64,7 +57,7 @@ function SentPanel({ identifiant, devLink }: Sent) {
   );
 }
 
-/** Sign-in: one field, the monlycee.net identifiant, and a button under it. */
+/** Sign-in: one field, the e-mail address, and a button under it. */
 export function LoginPage() {
   useDocumentTitle("Connexion");
 
@@ -83,22 +76,20 @@ export function LoginPage() {
   const isSignedIn = Boolean(session.data?.viewer);
 
   const form = useForm({
-    defaultValues: { identifiant: "" },
+    defaultValues: { email: "" },
     validators: { onSubmit: formSchema },
     onSubmit: async ({ value }) => {
-      const identifiant = formSchema.parse(value).identifiant;
+      const email = formSchema.parse(value).email;
 
       setSendError(null);
 
       try {
-        const { devLink } = await call(
-          api.api.session["magic-link"].$post({ json: { identifiant } }),
-        );
+        const { devLink } = await call(api.api.session["magic-link"].$post({ json: { email } }));
 
         // Closing the keyboard lets the card glide back to the centre of the screen.
         inputRef.current?.blur();
 
-        setSent({ identifiant, devLink });
+        setSent({ email, devLink });
       } catch (error) {
         setSendError(errorMessage(error));
       }
@@ -124,7 +115,7 @@ export function LoginPage() {
             <CardFrameTitle>{sent === null ? "Connexion" : "E-mail envoyé"}</CardFrameTitle>
             <CardFrameDescription>
               {sent === null
-                ? `Avec votre compte ${MONLYCEE_DOMAIN}.`
+                ? "Recevez un lien de connexion par e-mail."
                 : "Ouvrez le lien pour vous connecter."}
             </CardFrameDescription>
           </CardFrameHeader>
@@ -143,31 +134,31 @@ export function LoginPage() {
                           void form.handleSubmit();
                         }}
                       >
-                        <form.Field name="identifiant">
+                        <form.Field name="email">
                           {(field) => {
                             const message =
                               field.state.meta.errors[0]?.message ?? sendError ?? undefined;
 
                             return (
                               <Field invalid={message !== undefined} name={field.name}>
-                                <FieldLabel>Identifiant</FieldLabel>
+                                <FieldLabel>Adresse e-mail</FieldLabel>
                                 <Input
                                   autoCapitalize="none"
-                                  autoComplete="username"
+                                  autoComplete="email"
                                   autoCorrect="off"
                                   enterKeyHint="go"
                                   onBlur={field.handleBlur}
                                   onChange={(event) => field.handleChange(event.target.value)}
-                                  placeholder="prénom.nom"
+                                  inputMode="email"
                                   ref={inputRef}
                                   size="lg"
                                   spellCheck={false}
-                                  type="text"
+                                  type="email"
                                   value={field.state.value}
                                 />
                                 {message === undefined ? (
                                   <FieldDescription>
-                                    Le même identifiant que sur l’ENT.
+                                    Celle que vous consultez : vos notifications y arriveront aussi.
                                   </FieldDescription>
                                 ) : (
                                   <FieldError match>{message}</FieldError>
@@ -195,7 +186,7 @@ export function LoginPage() {
                     key="sent"
                     transition={spring.moderate}
                   >
-                    <SentPanel devLink={sent.devLink} identifiant={sent.identifiant} />
+                    <SentPanel devLink={sent.devLink} email={sent.email} />
                   </motion.div>
                 )}
               </AnimatePresence>

@@ -2,23 +2,23 @@ import { count, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 
-import { MONLYCEE_DOMAIN } from "../../../shared/auth";
-import { allowedIdentifiants, userRoles, users } from "../../../shared/db/schema";
+import { userRoles, users } from "../../../shared/db/schema";
 import { magicLinkRequestSchema } from "../../../shared/session";
 import type { AppEnv } from "../../lib/app-env";
-import { authFor } from "../../lib/auth";
+import { NOT_ALLOWED_MESSAGE, authFor } from "../../lib/auth";
+import { isEmailAllowed } from "../../lib/is-email-allowed";
 import { optionalEnv } from "../../lib/optional-env";
 import { getFeatures, getSettings } from "../../lib/settings";
 import { validate } from "../../lib/validate";
 import { loadViewer } from "../../lib/viewer";
 import type { Db } from "../../lib/db";
 
-// The first admin: listed in ADMIN_IDENTIFIANTS, or in dev the first person to sign in.
-async function grantBootstrapAdmin(db: Db, env: Env, userId: string, identifiant: string) {
-  const listed = (optionalEnv(env).ADMIN_IDENTIFIANTS ?? "")
+// The first admin: listed in ADMIN_EMAILS, or in dev the first person to sign in.
+async function grantBootstrapAdmin(db: Db, env: Env, userId: string, email: string) {
+  const listed = (optionalEnv(env).ADMIN_EMAILS ?? "")
     .split(",")
     .map((entry) => entry.trim().toLowerCase())
-    .includes(identifiant);
+    .includes(email.toLowerCase());
 
   const [admins] = await db
     .select({ total: count() })
@@ -40,22 +40,10 @@ async function grantBootstrapAdmin(db: Db, env: Env, userId: string, identifiant
 
 export const sessionRoutes = new Hono<AppEnv>()
   .post("/magic-link", validate("json", magicLinkRequestSchema), async (c) => {
-    const { identifiant, callbackPath } = c.req.valid("json");
-    const db = c.get("db");
+    const { email, callbackPath } = c.req.valid("json");
 
-    const settings = await getSettings(db);
-
-    if (settings.isAccessRestricted) {
-      const [allowed] = await db
-        .select()
-        .from(allowedIdentifiants)
-        .where(eq(allowedIdentifiants.identifiant, identifiant));
-
-      if (!allowed) {
-        throw new HTTPException(403, {
-          message: "Cet identifiant n’est pas sur la liste du lycée.",
-        });
-      }
+    if (!(await isEmailAllowed(c.get("db"), email))) {
+      throw new HTTPException(403, { message: NOT_ALLOWED_MESSAGE });
     }
 
     let devLink: string | null = null;
@@ -65,7 +53,7 @@ export const sessionRoutes = new Hono<AppEnv>()
     });
 
     await auth.api.signInMagicLink({
-      body: { email: `${identifiant}@${MONLYCEE_DOMAIN}`, callbackURL: callbackPath ?? "/" },
+      body: { email, callbackURL: callbackPath ?? "/" },
       headers: c.req.raw.headers,
     });
 
@@ -76,7 +64,7 @@ export const sessionRoutes = new Hono<AppEnv>()
     let viewer = c.get("viewer");
 
     if (viewer && !viewer.roles.includes("admin")) {
-      const isGranted = await grantBootstrapAdmin(db, c.env, viewer.id, viewer.identifiant);
+      const isGranted = await grantBootstrapAdmin(db, c.env, viewer.id, viewer.email);
 
       if (isGranted) {
         viewer = await loadViewer(db, viewer.id);

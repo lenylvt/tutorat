@@ -42,7 +42,6 @@ export function TutorCapacityStep({ onDone }: { onDone: () => void }) {
           save.mutate(
             {
               name: viewer.name,
-              personalEmail: viewer.personalEmail ?? "",
               classId: viewer.classId ?? "",
               maxStudents,
             },
