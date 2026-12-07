@@ -66,8 +66,8 @@ export const SWITCH_SETTINGS = [
 export const FEATURE_SWITCHES = [
   {
     key: "firstYearTutors",
-    label: "Tuteurs de seconde",
-    description: "Les élèves de seconde peuvent devenir tuteurs.",
+    label: "Tuteurs de première",
+    description: "Les élèves de première peuvent devenir tuteurs.",
   },
   {
     key: "finalYearStudents",
