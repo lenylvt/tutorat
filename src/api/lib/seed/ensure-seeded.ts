@@ -4,7 +4,6 @@ import {
   chapters,
   classes,
   holidays,
-  languages,
   periods,
   rooms,
   schoolYears,
@@ -13,12 +12,7 @@ import {
 } from "../../../shared/db/schema";
 import type { Db } from "../db";
 import { OFFICIAL_PROGRAMMES } from "./official-programmes";
-import {
-  DEFAULT_CLASSES,
-  DEFAULT_LANGUAGES,
-  DEFAULT_PERIODS,
-  DEFAULT_SCHOOL_YEAR,
-} from "./school-defaults";
+import { DEFAULT_CLASSES, DEFAULT_PERIODS, DEFAULT_SCHOOL_YEAR } from "./school-defaults";
 
 const SEEDED_KEY = "seededAt";
 // D1 caps bound parameters per statement, so rows go in small batches.
@@ -81,10 +75,6 @@ async function seed(db: Db) {
       await db.insert(classes).values(batch);
     },
   );
-
-  await db
-    .insert(languages)
-    .values(DEFAULT_LANGUAGES.map((name, position) => ({ name, position })));
 
   await db.insert(rooms).values({ name: "Salle d’études", capacity: 40, isDefault: true });
 

@@ -183,13 +183,6 @@ export const allowedEmails = sqliteTable("allowed_emails", {
   createdAt: createdAt(),
 });
 
-export const languages = sqliteTable("languages", {
-  id: id(),
-  name: text("name").notNull(),
-  position: integer("position").notNull().default(0),
-  active: integer("active", { mode: "boolean" }).notNull().default(true),
-});
-
 // ── Programmes ──
 
 export const subjects = sqliteTable("subjects", {

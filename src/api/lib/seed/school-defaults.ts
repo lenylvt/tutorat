@@ -56,5 +56,3 @@ export const DEFAULT_CLASSES: Array<SeedClass> = [
     track: "stmg",
   })),
 ];
-
-export const DEFAULT_LANGUAGES = ["Anglais", "Espagnol", "Allemand", "Italien"];

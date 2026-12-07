@@ -28,11 +28,6 @@ export const classSchema = z.object({
   active: z.boolean(),
 });
 
-export const languageSchema = z.object({
-  name: z.string().trim().min(1).max(60),
-  active: z.boolean(),
-});
-
 export const allowlistSchema = z.object({
   emails: z.array(z.string().trim().toLowerCase().pipe(z.email())).max(5000),
 });

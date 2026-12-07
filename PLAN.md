@@ -174,7 +174,7 @@ Comme un CMS : **chaque nom, séance, salle, chapitre ou groupe est un lien** ve
 - **Notifications groupées** : choisir des destinataires par filtre (ex. toutes les 1re 3, tous les tuteurs de maths), écrire, envoyer.
 - **Programmes** : matières → niveaux → chapitres. Ajout, renommage, réordonnancement par glisser-déposer, désactivation.
 - **Calendrier** : année, vacances, semaines A/B, grille des créneaux (le staff la saisit, aucune valeur codée en dur).
-- **Classes** et **langues proposées** : saisies par le staff.
+- **Classes** : saisies par le staff. Les langues sont des matières des programmes (Anglais, Espagnol…).
 - **Salles**, **Réglages**, **Journal** (admin), **Archiver l'année**.
 
 ### Style

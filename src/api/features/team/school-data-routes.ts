@@ -6,24 +6,18 @@ import {
   allowedEmails,
   classes,
   holidays,
-  languages,
   periods,
   schoolYears,
   users,
 } from "../../../shared/db/schema";
 import { schoolYearSchema, holidaySchema, periodsSchema } from "../../../shared/team/calendar";
-import {
-  allowlistSchema,
-  classSchema,
-  languageSchema,
-  reorderSchema,
-} from "../../../shared/team/catalog";
+import { allowlistSchema, classSchema, reorderSchema } from "../../../shared/team/catalog";
 import type { AppEnv } from "../../lib/app-env";
 import { audit } from "../../lib/audit";
 import { requireAdministrator } from "../../lib/require-team";
 import { validate } from "../../lib/validate";
 
-/** Calendar, bell schedule, classes, languages and the access list: entered by the staff, never hard-coded. */
+/** Calendar, bell schedule, classes and the access list: entered by the staff, never hard-coded. */
 export const teamSchoolDataRoutes = new Hono<AppEnv>()
   .get("/calendar", async (c) => {
     requireAdministrator(c);
@@ -258,61 +252,6 @@ export const teamSchoolDataRoutes = new Hono<AppEnv>()
     for (const [position, id] of c.req.valid("json").ids.entries()) {
       await db.update(classes).set({ position }).where(eq(classes.id, id));
     }
-
-    return c.body(null, 204);
-  })
-  .post("/languages", validate("json", languageSchema), async (c) => {
-    const viewer = requireAdministrator(c);
-    const db = c.get("db");
-
-    const [{ total } = { total: 0 }] = await db.select({ total: count() }).from(languages);
-
-    const [language] = await db
-      .insert(languages)
-      .values({ ...c.req.valid("json"), position: total })
-      .returning();
-
-    await audit(db, viewer.id, {
-      action: "language.create",
-      targetType: "language",
-      targetId: language?.id,
-    });
-
-    return c.json(language, 201);
-  })
-  .patch("/languages/:id", validate("json", languageSchema), async (c) => {
-    const viewer = requireAdministrator(c);
-    const db = c.get("db");
-    const id = c.req.param("id");
-
-    const [language] = await db
-      .update(languages)
-      .set(c.req.valid("json"))
-      .where(eq(languages.id, id))
-      .returning();
-
-    await audit(db, viewer.id, {
-      action: "language.update",
-      targetType: "language",
-      targetId: id,
-      after: language,
-    });
-
-    return c.json(language);
-  })
-  .delete("/languages/:id", async (c) => {
-    const viewer = requireAdministrator(c);
-    const db = c.get("db");
-    const id = c.req.param("id");
-
-    const [before] = await db.delete(languages).where(eq(languages.id, id)).returning();
-
-    await audit(db, viewer.id, {
-      action: "language.delete",
-      targetType: "language",
-      targetId: id,
-      before,
-    });
 
     return c.body(null, 204);
   })
