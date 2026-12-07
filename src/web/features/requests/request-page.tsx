@@ -3,7 +3,10 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRightIcon, SearchXIcon } from "lucide-react";
 import { useState } from "react";
 
+import { dayOfWeek } from "@/shared/calendar/iso-date";
+import { formatPeriod } from "@/shared/calendar/format-period";
 import { CancelDialog } from "@/web/features/lessons";
+import { useSchool } from "@/web/features/session";
 import { formatShortDay } from "@/web/lib/format";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
@@ -71,6 +74,7 @@ function AddSlots({ request }: { request: MyRequest }) {
 }
 
 function RequestDetail({ request }: { request: MyRequest }) {
+  const school = useSchool();
   const queryClient = useQueryClient();
   const status = requestStatus(request);
 
@@ -121,7 +125,10 @@ function RequestDetail({ request }: { request: MyRequest }) {
             <dt className="text-muted-foreground">Créneaux</dt>
             <dd className="tabular-nums">
               {request.slots
-                .map((slot) => `${formatShortDay(slot.date)} (${slot.periodNumber})`)
+                .map(
+                  (slot) =>
+                    `${formatShortDay(slot.date)}, ${formatPeriod(school.periods, slot.periodNumber, dayOfWeek(slot.date))}`,
+                )
                 .join(", ")}
             </dd>
           </dl>

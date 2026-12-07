@@ -6,6 +6,7 @@ import { useState } from "react";
 import { FilePicker, FileRow } from "@/web/features/files";
 import { LessonRow } from "@/web/features/lessons";
 import { PersonLink } from "@/web/features/links";
+import { useSchool } from "@/web/features/session";
 import { Page } from "@/web/lib/screen/page";
 import { todayInParis } from "@/web/lib/today";
 import { Section } from "@/web/lib/screen/section";
@@ -82,6 +83,7 @@ function ArchiveGroup({ group }: { group: GroupDetail }) {
 }
 
 function GroupContent({ group }: { group: GroupDetail }) {
+  const school = useSchool();
   const [isEditing, setEditing] = useState(false);
   const addFiles = useAddGroupFiles(group.id);
   const today = todayInParis();
@@ -135,7 +137,7 @@ function GroupContent({ group }: { group: GroupDetail }) {
             <dt className="text-muted-foreground">Quand</dt>
             <dd className="flex flex-col">
               {group.schedules.map((schedule) => (
-                <span key={schedule.id}>{describeSchedule(schedule)}</span>
+                <span key={schedule.id}>{describeSchedule(schedule, school.periods)}</span>
               ))}
             </dd>
             {group.chapters.length > 0 && (

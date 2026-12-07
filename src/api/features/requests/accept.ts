@@ -2,7 +2,9 @@ import { and, count, eq, inArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import type { z } from "zod";
 
-import { formatDay } from "../../../shared/calendar/format-day";
+import { formatClock, formatDay } from "../../../shared/calendar/format-day";
+import { formatPeriod } from "../../../shared/calendar/format-period";
+import { dayOfWeek } from "../../../shared/calendar/iso-date";
 import {
   alerts,
   chapters,
@@ -30,6 +32,7 @@ type Acceptance = z.infer<typeof acceptRequestsSchema>;
 export async function checkDefaultRoomLoad(
   env: Env,
   db: Db,
+  calendar: SchoolCalendarData,
   roomId: string,
   slot: Slot,
   periodCount: number,
@@ -59,7 +62,7 @@ export async function checkDefaultRoomLoad(
     return;
   }
 
-  const body = `${room.name} : ${students} élèves le ${formatDay(slot.date)}, créneau ${slot.periodNumber}.`;
+  const body = `${room.name} : ${students} élèves le ${formatDay(slot.date)}, ${formatPeriod(calendar.periods, slot.periodNumber, dayOfWeek(slot.date))}.`;
 
   await db.insert(alerts).values({ kind: "room_full", targetType: "room", targetId, body });
 
@@ -277,6 +280,8 @@ export async function acceptRequests(
     );
   }
 
+  const start = calendar.periodOf(acceptance.slot)?.startsAt;
+
   return {
     lessonId,
     afterResponse: async () => {
@@ -287,7 +292,7 @@ export async function acceptRequests(
         "request_accepted",
         {
           title: "Votre demande est acceptée",
-          body: `${chapter.title} · ${formatDay(acceptance.slot.date)}${roomName ? ` · ${roomName}` : ""}, avec ${viewer.name}`,
+          body: `${chapter.title} · ${formatDay(acceptance.slot.date)}${start ? ` à ${formatClock(start)}` : ""}${roomName ? ` · ${roomName}` : ""}, avec ${viewer.name}`,
           link: `/seances/${lessonId}`,
         },
       );
@@ -298,7 +303,14 @@ export async function acceptRequests(
         .where(eq(lessons.id, lessonId ?? ""));
 
       if (lesson?.roomId) {
-        await checkDefaultRoomLoad(env, db, lesson.roomId, acceptance.slot, lesson.periodCount);
+        await checkDefaultRoomLoad(
+          env,
+          db,
+          calendar,
+          lesson.roomId,
+          acceptance.slot,
+          lesson.periodCount,
+        );
       }
     },
   };

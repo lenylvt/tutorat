@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { formatClock } from "@/shared/calendar/format-day";
+
 import { LessonLink } from "@/web/features/links";
 import { ChoiceSelect } from "@/web/lib/controls/choice-select";
 import { Button } from "@/web/lib/ui/button";
@@ -76,7 +78,7 @@ export function MoveDialog({ lesson, planning, onClose, onMove }: MoveDialogProp
               onChange={setPeriodNumber}
               options={planning.periods.map((period) => ({
                 value: String(period.number),
-                label: `Heure ${period.number} · ${period.startsAt} – ${period.endsAt}`,
+                label: `${formatClock(period.startsAt)} – ${formatClock(period.endsAt)}`,
               }))}
               placeholder="Choisir une heure"
               value={chosenPeriod}

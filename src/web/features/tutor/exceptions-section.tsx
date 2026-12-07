@@ -2,7 +2,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CalendarOffIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 
-import { addDays } from "@/shared/calendar/iso-date";
+import { addDays, dayOfWeek } from "@/shared/calendar/iso-date";
+import { formatPeriod } from "@/shared/calendar/format-period";
+import { useSchool } from "@/web/features/session";
 import { formatDay } from "@/shared/calendar/format-day";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
@@ -19,6 +21,7 @@ type Exception = { id: string; date: string; periodNumber: number | null; isAvai
 
 /** "Je ne suis pas là le…": a date, one tap. Removing it brings the usual availability back. */
 export function ExceptionsSection({ exceptions }: { exceptions: ReadonlyArray<Exception> }) {
+  const school = useSchool();
   const queryClient = useQueryClient();
   const [date, setDate] = useState(() => addDays(todayInParis(), 1));
 
@@ -85,7 +88,15 @@ export function ExceptionsSection({ exceptions }: { exceptions: ReadonlyArray<Ex
               <span>
                 {formatDay(exception.date)}
                 {exception.periodNumber !== null && (
-                  <span className="text-muted-foreground"> · créneau {exception.periodNumber}</span>
+                  <span className="text-muted-foreground">
+                    {" "}
+                    ·{" "}
+                    {formatPeriod(
+                      school.periods,
+                      exception.periodNumber,
+                      dayOfWeek(exception.date),
+                    )}
+                  </span>
                 )}
               </span>
               <Button

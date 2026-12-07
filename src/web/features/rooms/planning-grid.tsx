@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { formatClock } from "@/shared/calendar/format-day";
+
 import { cn } from "@/web/lib/cn";
 import { Badge } from "@/web/lib/ui/badge";
 
@@ -17,7 +19,19 @@ function seatCount(lessons: Array<Lesson>) {
   );
 }
 
-function LessonChip({ lesson, onOpen }: { lesson: Lesson; onOpen: () => void }) {
+type LessonChipProps = {
+  lesson: Lesson;
+  periods: RoomPlanning["periods"];
+  onOpen: () => void;
+};
+
+function LessonChip({ lesson, periods, onOpen }: LessonChipProps) {
+  const first = periods.find((period) => period.number === lesson.periodNumber);
+
+  const last = periods.find(
+    (period) => period.number === lesson.periodNumber + lesson.periodCount - 1,
+  );
+
   return (
     <button
       className="flex w-full cursor-grab flex-col items-start rounded-md border bg-card px-2 py-1.5 text-left text-xs shadow-xs/5 focus-visible:outline-2 focus-visible:outline-ring active:cursor-grabbing"
@@ -34,7 +48,7 @@ function LessonChip({ lesson, onOpen }: { lesson: Lesson; onOpen: () => void }) 
       <span className="text-muted-foreground">
         {lesson.tutor.name} · {lesson.students.filter((student) => !student.isCancelled).length}{" "}
         élève(s)
-        {lesson.periodCount > 1 ? ` · ${lesson.periodCount} h` : ""}
+        {first && last ? ` · ${formatClock(first.startsAt)} – ${formatClock(last.endsAt)}` : ""}
       </span>
     </button>
   );
@@ -61,7 +75,12 @@ export function PlanningGrid({ planning, onOpen, onDrop }: PlanningGridProps) {
           <span className="font-medium text-sm">À placer ({unplaced.length})</span>
           <div className="grid gap-2 sm:grid-cols-3">
             {unplaced.map((lesson) => (
-              <LessonChip key={lesson.id} lesson={lesson} onOpen={() => onOpen(lesson)} />
+              <LessonChip
+                key={lesson.id}
+                lesson={lesson}
+                onOpen={() => onOpen(lesson)}
+                periods={planning.periods}
+              />
             ))}
           </div>
         </div>
@@ -87,8 +106,10 @@ export function PlanningGrid({ planning, onOpen, onDrop }: PlanningGridProps) {
             {planning.periods.map((period) => (
               <tr className="border-t" key={period.number}>
                 <td className="sticky left-0 bg-background p-2 align-top tabular-nums">
-                  <span className="font-medium">{period.number}</span>
-                  <span className="block text-muted-foreground text-xs">{period.startsAt}</span>
+                  <span className="font-medium">{formatClock(period.startsAt)}</span>
+                  <span className="block text-muted-foreground text-xs">
+                    {formatClock(period.endsAt)}
+                  </span>
                 </td>
                 {planning.rooms.map((room) => {
                   const key = `${room.id}-${period.number}`;
@@ -135,6 +156,7 @@ export function PlanningGrid({ planning, onOpen, onDrop }: PlanningGridProps) {
                               key={lesson.id}
                               lesson={lesson}
                               onOpen={() => onOpen(lesson)}
+                              periods={planning.periods}
                             />
                           ))}
                         {here.length > 0 && (

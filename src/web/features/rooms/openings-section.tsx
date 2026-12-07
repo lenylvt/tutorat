@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { formatPeriod, formatPeriodStart } from "@/shared/calendar/format-period";
 import { useSchool } from "@/web/features/session";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
@@ -99,7 +100,9 @@ export function OpeningsSection({
           <tbody>
             {numbers.map((number) => (
               <tr key={number}>
-                <td className="text-center font-medium tabular-nums">{number}</td>
+                <td className="text-center font-medium tabular-nums">
+                  {formatPeriodStart(school.periods, number)}
+                </td>
                 {days.map((day) => {
                   const exists = school.periods.some(
                     (period) => period.dayOfWeek === day && period.number === number,
@@ -111,7 +114,7 @@ export function OpeningsSection({
                     <td key={day}>
                       {exists && (
                         <button
-                          aria-label={`${DAYS[day - 1]} heure ${number} : ${RULE_LABELS[rule]}`}
+                          aria-label={`${DAYS[day - 1]} ${formatPeriod(school.periods, number, day)} : ${RULE_LABELS[rule]}`}
                           className={cn(
                             "flex h-11 w-full min-w-14 items-center justify-center rounded-md border text-xs focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default",
                             rule === "none"
