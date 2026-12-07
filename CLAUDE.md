@@ -10,17 +10,17 @@ Peer tutoring for one French lycée. The full product spec is `PLAN.md` (roles, 
 
 ## Feature map
 
-Web (`src/web/features/`): `auth` (magic link), `onboarding`, `session` (viewer, settings, school data), `shell` (frame, nav), `home`, `requests` (ask for help), `inbox` (tutor's received requests), `lessons`, `groups`, `messages` (live chat over a Durable Object), `files`, `profile` (incl. push), `tutor` (subjects, availability, planning), `links` (entity links), and the team CMS: `team` (dashboard and lists), `people`, `catalog` (programmes, chapters, classes, languages, allowlist), `calendar` (years, holidays, bell schedule), `rooms` (rooms, openings, drag-and-drop planning), `admin` (settings, journal, broadcast, year archive).
+Web (`src/web/features/`): `auth` (magic link), `onboarding`, `session` (viewer, settings, school data), `shell` (frame, nav), `home`, `requests` (ask for help), `inbox` (tutor's received requests), `lessons`, `groups`, `messages` (live chat over a Durable Object), `files`, `profile` (incl. push), `tutor` (subjects, availability, planning), `links` (entity links), and the team CMS in two menu parts. Suivi (whole team): `team` (dashboard, Activité and Échanges tabbed pages), `people`, room planning and broadcast. Administration (staff + admin): `admin` (Établissement and Réglages tabbed pages, plus the broadcast page), which hosts the panels of `catalog` (programmes, chapters, classes, languages, allowlist), `calendar` (years, holidays, bell schedule) and `rooms` (rooms, openings, drag-and-drop planning). The journal tab is admin only. Tabbed pages keep the open tab in `?onglet=`.
 
 API (`src/api/features/`): one folder per domain; every CMS endpoint lives under `team/` (`/api/team/...`), except rooms (`/api/rooms`) and lesson placement (`/api/lessons/:id/placement`). `scheduler/` runs on the 15-minute cron.
 
-`src/web/lib/`: `screen/` (Page, Section, status views, VirtualRows), `controls/` (ChoiceSelect, Segmented, SearchInput, SortableList), `use-optimistic-mutation.ts`, API client.
+`src/web/lib/`: `screen/` (Page, PageTabs, Panel, KeyFigures, Section, status views, VirtualRows), `controls/` (ChoiceSelect, Segmented, SearchInput, SortableList), `use-optimistic-mutation.ts`, API client.
 
 ## Domain terms
 
 - Heure / période: one bell-schedule slot (M1, M2…); lessons are booked on periods, never free times.
 - Semaine A/B: alternating weeks from `firstWeekAOn`, holidays skipped.
-- Équipe = staff + référents + admin; "administer" = staff + admin. Référents follow students (dashboard, lists, people, suspensions, room planning, broadcast) but never see the school-data pages (`routes/_app/equipe/_gestion/`: programmes, calendar, classes, rooms, settings, archive).
+- Équipe = staff + référents + admin; "administer" = staff + admin. Référents follow students (dashboard, lists, people, suspensions, room planning, broadcast) but never see the school-data pages (`routes/_app/equipe/_gestion/`: Établissement and Réglages).
 - Exclusivité: the chosen tutor alone may accept for `exclusivityHours`.
 
 ## Traps
@@ -30,4 +30,4 @@ API (`src/api/features/`): one folder per domain; every CMS endpoint lives under
 - Push messages carry no payload; `public/sw.js` fetches `/api/me/notifications/latest`.
 - Sign-in takes any e-mail address, not the ENT identifiant: monlycee.net rejects Cloudflare Email Service (450, reverse hostname).
 - Mail goes through Cloudflare Email Service (`EMAIL` binding, from `MAIL_FROM` on lenylvt.cc); with `DEV_SHOW_MAGIC_LINK=true` it is only logged and the link shows on screen.
-- `src/web/routes/_app/equipe/` is at the 20-file limit.
+- Notification links may carry a query string (`?onglet=`): the drawer opens them with `navigate({ href })`.

@@ -5,7 +5,7 @@ import { canAdminister } from "@/shared/roles";
 import { useViewer } from "@/web/features/session";
 import { formatShortDay } from "@/web/lib/format";
 import { DeleteButton } from "@/web/lib/controls/delete-button";
-import { Page } from "@/web/lib/screen/page";
+import { Panel } from "@/web/lib/screen/panel";
 import { Section } from "@/web/lib/screen/section";
 import { EmptyState, ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 import { Badge } from "@/web/lib/ui/badge";
@@ -17,7 +17,7 @@ import { HolidaysSection } from "./holidays-section";
 import { YearDialog } from "./year-dialog";
 
 /** The school year, its holidays and its hours: what every lesson time is computed from. */
-export function CalendarPage() {
+export function CalendarPanel() {
   const calendar = useQuery(teamCalendarQuery);
   const canEdit = canAdminister(useViewer().roles);
   const { createYear, updateYear, deleteYear, makeCurrent } = useCalendarMutations();
@@ -40,10 +40,7 @@ export function CalendarPage() {
   );
 
   return (
-    <Page
-      description="Les séances ne sont proposées qu’aux heures de cours, hors vacances."
-      title="Calendrier"
-    >
+    <Panel description="Les séances ne sont proposées qu’aux heures de cours, hors vacances.">
       {calendar.isPending && <LoadingRows count={6} />}
       {calendar.isError && (
         <ErrorState error={calendar.error} onRetry={() => void calendar.refetch()} />
@@ -122,6 +119,6 @@ export function CalendarPage() {
           <BellScheduleSection canEdit={canEdit} periods={calendar.data.periods} />
         </div>
       )}
-    </Page>
+    </Panel>
   );
 }

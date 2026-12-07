@@ -1,7 +1,9 @@
-export { ArchivePage } from "./archive-page";
-
 export { BroadcastPage } from "./broadcast-page";
 
-export { JournalPage } from "./journal-page";
+export { SchoolPage } from "./school-page";
+
+export { schoolSearchSchema } from "./school-search";
 
 export { SettingsPage } from "./settings-page";
+
+export { settingsSearchSchema } from "./settings-search";

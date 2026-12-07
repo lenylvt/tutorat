@@ -6,7 +6,7 @@ import type { Level } from "@/shared/levels";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
 import { formatCount } from "@/web/lib/format";
-import { Page } from "@/web/lib/screen/page";
+import { Panel } from "@/web/lib/screen/panel";
 import { Section } from "@/web/lib/screen/section";
 import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 import { toastError, toastSuccess } from "@/web/lib/toast-error";
@@ -22,7 +22,7 @@ const archiveQuery = {
 const PROMOTED: Array<Level> = ["2nde", "1re", "tle"];
 
 /** End of year, in one place: what goes, what stays, and a typed confirmation instead of a click. */
-export function ArchivePage() {
+export function ArchivePanel() {
   const queryClient = useQueryClient();
   const summary = useQuery(archiveQuery);
   const [confirmation, setConfirmation] = useState("");
@@ -44,7 +44,7 @@ export function ArchivePage() {
   const data = summary.data;
 
   return (
-    <Page description="À faire une fois, après le dernier jour de cours." title="Archiver l’année">
+    <Panel description="À faire une fois, après le dernier jour de cours.">
       {summary.isPending && <LoadingRows count={4} />}
       {summary.isError && (
         <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
@@ -52,7 +52,8 @@ export function ArchivePage() {
       {data && data.yearLabel === null && (
         <Section title="Aucune année en cours">
           <p className="text-muted-foreground">
-            Créez ou choisissez l’année en cours dans Calendrier avant d’archiver.
+            Créez ou choisissez l’année en cours dans Établissement, onglet Calendrier, avant
+            d’archiver.
           </p>
         </Section>
       )}
@@ -107,6 +108,6 @@ export function ArchivePage() {
           </Section>
         </>
       )}
-    </Page>
+    </Panel>
   );
 }

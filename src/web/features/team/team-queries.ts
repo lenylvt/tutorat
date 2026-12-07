@@ -5,12 +5,6 @@ import { call } from "@/web/lib/api-call";
 
 const lists = api.api.team.lists;
 
-export const dashboardQuery = queryOptions({
-  queryKey: ["team", "dashboard"],
-  queryFn: async () => call(api.api.team.dashboard.$get()),
-  refetchInterval: 60_000,
-});
-
 export const teamLessonsQuery = (from: string, to: string) =>
   queryOptions({
     queryKey: ["team", "lessons", from, to],

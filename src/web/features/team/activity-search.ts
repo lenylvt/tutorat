@@ -1,0 +1,14 @@
+import { z } from "zod";
+
+import { isoDateSchema } from "@/shared/calendar/iso-date";
+
+export const ACTIVITY_TABS = ["seances", "demandes", "groupes"] as const;
+
+/** The open tab and its filters, in the URL so a reload or a shared link keeps them. */
+export const activitySearchSchema = z.object({
+  onglet: z.enum(ACTIVITY_TABS).optional(),
+  semaine: isoDateSchema.optional(),
+  statut: z.enum(["open", "accepted", "cancelled"]).optional(),
+});
+
+export type ActivitySearch = z.infer<typeof activitySearchSchema>;

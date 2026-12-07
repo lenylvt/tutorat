@@ -71,7 +71,7 @@ export async function followUpRequests(env: Env, db: Db) {
     await notify(env, db, team, "team_alert", {
       title: "Demande sans réponse",
       body,
-      link: "/equipe/demandes",
+      link: "/equipe/activite?onglet=demandes&statut=open",
     });
 
     await notify(env, db, [request.studentId], "request_accepted", {

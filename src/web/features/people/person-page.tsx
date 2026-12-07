@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { LEVEL_LABELS, TRACK_LABELS, hasTrack } from "@/shared/levels";
 import { ROLE_LABELS } from "@/shared/roles";
 import { useViewer } from "@/web/features/session";
+import { KeyFigures } from "@/web/lib/screen/key-figures";
 import { Page } from "@/web/lib/screen/page";
 import { Section } from "@/web/lib/screen/section";
 import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
@@ -39,22 +40,15 @@ function schoolLine(person: PersonFile["person"]) {
 
 /** The four numbers the team checks first, before opening a tab. */
 function Summary({ file }: { file: PersonFile }) {
-  const figures = [
-    { label: "Séances", value: file.lessons.length },
-    { label: "Demandes", value: file.requests.length },
-    { label: "Groupes", value: file.groups.length },
-    { label: "Heures de dispo", value: file.availabilities.length },
-  ];
-
   return (
-    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {figures.map((figure) => (
-        <div className="flex flex-col rounded-xl border bg-card px-4 py-3" key={figure.label}>
-          <dt className="text-muted-foreground text-sm">{figure.label}</dt>
-          <dd className="font-semibold text-2xl tabular-nums">{figure.value}</dd>
-        </div>
-      ))}
-    </dl>
+    <KeyFigures
+      figures={[
+        { label: "Séances", value: file.lessons.length },
+        { label: "Demandes", value: file.requests.length },
+        { label: "Groupes", value: file.groups.length },
+        { label: "Heures de dispo", value: file.availabilities.length },
+      ]}
+    />
   );
 }
 

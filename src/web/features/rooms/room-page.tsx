@@ -71,7 +71,7 @@ export function RoomPage({ roomId }: { roomId: string }) {
               onConfirm={() => {
                 remove.mutate(room.id);
 
-                void navigate({ to: "/equipe/salles" });
+                void navigate({ to: "/equipe/etablissement", search: { onglet: "salles" } });
               }}
               question={`Supprimer ${room.name} ?`}
             />

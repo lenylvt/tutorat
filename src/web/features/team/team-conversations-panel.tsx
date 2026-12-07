@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { ConversationRow } from "@/web/features/messages";
 import { matchesText } from "@/web/lib/matches-text";
-import { Page } from "@/web/lib/screen/page";
+import { Panel } from "@/web/lib/screen/panel";
 import { SearchInput } from "@/web/lib/controls/search-input";
 import { Section } from "@/web/lib/screen/section";
 import { Segmented } from "@/web/lib/controls/segmented";
@@ -18,10 +18,9 @@ const TYPES = [
   { value: "lesson", label: "Séances" },
   { value: "group", label: "Groupes" },
   { value: "direct", label: "Directes" },
-  { value: "support", label: "Support" },
 ] as const;
 
-type TeamConversationsPageProps = {
+type TeamConversationsPanelProps = {
   /** "support" turns the page into the support inbox. */
   isSupportInbox?: boolean;
   type?: ConversationType;
@@ -29,11 +28,11 @@ type TeamConversationsPageProps = {
 };
 
 /** Every conversation, readable by the team; the support inbox is the same list, support only. */
-export function TeamConversationsPage({
+export function TeamConversationsPanel({
   isSupportInbox = false,
   type,
   onTypeChange,
-}: TeamConversationsPageProps) {
+}: TeamConversationsPanelProps) {
   const shownType = isSupportInbox ? "support" : type;
   const conversations = useQuery(teamConversationsQuery(shownType));
   const [text, setText] = useState("");
@@ -44,13 +43,12 @@ export function TeamConversationsPage({
     ) ?? [];
 
   return (
-    <Page
+    <Panel
       description={
         isSupportInbox
           ? "Les questions que les élèves et les tuteurs envoient à l’équipe. Vous répondez ici, signé de votre nom."
-          : "Toutes les conversations des séances, des groupes et entre élèves, en lecture seule. Pour répondre à une question, allez dans Support."
+          : "Toutes les conversations des séances, des groupes et entre élèves, en lecture seule. Pour répondre à une question, ouvrez l’onglet Support."
       }
-      title={isSupportInbox ? "Support" : "Conversations"}
     >
       <div className="flex flex-wrap gap-3">
         <SearchInput
@@ -84,6 +82,6 @@ export function TeamConversationsPage({
           ))}
         </Section>
       )}
-    </Page>
+    </Panel>
   );
 }

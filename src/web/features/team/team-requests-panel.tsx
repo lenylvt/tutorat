@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ChapterLink, PersonLink } from "@/web/features/links";
 import { formatAgo } from "@/web/lib/format";
 import { matchesText } from "@/web/lib/matches-text";
-import { Page } from "@/web/lib/screen/page";
+import { Panel } from "@/web/lib/screen/panel";
 import { SearchInput } from "@/web/lib/controls/search-input";
 import { Section } from "@/web/lib/screen/section";
 import { Segmented } from "@/web/lib/controls/segmented";
@@ -29,12 +29,12 @@ const STATUS_BADGES = {
   cancelled: { label: "Annulée", variant: "secondary" },
 } as const;
 
-type TeamRequestsPageProps = {
+type TeamRequestsPanelProps = {
   status: Status | undefined;
   onStatusChange: (status: Status | undefined) => void;
 };
 
-export function TeamRequestsPage({ status, onStatusChange }: TeamRequestsPageProps) {
+export function TeamRequestsPanel({ status, onStatusChange }: TeamRequestsPanelProps) {
   const requests = useQuery(teamRequestsQuery(status));
   const [text, setText] = useState("");
 
@@ -50,7 +50,7 @@ export function TeamRequestsPage({ status, onStatusChange }: TeamRequestsPagePro
     ) ?? [];
 
   return (
-    <Page title="Demandes">
+    <Panel>
       <div className="flex flex-wrap gap-3">
         <SearchInput
           className="max-w-sm"
@@ -102,6 +102,6 @@ export function TeamRequestsPage({ status, onStatusChange }: TeamRequestsPagePro
           />
         </Section>
       )}
-    </Page>
+    </Panel>
   );
 }

@@ -25,15 +25,10 @@ import { Route as AppProfilRouteImport } from './routes/_app/profil'
 import { Route as AppDemandesRequestIdRouteImport } from './routes/_app/demandes.$requestId'
 import { Route as AppEquipeIndexRouteImport } from './routes/_app/equipe/index'
 import { Route as AppEquipeGestionRouteImport } from './routes/_app/equipe/_gestion'
-import { Route as AppEquipeConversationsRouteImport } from './routes/_app/equipe/conversations'
-import { Route as AppEquipeDemandesRouteImport } from './routes/_app/equipe/demandes'
-import { Route as AppEquipeGroupesRouteImport } from './routes/_app/equipe/groupes'
-import { Route as AppEquipeJournalRouteImport } from './routes/_app/equipe/journal'
+import { Route as AppEquipeActiviteRouteImport } from './routes/_app/equipe/activite'
+import { Route as AppEquipeEchangesRouteImport } from './routes/_app/equipe/echanges'
 import { Route as AppEquipeNotificationsRouteImport } from './routes/_app/equipe/notifications'
 import { Route as AppEquipePlanningRouteImport } from './routes/_app/equipe/planning'
-import { Route as AppEquipeSeancesRouteImport } from './routes/_app/equipe/seances'
-import { Route as AppEquipeSignalementsRouteImport } from './routes/_app/equipe/signalements'
-import { Route as AppEquipeSupportRouteImport } from './routes/_app/equipe/support'
 import { Route as AppGroupesIndexRouteImport } from './routes/_app/groupes.index'
 import { Route as AppGroupesGroupIdRouteImport } from './routes/_app/groupes.$groupId'
 import { Route as AppGroupesNouveauRouteImport } from './routes/_app/groupes.nouveau'
@@ -41,15 +36,11 @@ import { Route as AppMessagesIndexRouteImport } from './routes/_app/messages.ind
 import { Route as AppMessagesConversationIdRouteImport } from './routes/_app/messages.$conversationId'
 import { Route as AppSeancesIndexRouteImport } from './routes/_app/seances.index'
 import { Route as AppSeancesLessonIdRouteImport } from './routes/_app/seances.$lessonId'
-import { Route as AppEquipeGestionArchiverRouteImport } from './routes/_app/equipe/_gestion/archiver'
-import { Route as AppEquipeGestionCalendrierRouteImport } from './routes/_app/equipe/_gestion/calendrier'
-import { Route as AppEquipeGestionClassesRouteImport } from './routes/_app/equipe/_gestion/classes'
-import { Route as AppEquipeGestionProgrammesRouteImport } from './routes/_app/equipe/_gestion/programmes'
+import { Route as AppEquipeGestionEtablissementRouteImport } from './routes/_app/equipe/_gestion/etablissement'
 import { Route as AppEquipeGestionReglagesRouteImport } from './routes/_app/equipe/_gestion/reglages'
 import { Route as AppEquipeChapitresChapterIdRouteImport } from './routes/_app/equipe/chapitres.$chapterId'
 import { Route as AppEquipePersonnesIndexRouteImport } from './routes/_app/equipe/personnes.index'
 import { Route as AppEquipePersonnesUserIdRouteImport } from './routes/_app/equipe/personnes.$userId'
-import { Route as AppEquipeGestionSallesIndexRouteImport } from './routes/_app/equipe/_gestion/salles.index'
 import { Route as AppEquipeGestionSallesRoomIdRouteImport } from './routes/_app/equipe/_gestion/salles.$roomId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -130,24 +121,14 @@ const AppEquipeGestionRoute = AppEquipeGestionRouteImport.update({
   id: '/_gestion',
   getParentRoute: () => AppEquipeRoute,
 } as any)
-const AppEquipeConversationsRoute = AppEquipeConversationsRouteImport.update({
-  id: '/conversations',
-  path: '/conversations',
+const AppEquipeActiviteRoute = AppEquipeActiviteRouteImport.update({
+  id: '/activite',
+  path: '/activite',
   getParentRoute: () => AppEquipeRoute,
 } as any)
-const AppEquipeDemandesRoute = AppEquipeDemandesRouteImport.update({
-  id: '/demandes',
-  path: '/demandes',
-  getParentRoute: () => AppEquipeRoute,
-} as any)
-const AppEquipeGroupesRoute = AppEquipeGroupesRouteImport.update({
-  id: '/groupes',
-  path: '/groupes',
-  getParentRoute: () => AppEquipeRoute,
-} as any)
-const AppEquipeJournalRoute = AppEquipeJournalRouteImport.update({
-  id: '/journal',
-  path: '/journal',
+const AppEquipeEchangesRoute = AppEquipeEchangesRouteImport.update({
+  id: '/echanges',
+  path: '/echanges',
   getParentRoute: () => AppEquipeRoute,
 } as any)
 const AppEquipeNotificationsRoute = AppEquipeNotificationsRouteImport.update({
@@ -158,21 +139,6 @@ const AppEquipeNotificationsRoute = AppEquipeNotificationsRouteImport.update({
 const AppEquipePlanningRoute = AppEquipePlanningRouteImport.update({
   id: '/planning',
   path: '/planning',
-  getParentRoute: () => AppEquipeRoute,
-} as any)
-const AppEquipeSeancesRoute = AppEquipeSeancesRouteImport.update({
-  id: '/seances',
-  path: '/seances',
-  getParentRoute: () => AppEquipeRoute,
-} as any)
-const AppEquipeSignalementsRoute = AppEquipeSignalementsRouteImport.update({
-  id: '/signalements',
-  path: '/signalements',
-  getParentRoute: () => AppEquipeRoute,
-} as any)
-const AppEquipeSupportRoute = AppEquipeSupportRouteImport.update({
-  id: '/support',
-  path: '/support',
   getParentRoute: () => AppEquipeRoute,
 } as any)
 const AppGroupesIndexRoute = AppGroupesIndexRouteImport.update({
@@ -211,27 +177,10 @@ const AppSeancesLessonIdRoute = AppSeancesLessonIdRouteImport.update({
   path: '/seances/$lessonId',
   getParentRoute: () => AppRoute,
 } as any)
-const AppEquipeGestionArchiverRoute =
-  AppEquipeGestionArchiverRouteImport.update({
-    id: '/archiver',
-    path: '/archiver',
-    getParentRoute: () => AppEquipeGestionRoute,
-  } as any)
-const AppEquipeGestionCalendrierRoute =
-  AppEquipeGestionCalendrierRouteImport.update({
-    id: '/calendrier',
-    path: '/calendrier',
-    getParentRoute: () => AppEquipeGestionRoute,
-  } as any)
-const AppEquipeGestionClassesRoute = AppEquipeGestionClassesRouteImport.update({
-  id: '/classes',
-  path: '/classes',
-  getParentRoute: () => AppEquipeGestionRoute,
-} as any)
-const AppEquipeGestionProgrammesRoute =
-  AppEquipeGestionProgrammesRouteImport.update({
-    id: '/programmes',
-    path: '/programmes',
+const AppEquipeGestionEtablissementRoute =
+  AppEquipeGestionEtablissementRouteImport.update({
+    id: '/etablissement',
+    path: '/etablissement',
     getParentRoute: () => AppEquipeGestionRoute,
   } as any)
 const AppEquipeGestionReglagesRoute =
@@ -257,12 +206,6 @@ const AppEquipePersonnesUserIdRoute =
     path: '/personnes/$userId',
     getParentRoute: () => AppEquipeRoute,
   } as any)
-const AppEquipeGestionSallesIndexRoute =
-  AppEquipeGestionSallesIndexRouteImport.update({
-    id: '/salles/',
-    path: '/salles/',
-    getParentRoute: () => AppEquipeGestionRoute,
-  } as any)
 const AppEquipeGestionSallesRoomIdRoute =
   AppEquipeGestionSallesRoomIdRouteImport.update({
     id: '/salles/$roomId',
@@ -284,15 +227,10 @@ export interface FileRoutesByFullPath {
   '/planning': typeof AppPlanningRoute
   '/profil': typeof AppProfilRoute
   '/demandes/$requestId': typeof AppDemandesRequestIdRoute
-  '/equipe/conversations': typeof AppEquipeConversationsRoute
-  '/equipe/demandes': typeof AppEquipeDemandesRoute
-  '/equipe/groupes': typeof AppEquipeGroupesRoute
-  '/equipe/journal': typeof AppEquipeJournalRoute
+  '/equipe/activite': typeof AppEquipeActiviteRoute
+  '/equipe/echanges': typeof AppEquipeEchangesRoute
   '/equipe/notifications': typeof AppEquipeNotificationsRoute
   '/equipe/planning': typeof AppEquipePlanningRoute
-  '/equipe/seances': typeof AppEquipeSeancesRoute
-  '/equipe/signalements': typeof AppEquipeSignalementsRoute
-  '/equipe/support': typeof AppEquipeSupportRoute
   '/groupes/$groupId': typeof AppGroupesGroupIdRoute
   '/groupes/nouveau': typeof AppGroupesNouveauRoute
   '/messages/$conversationId': typeof AppMessagesConversationIdRoute
@@ -301,16 +239,12 @@ export interface FileRoutesByFullPath {
   '/groupes/': typeof AppGroupesIndexRoute
   '/messages/': typeof AppMessagesIndexRoute
   '/seances/': typeof AppSeancesIndexRoute
-  '/equipe/archiver': typeof AppEquipeGestionArchiverRoute
-  '/equipe/calendrier': typeof AppEquipeGestionCalendrierRoute
-  '/equipe/classes': typeof AppEquipeGestionClassesRoute
-  '/equipe/programmes': typeof AppEquipeGestionProgrammesRoute
+  '/equipe/etablissement': typeof AppEquipeGestionEtablissementRoute
   '/equipe/reglages': typeof AppEquipeGestionReglagesRoute
   '/equipe/chapitres/$chapterId': typeof AppEquipeChapitresChapterIdRoute
   '/equipe/personnes/$userId': typeof AppEquipePersonnesUserIdRoute
   '/equipe/personnes/': typeof AppEquipePersonnesIndexRoute
   '/equipe/salles/$roomId': typeof AppEquipeGestionSallesRoomIdRoute
-  '/equipe/salles/': typeof AppEquipeGestionSallesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -326,15 +260,10 @@ export interface FileRoutesByTo {
   '/profil': typeof AppProfilRoute
   '/demandes/$requestId': typeof AppDemandesRequestIdRoute
   '/equipe': typeof AppEquipeIndexRoute
-  '/equipe/conversations': typeof AppEquipeConversationsRoute
-  '/equipe/demandes': typeof AppEquipeDemandesRoute
-  '/equipe/groupes': typeof AppEquipeGroupesRoute
-  '/equipe/journal': typeof AppEquipeJournalRoute
+  '/equipe/activite': typeof AppEquipeActiviteRoute
+  '/equipe/echanges': typeof AppEquipeEchangesRoute
   '/equipe/notifications': typeof AppEquipeNotificationsRoute
   '/equipe/planning': typeof AppEquipePlanningRoute
-  '/equipe/seances': typeof AppEquipeSeancesRoute
-  '/equipe/signalements': typeof AppEquipeSignalementsRoute
-  '/equipe/support': typeof AppEquipeSupportRoute
   '/groupes/$groupId': typeof AppGroupesGroupIdRoute
   '/groupes/nouveau': typeof AppGroupesNouveauRoute
   '/messages/$conversationId': typeof AppMessagesConversationIdRoute
@@ -342,16 +271,12 @@ export interface FileRoutesByTo {
   '/groupes': typeof AppGroupesIndexRoute
   '/messages': typeof AppMessagesIndexRoute
   '/seances': typeof AppSeancesIndexRoute
-  '/equipe/archiver': typeof AppEquipeGestionArchiverRoute
-  '/equipe/calendrier': typeof AppEquipeGestionCalendrierRoute
-  '/equipe/classes': typeof AppEquipeGestionClassesRoute
-  '/equipe/programmes': typeof AppEquipeGestionProgrammesRoute
+  '/equipe/etablissement': typeof AppEquipeGestionEtablissementRoute
   '/equipe/reglages': typeof AppEquipeGestionReglagesRoute
   '/equipe/chapitres/$chapterId': typeof AppEquipeChapitresChapterIdRoute
   '/equipe/personnes/$userId': typeof AppEquipePersonnesUserIdRoute
   '/equipe/personnes': typeof AppEquipePersonnesIndexRoute
   '/equipe/salles/$roomId': typeof AppEquipeGestionSallesRoomIdRoute
-  '/equipe/salles': typeof AppEquipeGestionSallesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -370,15 +295,10 @@ export interface FileRoutesById {
   '/_app/profil': typeof AppProfilRoute
   '/_app/demandes/$requestId': typeof AppDemandesRequestIdRoute
   '/_app/equipe/_gestion': typeof AppEquipeGestionRouteWithChildren
-  '/_app/equipe/conversations': typeof AppEquipeConversationsRoute
-  '/_app/equipe/demandes': typeof AppEquipeDemandesRoute
-  '/_app/equipe/groupes': typeof AppEquipeGroupesRoute
-  '/_app/equipe/journal': typeof AppEquipeJournalRoute
+  '/_app/equipe/activite': typeof AppEquipeActiviteRoute
+  '/_app/equipe/echanges': typeof AppEquipeEchangesRoute
   '/_app/equipe/notifications': typeof AppEquipeNotificationsRoute
   '/_app/equipe/planning': typeof AppEquipePlanningRoute
-  '/_app/equipe/seances': typeof AppEquipeSeancesRoute
-  '/_app/equipe/signalements': typeof AppEquipeSignalementsRoute
-  '/_app/equipe/support': typeof AppEquipeSupportRoute
   '/_app/groupes/$groupId': typeof AppGroupesGroupIdRoute
   '/_app/groupes/nouveau': typeof AppGroupesNouveauRoute
   '/_app/messages/$conversationId': typeof AppMessagesConversationIdRoute
@@ -387,16 +307,12 @@ export interface FileRoutesById {
   '/_app/groupes/': typeof AppGroupesIndexRoute
   '/_app/messages/': typeof AppMessagesIndexRoute
   '/_app/seances/': typeof AppSeancesIndexRoute
-  '/_app/equipe/_gestion/archiver': typeof AppEquipeGestionArchiverRoute
-  '/_app/equipe/_gestion/calendrier': typeof AppEquipeGestionCalendrierRoute
-  '/_app/equipe/_gestion/classes': typeof AppEquipeGestionClassesRoute
-  '/_app/equipe/_gestion/programmes': typeof AppEquipeGestionProgrammesRoute
+  '/_app/equipe/_gestion/etablissement': typeof AppEquipeGestionEtablissementRoute
   '/_app/equipe/_gestion/reglages': typeof AppEquipeGestionReglagesRoute
   '/_app/equipe/chapitres/$chapterId': typeof AppEquipeChapitresChapterIdRoute
   '/_app/equipe/personnes/$userId': typeof AppEquipePersonnesUserIdRoute
   '/_app/equipe/personnes/': typeof AppEquipePersonnesIndexRoute
   '/_app/equipe/_gestion/salles/$roomId': typeof AppEquipeGestionSallesRoomIdRoute
-  '/_app/equipe/_gestion/salles/': typeof AppEquipeGestionSallesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -414,15 +330,10 @@ export interface FileRouteTypes {
     | '/planning'
     | '/profil'
     | '/demandes/$requestId'
-    | '/equipe/conversations'
-    | '/equipe/demandes'
-    | '/equipe/groupes'
-    | '/equipe/journal'
+    | '/equipe/activite'
+    | '/equipe/echanges'
     | '/equipe/notifications'
     | '/equipe/planning'
-    | '/equipe/seances'
-    | '/equipe/signalements'
-    | '/equipe/support'
     | '/groupes/$groupId'
     | '/groupes/nouveau'
     | '/messages/$conversationId'
@@ -431,16 +342,12 @@ export interface FileRouteTypes {
     | '/groupes/'
     | '/messages/'
     | '/seances/'
-    | '/equipe/archiver'
-    | '/equipe/calendrier'
-    | '/equipe/classes'
-    | '/equipe/programmes'
+    | '/equipe/etablissement'
     | '/equipe/reglages'
     | '/equipe/chapitres/$chapterId'
     | '/equipe/personnes/$userId'
     | '/equipe/personnes/'
     | '/equipe/salles/$roomId'
-    | '/equipe/salles/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -456,15 +363,10 @@ export interface FileRouteTypes {
     | '/profil'
     | '/demandes/$requestId'
     | '/equipe'
-    | '/equipe/conversations'
-    | '/equipe/demandes'
-    | '/equipe/groupes'
-    | '/equipe/journal'
+    | '/equipe/activite'
+    | '/equipe/echanges'
     | '/equipe/notifications'
     | '/equipe/planning'
-    | '/equipe/seances'
-    | '/equipe/signalements'
-    | '/equipe/support'
     | '/groupes/$groupId'
     | '/groupes/nouveau'
     | '/messages/$conversationId'
@@ -472,16 +374,12 @@ export interface FileRouteTypes {
     | '/groupes'
     | '/messages'
     | '/seances'
-    | '/equipe/archiver'
-    | '/equipe/calendrier'
-    | '/equipe/classes'
-    | '/equipe/programmes'
+    | '/equipe/etablissement'
     | '/equipe/reglages'
     | '/equipe/chapitres/$chapterId'
     | '/equipe/personnes/$userId'
     | '/equipe/personnes'
     | '/equipe/salles/$roomId'
-    | '/equipe/salles'
   id:
     | '__root__'
     | '/'
@@ -499,15 +397,10 @@ export interface FileRouteTypes {
     | '/_app/profil'
     | '/_app/demandes/$requestId'
     | '/_app/equipe/_gestion'
-    | '/_app/equipe/conversations'
-    | '/_app/equipe/demandes'
-    | '/_app/equipe/groupes'
-    | '/_app/equipe/journal'
+    | '/_app/equipe/activite'
+    | '/_app/equipe/echanges'
     | '/_app/equipe/notifications'
     | '/_app/equipe/planning'
-    | '/_app/equipe/seances'
-    | '/_app/equipe/signalements'
-    | '/_app/equipe/support'
     | '/_app/groupes/$groupId'
     | '/_app/groupes/nouveau'
     | '/_app/messages/$conversationId'
@@ -516,16 +409,12 @@ export interface FileRouteTypes {
     | '/_app/groupes/'
     | '/_app/messages/'
     | '/_app/seances/'
-    | '/_app/equipe/_gestion/archiver'
-    | '/_app/equipe/_gestion/calendrier'
-    | '/_app/equipe/_gestion/classes'
-    | '/_app/equipe/_gestion/programmes'
+    | '/_app/equipe/_gestion/etablissement'
     | '/_app/equipe/_gestion/reglages'
     | '/_app/equipe/chapitres/$chapterId'
     | '/_app/equipe/personnes/$userId'
     | '/_app/equipe/personnes/'
     | '/_app/equipe/_gestion/salles/$roomId'
-    | '/_app/equipe/_gestion/salles/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -649,32 +538,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEquipeGestionRouteImport
       parentRoute: typeof AppEquipeRoute
     }
-    '/_app/equipe/conversations': {
-      id: '/_app/equipe/conversations'
-      path: '/conversations'
-      fullPath: '/equipe/conversations'
-      preLoaderRoute: typeof AppEquipeConversationsRouteImport
+    '/_app/equipe/activite': {
+      id: '/_app/equipe/activite'
+      path: '/activite'
+      fullPath: '/equipe/activite'
+      preLoaderRoute: typeof AppEquipeActiviteRouteImport
       parentRoute: typeof AppEquipeRoute
     }
-    '/_app/equipe/demandes': {
-      id: '/_app/equipe/demandes'
-      path: '/demandes'
-      fullPath: '/equipe/demandes'
-      preLoaderRoute: typeof AppEquipeDemandesRouteImport
-      parentRoute: typeof AppEquipeRoute
-    }
-    '/_app/equipe/groupes': {
-      id: '/_app/equipe/groupes'
-      path: '/groupes'
-      fullPath: '/equipe/groupes'
-      preLoaderRoute: typeof AppEquipeGroupesRouteImport
-      parentRoute: typeof AppEquipeRoute
-    }
-    '/_app/equipe/journal': {
-      id: '/_app/equipe/journal'
-      path: '/journal'
-      fullPath: '/equipe/journal'
-      preLoaderRoute: typeof AppEquipeJournalRouteImport
+    '/_app/equipe/echanges': {
+      id: '/_app/equipe/echanges'
+      path: '/echanges'
+      fullPath: '/equipe/echanges'
+      preLoaderRoute: typeof AppEquipeEchangesRouteImport
       parentRoute: typeof AppEquipeRoute
     }
     '/_app/equipe/notifications': {
@@ -689,27 +564,6 @@ declare module '@tanstack/react-router' {
       path: '/planning'
       fullPath: '/equipe/planning'
       preLoaderRoute: typeof AppEquipePlanningRouteImport
-      parentRoute: typeof AppEquipeRoute
-    }
-    '/_app/equipe/seances': {
-      id: '/_app/equipe/seances'
-      path: '/seances'
-      fullPath: '/equipe/seances'
-      preLoaderRoute: typeof AppEquipeSeancesRouteImport
-      parentRoute: typeof AppEquipeRoute
-    }
-    '/_app/equipe/signalements': {
-      id: '/_app/equipe/signalements'
-      path: '/signalements'
-      fullPath: '/equipe/signalements'
-      preLoaderRoute: typeof AppEquipeSignalementsRouteImport
-      parentRoute: typeof AppEquipeRoute
-    }
-    '/_app/equipe/support': {
-      id: '/_app/equipe/support'
-      path: '/support'
-      fullPath: '/equipe/support'
-      preLoaderRoute: typeof AppEquipeSupportRouteImport
       parentRoute: typeof AppEquipeRoute
     }
     '/_app/groupes/': {
@@ -761,32 +615,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSeancesLessonIdRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/equipe/_gestion/archiver': {
-      id: '/_app/equipe/_gestion/archiver'
-      path: '/archiver'
-      fullPath: '/equipe/archiver'
-      preLoaderRoute: typeof AppEquipeGestionArchiverRouteImport
-      parentRoute: typeof AppEquipeGestionRoute
-    }
-    '/_app/equipe/_gestion/calendrier': {
-      id: '/_app/equipe/_gestion/calendrier'
-      path: '/calendrier'
-      fullPath: '/equipe/calendrier'
-      preLoaderRoute: typeof AppEquipeGestionCalendrierRouteImport
-      parentRoute: typeof AppEquipeGestionRoute
-    }
-    '/_app/equipe/_gestion/classes': {
-      id: '/_app/equipe/_gestion/classes'
-      path: '/classes'
-      fullPath: '/equipe/classes'
-      preLoaderRoute: typeof AppEquipeGestionClassesRouteImport
-      parentRoute: typeof AppEquipeGestionRoute
-    }
-    '/_app/equipe/_gestion/programmes': {
-      id: '/_app/equipe/_gestion/programmes'
-      path: '/programmes'
-      fullPath: '/equipe/programmes'
-      preLoaderRoute: typeof AppEquipeGestionProgrammesRouteImport
+    '/_app/equipe/_gestion/etablissement': {
+      id: '/_app/equipe/_gestion/etablissement'
+      path: '/etablissement'
+      fullPath: '/equipe/etablissement'
+      preLoaderRoute: typeof AppEquipeGestionEtablissementRouteImport
       parentRoute: typeof AppEquipeGestionRoute
     }
     '/_app/equipe/_gestion/reglages': {
@@ -817,13 +650,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEquipePersonnesUserIdRouteImport
       parentRoute: typeof AppEquipeRoute
     }
-    '/_app/equipe/_gestion/salles/': {
-      id: '/_app/equipe/_gestion/salles/'
-      path: '/salles'
-      fullPath: '/equipe/salles/'
-      preLoaderRoute: typeof AppEquipeGestionSallesIndexRouteImport
-      parentRoute: typeof AppEquipeGestionRoute
-    }
     '/_app/equipe/_gestion/salles/$roomId': {
       id: '/_app/equipe/_gestion/salles/$roomId'
       path: '/salles/$roomId'
@@ -835,23 +661,15 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppEquipeGestionRouteChildren {
-  AppEquipeGestionArchiverRoute: typeof AppEquipeGestionArchiverRoute
-  AppEquipeGestionCalendrierRoute: typeof AppEquipeGestionCalendrierRoute
-  AppEquipeGestionClassesRoute: typeof AppEquipeGestionClassesRoute
-  AppEquipeGestionProgrammesRoute: typeof AppEquipeGestionProgrammesRoute
+  AppEquipeGestionEtablissementRoute: typeof AppEquipeGestionEtablissementRoute
   AppEquipeGestionReglagesRoute: typeof AppEquipeGestionReglagesRoute
   AppEquipeGestionSallesRoomIdRoute: typeof AppEquipeGestionSallesRoomIdRoute
-  AppEquipeGestionSallesIndexRoute: typeof AppEquipeGestionSallesIndexRoute
 }
 
 const AppEquipeGestionRouteChildren: AppEquipeGestionRouteChildren = {
-  AppEquipeGestionArchiverRoute: AppEquipeGestionArchiverRoute,
-  AppEquipeGestionCalendrierRoute: AppEquipeGestionCalendrierRoute,
-  AppEquipeGestionClassesRoute: AppEquipeGestionClassesRoute,
-  AppEquipeGestionProgrammesRoute: AppEquipeGestionProgrammesRoute,
+  AppEquipeGestionEtablissementRoute: AppEquipeGestionEtablissementRoute,
   AppEquipeGestionReglagesRoute: AppEquipeGestionReglagesRoute,
   AppEquipeGestionSallesRoomIdRoute: AppEquipeGestionSallesRoomIdRoute,
-  AppEquipeGestionSallesIndexRoute: AppEquipeGestionSallesIndexRoute,
 }
 
 const AppEquipeGestionRouteWithChildren =
@@ -859,15 +677,10 @@ const AppEquipeGestionRouteWithChildren =
 
 interface AppEquipeRouteChildren {
   AppEquipeGestionRoute: typeof AppEquipeGestionRouteWithChildren
-  AppEquipeConversationsRoute: typeof AppEquipeConversationsRoute
-  AppEquipeDemandesRoute: typeof AppEquipeDemandesRoute
-  AppEquipeGroupesRoute: typeof AppEquipeGroupesRoute
-  AppEquipeJournalRoute: typeof AppEquipeJournalRoute
+  AppEquipeActiviteRoute: typeof AppEquipeActiviteRoute
+  AppEquipeEchangesRoute: typeof AppEquipeEchangesRoute
   AppEquipeNotificationsRoute: typeof AppEquipeNotificationsRoute
   AppEquipePlanningRoute: typeof AppEquipePlanningRoute
-  AppEquipeSeancesRoute: typeof AppEquipeSeancesRoute
-  AppEquipeSignalementsRoute: typeof AppEquipeSignalementsRoute
-  AppEquipeSupportRoute: typeof AppEquipeSupportRoute
   AppEquipeIndexRoute: typeof AppEquipeIndexRoute
   AppEquipeChapitresChapterIdRoute: typeof AppEquipeChapitresChapterIdRoute
   AppEquipePersonnesUserIdRoute: typeof AppEquipePersonnesUserIdRoute
@@ -876,15 +689,10 @@ interface AppEquipeRouteChildren {
 
 const AppEquipeRouteChildren: AppEquipeRouteChildren = {
   AppEquipeGestionRoute: AppEquipeGestionRouteWithChildren,
-  AppEquipeConversationsRoute: AppEquipeConversationsRoute,
-  AppEquipeDemandesRoute: AppEquipeDemandesRoute,
-  AppEquipeGroupesRoute: AppEquipeGroupesRoute,
-  AppEquipeJournalRoute: AppEquipeJournalRoute,
+  AppEquipeActiviteRoute: AppEquipeActiviteRoute,
+  AppEquipeEchangesRoute: AppEquipeEchangesRoute,
   AppEquipeNotificationsRoute: AppEquipeNotificationsRoute,
   AppEquipePlanningRoute: AppEquipePlanningRoute,
-  AppEquipeSeancesRoute: AppEquipeSeancesRoute,
-  AppEquipeSignalementsRoute: AppEquipeSignalementsRoute,
-  AppEquipeSupportRoute: AppEquipeSupportRoute,
   AppEquipeIndexRoute: AppEquipeIndexRoute,
   AppEquipeChapitresChapterIdRoute: AppEquipeChapitresChapterIdRoute,
   AppEquipePersonnesUserIdRoute: AppEquipePersonnesUserIdRoute,

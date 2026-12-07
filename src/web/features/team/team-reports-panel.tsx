@@ -5,7 +5,7 @@ import { LessonLink, PersonLink } from "@/web/features/links";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
 import { formatDateTime } from "@/web/lib/format";
-import { Page } from "@/web/lib/screen/page";
+import { Panel } from "@/web/lib/screen/panel";
 import { Section } from "@/web/lib/screen/section";
 import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 import { toastError } from "@/web/lib/toast-error";
@@ -15,7 +15,7 @@ import { Button } from "@/web/lib/ui/button";
 import { teamReportsQuery } from "./team-queries";
 
 /** Problems reported from lessons: read only by the team, marked done by hand. */
-export function TeamReportsPage() {
+export function TeamReportsPanel() {
   const queryClient = useQueryClient();
   const reports = useQuery(teamReportsQuery);
 
@@ -47,7 +47,7 @@ export function TeamReportsPage() {
   const done = reports.data?.filter((report) => report.status !== "open") ?? [];
 
   return (
-    <Page title="Signalements">
+    <Panel>
       {reports.isPending && <LoadingRows count={4} />}
       {reports.isError && (
         <ErrorState error={reports.error} onRetry={() => void reports.refetch()} />
@@ -87,6 +87,6 @@ export function TeamReportsPage() {
             ))}
           </Section>
         ))}
-    </Page>
+    </Panel>
   );
 }

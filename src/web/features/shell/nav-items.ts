@@ -1,14 +1,9 @@
 import {
-  ArchiveIcon,
   BellRingIcon,
   BookOpenIcon,
-  CalendarCogIcon,
   CalendarDaysIcon,
   CalendarIcon,
   ClockIcon,
-  DoorOpenIcon,
-  FileTextIcon,
-  FlagIcon,
   FolderIcon,
   HandHelpingIcon,
   HouseIcon,
@@ -18,7 +13,6 @@ import {
   LifeBuoyIcon,
   ListChecksIcon,
   MessagesSquareIcon,
-  ScrollTextIcon,
   SchoolIcon,
   SettingsIcon,
   UsersIcon,
@@ -78,31 +72,13 @@ export function navGroups(roles: ReadonlyArray<Role>, features: Features) {
   }
 
   if (isTeam(roles)) {
-    const administer = canAdminister(roles);
-
     groups.push({
-      label: "Équipe",
+      label: "Suivi",
       items: [
         { to: "/equipe", label: "Tableau de bord", icon: LayoutDashboardIcon },
         { to: "/equipe/personnes", label: "Personnes", icon: UsersIcon },
-        { to: "/equipe/seances", label: "Séances", icon: CalendarIcon },
-        { to: "/equipe/demandes", label: "Demandes", icon: ListChecksIcon },
-        ...(features.groups
-          ? [{ to: "/equipe/groupes", label: "Groupes", icon: UsersRoundIcon } satisfies NavItem]
-          : []),
-        { to: "/equipe/conversations", label: "Conversations", icon: MessagesSquareIcon },
-        ...(features.supportChat
-          ? [{ to: "/equipe/support", label: "Support", icon: LifeBuoyIcon } satisfies NavItem]
-          : []),
-        ...(features.reports
-          ? [
-              {
-                to: "/equipe/signalements",
-                label: "Signalements",
-                icon: FlagIcon,
-              } satisfies NavItem,
-            ]
-          : []),
+        { to: "/equipe/activite", label: "Activité", icon: ListChecksIcon },
+        { to: "/equipe/echanges", label: "Échanges", icon: LifeBuoyIcon },
         ...(features.rooms
           ? [
               {
@@ -113,51 +89,16 @@ export function navGroups(roles: ReadonlyArray<Role>, features: Features) {
             ]
           : []),
         { to: "/equipe/notifications", label: "Notifications groupées", icon: BellRingIcon },
-        ...(administer
-          ? [{ to: "/equipe/salles", label: "Salles", icon: DoorOpenIcon } satisfies NavItem]
-          : []),
-        ...(administer
-          ? [
-              {
-                to: "/equipe/programmes",
-                label: "Programmes",
-                icon: FileTextIcon,
-              } satisfies NavItem,
-            ]
-          : []),
-        ...(administer
-          ? [
-              {
-                to: "/equipe/calendrier",
-                label: "Calendrier",
-                icon: CalendarCogIcon,
-              } satisfies NavItem,
-            ]
-          : []),
-        ...(administer
-          ? [
-              {
-                to: "/equipe/classes",
-                label: "Classes et langues",
-                icon: SchoolIcon,
-              } satisfies NavItem,
-            ]
-          : []),
-        ...(administer
-          ? [{ to: "/equipe/reglages", label: "Réglages", icon: SettingsIcon } satisfies NavItem]
-          : []),
-        ...(roles.includes("admin")
-          ? [{ to: "/equipe/journal", label: "Journal", icon: ScrollTextIcon } satisfies NavItem]
-          : []),
-        ...(administer
-          ? [
-              {
-                to: "/equipe/archiver",
-                label: "Archiver l’année",
-                icon: ArchiveIcon,
-              } satisfies NavItem,
-            ]
-          : []),
+      ],
+    });
+  }
+
+  if (canAdminister(roles)) {
+    groups.push({
+      label: "Administration",
+      items: [
+        { to: "/equipe/etablissement", label: "Établissement", icon: SchoolIcon },
+        { to: "/equipe/reglages", label: "Réglages", icon: SettingsIcon },
       ],
     });
   }

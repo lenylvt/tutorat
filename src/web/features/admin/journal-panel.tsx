@@ -8,7 +8,7 @@ import { call } from "@/web/lib/api-call";
 import { auditLabel } from "@/web/lib/audit-labels";
 import { formatDateTime } from "@/web/lib/format";
 import { matchesText } from "@/web/lib/matches-text";
-import { Page } from "@/web/lib/screen/page";
+import { Panel } from "@/web/lib/screen/panel";
 import { SearchInput } from "@/web/lib/controls/search-input";
 import { Section } from "@/web/lib/screen/section";
 import { EmptyState, ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
@@ -59,7 +59,7 @@ function Target({ entry }: { entry: Entry }) {
 }
 
 /** Every change made by the team, newest first: who did what, and what it was before. */
-export function JournalPage() {
+export function JournalPanel() {
   const [text, setText] = useState("");
 
   const journal = useInfiniteQuery({
@@ -82,7 +82,7 @@ export function JournalPage() {
   );
 
   return (
-    <Page description="Seul l’admin voit le journal. Rien n’y est modifiable." title="Journal">
+    <Panel description="Seul l’admin voit le journal. Rien n’y est modifiable.">
       <SearchInput
         className="max-w-sm"
         label="Action ou personne"
@@ -137,6 +137,6 @@ export function JournalPage() {
           {journal.isFetchingNextPage ? "Chargement…" : "Voir les entrées plus anciennes"}
         </Button>
       )}
-    </Page>
+    </Panel>
   );
 }

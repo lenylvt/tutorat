@@ -81,7 +81,8 @@ export function NotificationsDrawer() {
                     if (notification.link) {
                       setIsOpen(false);
 
-                      void navigate({ to: notification.link });
+                      // Team links carry the open tab in their query string, so they go in whole as an href.
+                      void navigate({ href: notification.link });
                     }
                   }}
                   type="button"

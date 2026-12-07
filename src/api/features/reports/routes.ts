@@ -60,7 +60,7 @@ export const reportRoutes = new Hono<AppEnv>().post(
       notify(c.env, db, await teamRecipients(db, false), "team_alert", {
         title: "Nouveau signalement",
         body: body.slice(0, 140),
-        link: "/equipe/signalements",
+        link: "/equipe/echanges?onglet=signalements",
       }),
     );
 

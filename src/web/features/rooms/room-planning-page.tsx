@@ -74,7 +74,7 @@ export function RoomPlanningPage({ date: requestedDate, onDateChange }: RoomPlan
       )}
       {planning.data && planning.data.periods.length === 0 && (
         <EmptyState
-          description="Pas d’heure de cours ce jour-là. Choisissez un autre jour, ou complétez les horaires dans Calendrier."
+          description="Pas d’heure de cours ce jour-là. Choisissez un autre jour, ou complétez les horaires dans Établissement, onglet Calendrier."
           icon={CalendarOffIcon}
           title="Pas de cours"
         />

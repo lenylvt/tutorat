@@ -9,7 +9,7 @@ import { toastError } from "@/web/lib/toast-error";
 import { Badge } from "@/web/lib/ui/badge";
 import { Button } from "@/web/lib/ui/button";
 
-import { dashboardQuery } from "./team-queries";
+import { dashboardQuery } from "./dashboard-query";
 
 type Alert = {
   id: string;
@@ -44,7 +44,7 @@ function AlertTarget({ alert }: { alert: Alert }) {
 
   if (alert.kind === "report") {
     return (
-      <Link className={className} to="/equipe/signalements">
+      <Link className={className} search={{ onglet: "signalements" }} to="/equipe/echanges">
         Voir les signalements
       </Link>
     );
@@ -59,7 +59,11 @@ function AlertTarget({ alert }: { alert: Alert }) {
   }
 
   return (
-    <Link className={className} search={{ status: "open" }} to="/equipe/demandes">
+    <Link
+      className={className}
+      search={{ onglet: "demandes", statut: "open" }}
+      to="/equipe/activite"
+    >
       Voir les demandes
     </Link>
   );

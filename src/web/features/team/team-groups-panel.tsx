@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { GroupLink, PersonLink } from "@/web/features/links";
 import { matchesText } from "@/web/lib/matches-text";
-import { Page } from "@/web/lib/screen/page";
+import { Panel } from "@/web/lib/screen/panel";
 import { SearchInput } from "@/web/lib/controls/search-input";
 import { Section } from "@/web/lib/screen/section";
 import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
@@ -11,7 +11,7 @@ import { Badge } from "@/web/lib/ui/badge";
 
 import { teamGroupsQuery } from "./team-queries";
 
-export function TeamGroupsPage() {
+export function TeamGroupsPanel() {
   const groups = useQuery(teamGroupsQuery);
   const [text, setText] = useState("");
 
@@ -21,7 +21,7 @@ export function TeamGroupsPage() {
     ) ?? [];
 
   return (
-    <Page title="Groupes">
+    <Panel>
       <SearchInput
         className="max-w-sm"
         label="Groupe, tuteur, matière"
@@ -49,6 +49,6 @@ export function TeamGroupsPage() {
           ))}
         </Section>
       )}
-    </Page>
+    </Panel>
   );
 }

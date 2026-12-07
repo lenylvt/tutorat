@@ -6,7 +6,7 @@ import { addDays, mondayOf } from "@/shared/calendar/iso-date";
 import { LessonRow } from "@/web/features/lessons";
 import { formatShortDay } from "@/web/lib/format";
 import { matchesText } from "@/web/lib/matches-text";
-import { Page } from "@/web/lib/screen/page";
+import { Panel } from "@/web/lib/screen/panel";
 import { SearchInput } from "@/web/lib/controls/search-input";
 import { Section } from "@/web/lib/screen/section";
 import { Segmented } from "@/web/lib/controls/segmented";
@@ -23,10 +23,10 @@ const STATUSES = [
   { value: "cancelled", label: "Annulées" },
 ] as const;
 
-type TeamLessonsPageProps = { week: string | undefined; onWeekChange: (week: string) => void };
+type TeamLessonsPanelProps = { week: string | undefined; onWeekChange: (week: string) => void };
 
 /** Every lesson of a week, filterable by text and status. */
-export function TeamLessonsPage({ week, onWeekChange }: TeamLessonsPageProps) {
+export function TeamLessonsPanel({ week, onWeekChange }: TeamLessonsPanelProps) {
   const monday = mondayOf(week ?? todayInParis());
   const lessons = useQuery(teamLessonsQuery(monday, addDays(monday, 6)));
   const [text, setText] = useState("");
@@ -48,7 +48,7 @@ export function TeamLessonsPage({ week, onWeekChange }: TeamLessonsPageProps) {
     ) ?? [];
 
   return (
-    <Page
+    <Panel
       actions={
         <div className="flex items-center gap-1">
           <Button
@@ -73,7 +73,6 @@ export function TeamLessonsPage({ week, onWeekChange }: TeamLessonsPageProps) {
         </div>
       }
       description={`Semaine du ${formatShortDay(monday)}`}
-      title="Séances"
     >
       <div className="flex flex-wrap gap-3">
         <SearchInput
@@ -101,6 +100,6 @@ export function TeamLessonsPage({ week, onWeekChange }: TeamLessonsPageProps) {
           />
         </Section>
       )}
-    </Page>
+    </Panel>
   );
 }
