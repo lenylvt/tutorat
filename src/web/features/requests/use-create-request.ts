@@ -1,0 +1,70 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { z } from "zod";
+import { pendingId } from "@/web/lib/pending-id";
+
+import type { createRequestSchema } from "@/shared/requests";
+import { useSchool } from "@/web/features/session";
+import { api } from "@/web/lib/api";
+import { call } from "@/web/lib/api-call";
+import { toastError } from "@/web/lib/toast-error";
+
+import { myRequestsQuery } from "./request-queries";
+import type { MyRequest } from "./request-queries";
+
+export type NewRequest = z.infer<typeof createRequestSchema>;
+
+/** Sends a request; it shows in "Mes demandes" before the server answers. */
+export function useCreateRequest() {
+  const queryClient = useQueryClient();
+  const school = useSchool();
+
+  const create = useMutation({
+    mutationFn: async (request: NewRequest) => call(api.api.requests.$post({ json: request })),
+    onMutate: async (request) => {
+      await queryClient.cancelQueries(myRequestsQuery);
+
+      const previous = queryClient.getQueryData(myRequestsQuery.queryKey);
+      const chapter = school.chapters.find((candidate) => candidate.id === request.chapterId);
+      const now = new Date().toISOString();
+      const temporaryId = pendingId();
+
+      const optimistic: MyRequest = {
+        id: temporaryId,
+        studentId: "",
+        chapterId: request.chapterId,
+        message: request.message === "" ? null : request.message,
+        targetTutorId: request.targetTutorId,
+        exclusiveUntil: null,
+        status: "open",
+        lessonId: null,
+        createdAt: now,
+        broadcastAt: null,
+        alertedAt: null,
+        chapterTitle: chapter?.title ?? "",
+        subjectName:
+          school.subjects.find((subject) => subject.id === chapter?.subjectId)?.name ?? "",
+        targetTutorName: null,
+        slots: request.slots.map((slot) => ({
+          id: `${temporaryId}-${slot.date}-${slot.periodNumber}`,
+          requestId: temporaryId,
+          ...slot,
+        })),
+      };
+
+      queryClient.setQueryData(myRequestsQuery.queryKey, (current) => [
+        optimistic,
+        ...(current ?? []),
+      ]);
+
+      return { previous };
+    },
+    onError: (error, request, context) => {
+      queryClient.setQueryData(myRequestsQuery.queryKey, context?.previous);
+
+      toastError(error, () => create.mutate(request));
+    },
+    onSettled: async () => queryClient.invalidateQueries({ queryKey: ["requests"] }),
+  });
+
+  return create;
+}

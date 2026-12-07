@@ -1,0 +1,202 @@
+import { and, eq, gte, inArray, ne } from "drizzle-orm";
+
+import { parisDate } from "../../../shared/calendar/paris-time";
+import {
+  chapters,
+  classes,
+  lessonStudents,
+  lessons,
+  requestOffers,
+  requestSlots,
+  requests,
+  subjects,
+  tutorChapters,
+  users,
+} from "../../../shared/db/schema";
+import type { Db } from "../../lib/db";
+import type { SchoolCalendarData } from "../../lib/schedule/school-calendar";
+import { loadTutorAvailability } from "../../lib/schedule/tutor-availability";
+import type { Viewer } from "../../lib/viewer";
+import { isVisibleTo } from "./request-visibility";
+
+/**
+ * The tutor's inbox: one card per chapter and slot, holding every request that fits it,
+ * so several students on the same chapter can be accepted together. A card that matches
+ * one of the tutor's lessons with seats left offers to add the students to it.
+ */
+export async function buildInbox(db: Db, calendar: SchoolCalendarData, viewer: Viewer) {
+  const now = new Date();
+
+  const myChapters = await db
+    .select({ chapterId: tutorChapters.chapterId })
+    .from(tutorChapters)
+    .where(eq(tutorChapters.tutorId, viewer.id));
+
+  if (myChapters.length === 0) {
+    return [];
+  }
+
+  const open = await db
+    .select({
+      request: requests,
+      chapterTitle: chapters.title,
+      subjectName: subjects.name,
+      studentName: users.name,
+      classCode: classes.code,
+    })
+    .from(requests)
+    .innerJoin(chapters, eq(chapters.id, requests.chapterId))
+    .innerJoin(subjects, eq(subjects.id, chapters.subjectId))
+    .innerJoin(users, eq(users.id, requests.studentId))
+    .leftJoin(classes, eq(classes.id, users.classId))
+    .where(
+      and(
+        eq(requests.status, "open"),
+        ne(requests.studentId, viewer.id),
+        inArray(
+          requests.chapterId,
+          myChapters.map((row) => row.chapterId),
+        ),
+      ),
+    );
+
+  const declined = await db
+    .select()
+    .from(requestOffers)
+    .where(eq(requestOffers.tutorId, viewer.id));
+
+  const visible = open.filter(
+    (row) =>
+      isVisibleTo(row.request, viewer.id, now) &&
+      !declined.some((offer) => offer.requestId === row.request.id),
+  );
+
+  if (visible.length === 0) {
+    return [];
+  }
+
+  const slots = await db
+    .select()
+    .from(requestSlots)
+    .where(
+      inArray(
+        requestSlots.requestId,
+        visible.map((row) => row.request.id),
+      ),
+    );
+
+  const dates = slots.map((slot) => slot.date).toSorted();
+
+  const availability = await loadTutorAvailability(
+    db,
+    calendar,
+    dates[0] ?? "",
+    dates.at(-1) ?? "",
+  );
+
+  const myLessons = await db
+    .select()
+    .from(lessons)
+    .where(
+      and(
+        eq(lessons.tutorId, viewer.id),
+        eq(lessons.status, "scheduled"),
+        gte(lessons.date, parisDate(now)),
+      ),
+    );
+
+  const seats = myLessons.length
+    ? await db
+        .select({ lessonId: lessonStudents.lessonId })
+        .from(lessonStudents)
+        .where(
+          and(
+            inArray(
+              lessonStudents.lessonId,
+              myLessons.map((lesson) => lesson.id),
+            ),
+            eq(lessonStudents.isCancelled, false),
+          ),
+        )
+    : [];
+
+  const cards = new Map<
+    string,
+    {
+      key: string;
+      chapterId: string;
+      chapterTitle: string;
+      subjectName: string;
+      date: string;
+      periodNumber: number;
+      startsAt: Date;
+      endsAt: Date;
+      lessonId: string | null;
+      seatsLeft: number;
+      requests: Array<{
+        id: string;
+        studentId: string;
+        studentName: string;
+        classCode: string | null;
+        message: string | null;
+        isForMe: boolean;
+      }>;
+    }
+  >();
+
+  for (const slot of slots) {
+    const row = visible.find((candidate) => candidate.request.id === slot.requestId);
+    const times = calendar.timesOf(slot);
+
+    if (!row || !times || times.startsAt <= now) {
+      continue;
+    }
+
+    const lesson = myLessons.find(
+      (candidate) =>
+        candidate.chapterId === row.request.chapterId &&
+        candidate.date === slot.date &&
+        candidate.periodNumber === slot.periodNumber,
+    );
+
+    if (!lesson && !availability.isFree(viewer.id, slot)) {
+      continue;
+    }
+
+    const taken = lesson ? seats.filter((seat) => seat.lessonId === lesson.id).length : 0;
+    const key = `${row.request.chapterId}|${slot.date}|${slot.periodNumber}`;
+
+    const card = cards.get(key) ?? {
+      key,
+      chapterId: row.request.chapterId,
+      chapterTitle: row.chapterTitle,
+      subjectName: row.subjectName,
+      date: slot.date,
+      periodNumber: slot.periodNumber,
+      ...times,
+      lessonId: lesson?.id ?? null,
+      seatsLeft: viewer.maxStudents - taken,
+      requests: [],
+    };
+
+    card.requests.push({
+      id: row.request.id,
+      studentId: row.request.studentId,
+      studentName: row.studentName,
+      classCode: row.classCode,
+      message: row.request.message,
+      isForMe: row.request.targetTutorId === viewer.id,
+    });
+
+    cards.set(key, card);
+  }
+
+  return [...cards.values()]
+    .filter((card) => card.seatsLeft > 0)
+    .toSorted(
+      (a, b) =>
+        Number(b.lessonId !== null) - Number(a.lessonId !== null) ||
+        b.requests.length - a.requests.length ||
+        a.startsAt.getTime() - b.startsAt.getTime(),
+    );
+}

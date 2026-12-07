@@ -1,0 +1,212 @@
+import { and, eq, inArray, ne } from "drizzle-orm";
+import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
+
+import { sessions, suspensions, userRoles, users } from "../../../shared/db/schema";
+import {
+  bulkActionSchema,
+  personUpdateSchema,
+  suspensionSchema,
+} from "../../../shared/team/people";
+import type { AppEnv } from "../../lib/app-env";
+import { audit } from "../../lib/audit";
+import { inBackground } from "../../lib/in-background";
+import { requireAdministrator, requireTeam } from "../../lib/require-team";
+import { validate } from "../../lib/validate";
+import { notify } from "../notifications/notify";
+import { replaceRoles, suspendPerson } from "./apply-suspension";
+import { loadPeopleDirectory } from "./people-directory";
+import { loadPersonFile } from "./person-file";
+
+export const teamPeopleRoutes = new Hono<AppEnv>()
+  .get("/", async (c) => {
+    requireTeam(c);
+
+    return c.json(await loadPeopleDirectory(c.get("db")));
+  })
+  .get("/:id", async (c) => {
+    const viewer = requireTeam(c);
+
+    const file = await loadPersonFile(c.get("db"), c.req.param("id"), viewer.id);
+
+    if (!file) {
+      throw new HTTPException(404, { message: "Personne introuvable." });
+    }
+
+    return c.json(file);
+  })
+  .patch("/:id", validate("json", personUpdateSchema), async (c) => {
+    const viewer = requireAdministrator(c);
+    const db = c.get("db");
+    const id = c.req.param("id");
+    const update = c.req.valid("json");
+
+    const [before] = await db.select().from(users).where(eq(users.id, id));
+
+    const currentRoles = (await db.select().from(userRoles).where(eq(userRoles.userId, id))).map(
+      (row) => row.role,
+    );
+
+    if (!before) {
+      throw new HTTPException(404, { message: "Personne introuvable." });
+    }
+
+    const { roles, ...profile } = update;
+
+    await db.update(users).set(profile).where(eq(users.id, id));
+
+    const rolesChanged = [...roles].toSorted().join() !== [...currentRoles].toSorted().join();
+
+    if (rolesChanged) {
+      if (!viewer.roles.includes("admin")) {
+        throw new HTTPException(403, { message: "Seul l’admin change les rôles." });
+      }
+
+      await replaceRoles(db, id, roles);
+    }
+
+    await audit(db, viewer.id, {
+      action: "user.update",
+      targetType: "user",
+      targetId: id,
+      before: { ...before, roles: currentRoles },
+      after: update,
+    });
+
+    return c.body(null, 204);
+  })
+  .post("/:id/suspensions", validate("json", suspensionSchema), async (c) => {
+    const viewer = requireTeam(c);
+
+    await suspendPerson(c.get("db"), viewer.id, c.req.param("id"), c.req.valid("json"));
+
+    return c.body(null, 201);
+  })
+  .post("/:id/suspensions/:suspensionId/lift", async (c) => {
+    const viewer = requireTeam(c);
+    const db = c.get("db");
+
+    await db
+      .update(suspensions)
+      .set({ liftedAt: new Date() })
+      .where(
+        and(
+          eq(suspensions.id, c.req.param("suspensionId")),
+          eq(suspensions.userId, c.req.param("id")),
+        ),
+      );
+
+    await audit(db, viewer.id, {
+      action: "user.unsuspend",
+      targetType: "user",
+      targetId: c.req.param("id"),
+    });
+
+    return c.body(null, 204);
+  })
+  .post("/:id/sign-out", async (c) => {
+    const viewer = requireAdministrator(c);
+    const db = c.get("db");
+
+    await db.delete(sessions).where(eq(sessions.userId, c.req.param("id")));
+
+    await audit(db, viewer.id, {
+      action: "user.sign_out",
+      targetType: "user",
+      targetId: c.req.param("id"),
+    });
+
+    return c.body(null, 204);
+  })
+  .post("/sign-out-everyone", async (c) => {
+    const viewer = requireAdministrator(c);
+    const db = c.get("db");
+
+    await db.delete(sessions).where(ne(sessions.userId, viewer.id));
+
+    await audit(db, viewer.id, { action: "everyone.sign_out", targetType: "user" });
+
+    return c.body(null, 204);
+  })
+  .post("/bulk", validate("json", bulkActionSchema), async (c) => {
+    const viewer = requireTeam(c);
+    const db = c.get("db");
+    const { userIds, action } = c.req.valid("json");
+    const isAdministrator = viewer.roles.includes("admin") || viewer.roles.includes("staff");
+
+    if (action.type === "notify") {
+      inBackground(
+        c,
+        notify(c.env, db, userIds, "team_broadcast", { title: action.title, body: action.body }),
+      );
+
+      await audit(db, viewer.id, {
+        action: "bulk.notify",
+        targetType: "user",
+        after: { userIds, title: action.title },
+      });
+
+      return c.json({ affected: userIds.length });
+    }
+
+    if (action.type === "suspend") {
+      for (const userId of userIds) {
+        await suspendPerson(db, viewer.id, userId, action.suspension);
+      }
+
+      return c.json({ affected: userIds.length });
+    }
+
+    if (
+      !isAdministrator ||
+      ((action.type === "addRole" || action.type === "removeRole") &&
+        !viewer.roles.includes("admin"))
+    ) {
+      throw new HTTPException(403, { message: "Action réservée." });
+    }
+
+    for (let start = 0; start < userIds.length; start += 80) {
+      const batch = userIds.slice(start, start + 80);
+
+      if (action.type === "setClass") {
+        await db.update(users).set({ classId: action.classId }).where(inArray(users.id, batch));
+      }
+
+      if (action.type === "setTutorStatus") {
+        await db
+          .update(users)
+          .set({ tutorStatus: action.tutorStatus })
+          .where(inArray(users.id, batch));
+      }
+
+      if (action.type === "addRole") {
+        await db
+          .insert(userRoles)
+          .values(batch.map((userId) => ({ userId, role: action.role })))
+          .onConflictDoNothing();
+      }
+
+      if (action.type === "removeRole") {
+        await db
+          .delete(userRoles)
+          .where(and(inArray(userRoles.userId, batch), eq(userRoles.role, action.role)));
+      }
+
+      if (action.type === "addRole" || action.type === "removeRole") {
+        if (action.role === "admin") {
+          await db
+            .update(users)
+            .set({ role: action.type === "addRole" ? "admin" : "user" })
+            .where(inArray(users.id, batch));
+        }
+      }
+    }
+
+    await audit(db, viewer.id, {
+      action: `bulk.${action.type}`,
+      targetType: "user",
+      after: { userIds, action },
+    });
+
+    return c.json({ affected: userIds.length });
+  });

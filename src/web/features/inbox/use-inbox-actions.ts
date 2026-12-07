@@ -1,0 +1,78 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import type { z } from "zod";
+
+import type { acceptRequestsSchema } from "@/shared/requests";
+import { api } from "@/web/lib/api";
+import { call } from "@/web/lib/api-call";
+import { toastError, toastSuccess } from "@/web/lib/toast-error";
+
+import { inboxQuery, withoutRequests } from "./inbox-query";
+
+type Acceptance = z.infer<typeof acceptRequestsSchema>;
+
+/** Accepting makes the cards go at once; the lesson opens when the server confirms it. */
+export function useAcceptRequests() {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  const accept = useMutation({
+    mutationFn: async (acceptance: Acceptance) =>
+      call(api.api.requests.accept.$post({ json: acceptance })),
+    onMutate: async (acceptance) => {
+      await queryClient.cancelQueries(inboxQuery);
+
+      const previous = queryClient.getQueryData(inboxQuery.queryKey);
+
+      queryClient.setQueryData(inboxQuery.queryKey, (cards) =>
+        withoutRequests(cards, new Set(acceptance.requestIds)),
+      );
+
+      return { previous };
+    },
+    onSuccess: ({ lessonId }) => {
+      toastSuccess("Séance prévue", "Les élèves sont prévenus.");
+
+      void navigate({ to: "/seances/$lessonId", params: { lessonId } });
+    },
+    onError: (error, acceptance, context) => {
+      queryClient.setQueryData(inboxQuery.queryKey, context?.previous);
+
+      toastError(error, () => accept.mutate(acceptance));
+    },
+    onSettled: async () =>
+      queryClient
+        .invalidateQueries({ queryKey: ["requests"] })
+        .then(async () => queryClient.invalidateQueries({ queryKey: ["lessons"] })),
+  });
+
+  return accept;
+}
+
+export function useDeclineRequest() {
+  const queryClient = useQueryClient();
+
+  const decline = useMutation({
+    mutationFn: async (requestId: string) =>
+      call(api.api.requests[":id"].decline.$post({ param: { id: requestId } })),
+    onMutate: async (requestId) => {
+      await queryClient.cancelQueries(inboxQuery);
+
+      const previous = queryClient.getQueryData(inboxQuery.queryKey);
+
+      queryClient.setQueryData(inboxQuery.queryKey, (cards) =>
+        withoutRequests(cards, new Set([requestId])),
+      );
+
+      return { previous };
+    },
+    onError: (error, requestId, context) => {
+      queryClient.setQueryData(inboxQuery.queryKey, context?.previous);
+
+      toastError(error, () => decline.mutate(requestId));
+    },
+    onSettled: async () => queryClient.invalidateQueries(inboxQuery),
+  });
+
+  return decline;
+}

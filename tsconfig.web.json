@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.web.tsbuildinfo",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    // The Worker types let the web side read AppType, whose routes use the Env bindings.
+    "types": ["vite/client", "./worker-configuration.d.ts"]
+  },
+  "include": ["src/web", "src/shared"]
+}

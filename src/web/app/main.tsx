@@ -1,0 +1,40 @@
+import "./styles.css";
+
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { RouterProvider, createRouter } from "@tanstack/react-router";
+import { MotionConfig } from "motion/react";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+
+import { applySystemTheme } from "../lib/theme";
+import { ToastProvider } from "../lib/ui/toast";
+import { routeTree } from "../route-tree.gen";
+
+applySystemTheme();
+
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
+const router = createRouter({ routeTree, context: { queryClient } });
+
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: typeof router;
+  }
+}
+
+const root = document.getElementById("root");
+
+if (!root) {
+  throw new Error("Missing #root element");
+}
+
+createRoot(root).render(
+  <StrictMode>
+    <MotionConfig reducedMotion="user">
+      <QueryClientProvider client={queryClient}>
+        <ToastProvider position="top-center">
+          <RouterProvider router={router} />
+        </ToastProvider>
+      </QueryClientProvider>
+    </MotionConfig>
+  </StrictMode>,
+);

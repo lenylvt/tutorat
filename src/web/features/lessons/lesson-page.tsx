@@ -1,0 +1,190 @@
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { MessagesSquareIcon } from "lucide-react";
+
+import { FileRow } from "@/web/features/files";
+import { ChapterLink, GroupLink, PersonLink, RoomLink } from "@/web/features/links";
+import { useSession, useViewer } from "@/web/features/session";
+import { formatDateTime } from "@/web/lib/format";
+import { todayInParis } from "@/web/lib/today";
+import { Page } from "@/web/lib/screen/page";
+import { Section } from "@/web/lib/screen/section";
+import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
+import { Badge } from "@/web/lib/ui/badge";
+import { Button } from "@/web/lib/ui/button";
+
+import { CancelDialog } from "./cancel-dialog";
+import { lessonQuery } from "./lesson-queries";
+import type { LessonDetail } from "./lesson-queries";
+import { lessonWhen } from "./lesson-when";
+import { PublishContent } from "./publish-content";
+import { ReportDialog } from "./report-dialog";
+import { TeamHistory } from "./team-history";
+import { useCancelLesson } from "./use-cancel-lesson";
+
+function Summary({ lesson }: { lesson: LessonDetail }) {
+  return (
+    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+      <dt className="text-muted-foreground">Quand</dt>
+      <dd className="tabular-nums">{lessonWhen(lesson)}</dd>
+      <dt className="text-muted-foreground">Chapitre</dt>
+      <dd>
+        {lesson.subjectName} ·{" "}
+        {lesson.chapterId && lesson.chapterTitle ? (
+          <ChapterLink id={lesson.chapterId} title={lesson.chapterTitle} />
+        ) : (
+          "Plusieurs chapitres"
+        )}
+      </dd>
+      {lesson.groupId && lesson.groupName && (
+        <>
+          <dt className="text-muted-foreground">Groupe</dt>
+          <dd>
+            <GroupLink id={lesson.groupId} name={lesson.groupName} />
+          </dd>
+        </>
+      )}
+      <dt className="text-muted-foreground">Salle</dt>
+      <dd className="flex flex-wrap items-center gap-2">
+        {lesson.roomId && lesson.roomName ? (
+          <RoomLink id={lesson.roomId} name={lesson.roomName} />
+        ) : (
+          "À venir"
+        )}
+        {lesson.isRoomPending && <Badge variant="info">Salle en attente</Badge>}
+      </dd>
+      <dt className="text-muted-foreground">Tuteur</dt>
+      <dd>
+        <PersonLink id={lesson.tutor.id} name={lesson.tutor.name} />
+      </dd>
+      <dt className="text-muted-foreground">Élèves</dt>
+      <dd className="flex flex-col">
+        {lesson.students.length === 0 && <span className="text-muted-foreground">Aucun élève</span>}
+        {lesson.students.map((student) => (
+          <span
+            className={student.isCancelled ? "text-muted-foreground line-through" : undefined}
+            key={student.id}
+          >
+            <PersonLink id={student.id} name={student.name} />
+            {student.classCode && (
+              <span className="text-muted-foreground"> ({student.classCode})</span>
+            )}
+          </span>
+        ))}
+      </dd>
+    </dl>
+  );
+}
+
+function Actions({ lesson }: { lesson: LessonDetail }) {
+  const viewer = useViewer();
+  const { features } = useSession();
+  const cancel = useCancelLesson(lesson.id);
+  const mySeat = lesson.students.find((student) => student.id === viewer.id);
+  const isUpcoming = lesson.status === "scheduled" && lesson.date >= todayInParis();
+
+  const canCancel =
+    isUpcoming && (lesson.myRole !== "student" || (mySeat !== undefined && !mySeat.isCancelled));
+
+  const isWhole = lesson.myRole !== "student";
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {lesson.conversationId && (
+        <Button
+          render={
+            <Link
+              params={{ conversationId: lesson.conversationId }}
+              to="/messages/$conversationId"
+            />
+          }
+        >
+          <MessagesSquareIcon aria-hidden="true" />
+          Ouvrir le chat
+        </Button>
+      )}
+      {canCancel && (
+        <CancelDialog
+          confirmLabel={isWhole ? "Annuler la séance" : "Je ne viendrai pas"}
+          description={
+            isWhole
+              ? "Les élèves sont prévenus et leur demande est proposée aux autres tuteurs."
+              : "Le tuteur est prévenu. Vous pourrez redemander de l’aide quand vous voulez."
+          }
+          onConfirm={(note) => cancel.mutate(note)}
+          title={isWhole ? "Annuler la séance ?" : "Annuler votre venue ?"}
+          triggerLabel={isWhole ? "Annuler la séance" : "Je ne viendrai pas"}
+        />
+      )}
+      {features.reports && lesson.myRole !== "team" && !isUpcoming && (
+        <ReportDialog lessonId={lesson.id} />
+      )}
+    </div>
+  );
+}
+
+function LessonContent({ lesson }: { lesson: LessonDetail }) {
+  return (
+    <>
+      <Section title="Séance">
+        <div className="flex flex-col gap-4">
+          {lesson.status === "cancelled" && (
+            <Badge className="self-start" variant="warning">
+              Séance annulée
+            </Badge>
+          )}
+          <Summary lesson={lesson} />
+          <Actions lesson={lesson} />
+        </div>
+      </Section>
+      <Section title="Contenu de séance">
+        <div className="flex flex-col gap-4">
+          {lesson.contents.length === 0 && lesson.files.length === 0 && (
+            <p className="text-muted-foreground">
+              {lesson.myRole === "tutor"
+                ? "Publiez vos notes et les photos du tableau après la séance."
+                : "Le tuteur n’a encore rien publié."}
+            </p>
+          )}
+          {lesson.contents.map((content) => (
+            <article className="flex flex-col gap-1" key={content.id}>
+              <p className="whitespace-pre-wrap">{content.body}</p>
+              <p className="text-muted-foreground text-sm">
+                {content.authorName} · {formatDateTime(content.createdAt)}
+              </p>
+            </article>
+          ))}
+          {lesson.files.length > 0 && (
+            <div className="flex flex-col divide-y">
+              {lesson.files.map((file) => (
+                <FileRow file={file} key={file.id} />
+              ))}
+            </div>
+          )}
+          {lesson.myRole === "tutor" && !lesson.isArchived && (
+            <PublishContent lessonId={lesson.id} subjectId={lesson.subjectId} />
+          )}
+        </div>
+      </Section>
+      {lesson.team && <TeamHistory history={lesson.team} />}
+    </>
+  );
+}
+
+export function LessonPage({ lessonId }: { lessonId: string }) {
+  const lesson = useQuery(lessonQuery(lessonId));
+
+  return (
+    <Page
+      title={
+        lesson.data
+          ? `${lesson.data.subjectName} · ${lesson.data.chapterTitle ?? lesson.data.groupName ?? "Séance"}`
+          : "Séance"
+      }
+    >
+      {lesson.isPending && <LoadingRows count={5} />}
+      {lesson.isError && <ErrorState error={lesson.error} onRetry={() => void lesson.refetch()} />}
+      {lesson.data && <LessonContent lesson={lesson.data} />}
+    </Page>
+  );
+}

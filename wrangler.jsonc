@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The repository name. Every resource declared below (D1, R2, Queues…) is named "<name>-<purpose>",
+  // e.g. "tutorat-db"; bindings stay short ("DB").
+  "name": "tutorat",
+  "main": "./src/api/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "upload_source_maps": true,
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"],
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tutorat-db",
+      "database_id": "d91c7bde-b3c2-4014-95ae-8eded11b1edb",
+      "migrations_dir": "migrations",
+    },
+  ],
+  // Magic links and notification fallbacks, sent from the lenylvt.cc domain onboarded to Email Service.
+  "send_email": [{ "name": "EMAIL" }],
+  // APP_URL is the public origin put in e-mailed links; .dev.vars overrides it locally.
+  "vars": { "APP_URL": "https://tutorat.lenylvt.cc", "MAIL_FROM": "tutorat@lenylvt.cc" },
+  "routes": [{ "pattern": "tutorat.lenylvt.cc", "custom_domain": true }],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "tutorat-files" }],
+  // One Durable Object per conversation fans chat messages out over WebSockets.
+  "durable_objects": {
+    "bindings": [{ "name": "CONVERSATIONS", "class_name": "ConversationRoom" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ConversationRoom"] }],
+  // Reminders, unanswered-request alerts and the rolling group lessons.
+  "triggers": { "crons": ["*/15 * * * *"] },
+}

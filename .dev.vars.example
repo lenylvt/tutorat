@@ -1,0 +1,24 @@
+# Local secrets for `vp dev`. Copy to .dev.vars (gitignored) and fill in.
+# Production: vpx wrangler secret put <NAME>
+
+# Signs sessions and magic links: any long random string (openssl rand -base64 32).
+BETTER_AUTH_SECRET=
+
+# Dev only: the login screen shows the magic link instead of waiting for the e-mail. Never set in production.
+DEV_SHOW_MAGIC_LINK=true
+
+# Origin put in e-mailed links (overrides the production value in wrangler.jsonc).
+APP_URL=http://192.168.1.12:5173
+
+# Web Push (VAPID). Generate once; the public key is also served to the browser.
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+VAPID_SUBJECT=mailto:tutorat@example.org
+
+# Optional: direct browser uploads to R2 through signed URLs (else uploads stream through the Worker).
+R2_ACCOUNT_ID=
+R2_ACCESS_KEY_ID=
+R2_SECRET_ACCESS_KEY=
+
+# Optional: comma-separated ENT identifiants made admin at their first sign-in (production bootstrap).
+ADMIN_IDENTIFIANTS=

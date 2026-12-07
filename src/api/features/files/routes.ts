@@ -1,0 +1,211 @@
+import { and, desc, eq, inArray, isNull, or } from "drizzle-orm";
+import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
+
+import {
+  fileLinks,
+  files,
+  groupMembers,
+  groups,
+  lessonStudents,
+  lessons,
+  subjects,
+} from "../../../shared/db/schema";
+import { newFileSchema } from "../../../shared/files";
+import type { AppEnv } from "../../lib/app-env";
+import { validate } from "../../lib/validate";
+import { requireActive, requireViewer } from "../../lib/viewer";
+import { canReadFile } from "./file-access";
+import { signedUploadUrl } from "./signed-upload";
+
+async function loadFile(c: { get: (key: "db") => AppEnv["Variables"]["db"] }, id: string) {
+  const [file] = await c
+    .get("db")
+    .select()
+    .from(files)
+    .where(and(eq(files.id, id), isNull(files.deletedAt)));
+
+  if (!file) {
+    throw new HTTPException(404, { message: "Fichier introuvable." });
+  }
+
+  return file;
+}
+
+export const fileRoutes = new Hono<AppEnv>()
+  // The library: my files, plus those shared in my lessons and groups, each with its subject and lesson.
+  .get("/", async (c) => {
+    const viewer = requireViewer(c);
+    const db = c.get("db");
+
+    const myLessons = await db
+      .select({ id: lessons.id })
+      .from(lessons)
+      .leftJoin(lessonStudents, eq(lessonStudents.lessonId, lessons.id))
+      .where(or(eq(lessons.tutorId, viewer.id), eq(lessonStudents.studentId, viewer.id)));
+
+    const myGroups = await db
+      .select({ id: groups.id })
+      .from(groups)
+      .leftJoin(groupMembers, eq(groupMembers.groupId, groups.id))
+      .where(
+        or(
+          eq(groups.tutorId, viewer.id),
+          and(eq(groupMembers.studentId, viewer.id), eq(groupMembers.status, "accepted")),
+        ),
+      );
+
+    const targetIds = [...new Set([...myLessons, ...myGroups].map((row) => row.id))];
+
+    const links = targetIds.length
+      ? await db
+          .select()
+          .from(fileLinks)
+          .where(inArray(fileLinks.targetId, targetIds.slice(0, 90)))
+      : [];
+
+    const fileIds = [...new Set(links.map((link) => link.fileId))];
+
+    const rows = await db
+      .select({ file: files, subjectName: subjects.name })
+      .from(files)
+      .leftJoin(subjects, eq(subjects.id, files.subjectId))
+      .where(
+        and(
+          isNull(files.deletedAt),
+          eq(files.isUploaded, true),
+          fileIds.length
+            ? or(eq(files.ownerId, viewer.id), inArray(files.id, fileIds.slice(0, 90)))
+            : eq(files.ownerId, viewer.id),
+        ),
+      )
+      .orderBy(desc(files.createdAt))
+      .limit(300);
+
+    const lessonIds = links
+      .filter((link) => link.targetType === "lesson")
+      .map((link) => link.targetId);
+
+    const lessonRows = lessonIds.length
+      ? await db
+          .select({ id: lessons.id, date: lessons.date, subjectName: subjects.name })
+          .from(lessons)
+          .innerJoin(subjects, eq(subjects.id, lessons.subjectId))
+          .where(inArray(lessons.id, lessonIds.slice(0, 90)))
+      : [];
+
+    return c.json(
+      rows.map(({ file, subjectName }) => {
+        const lessonLink = links.find(
+          (link) => link.fileId === file.id && link.targetType === "lesson",
+        );
+
+        const lesson = lessonRows.find((row) => row.id === lessonLink?.targetId);
+
+        return {
+          id: file.id,
+          name: file.name,
+          contentType: file.contentType,
+          size: file.size,
+          createdAt: file.createdAt,
+          isMine: file.ownerId === viewer.id,
+          subjectName: subjectName ?? lesson?.subjectName ?? null,
+          lesson: lesson ? { id: lesson.id, date: lesson.date } : null,
+        };
+      }),
+    );
+  })
+  .post("/", validate("json", newFileSchema), async (c) => {
+    const viewer = requireActive(c);
+    const input = c.req.valid("json");
+    const id = crypto.randomUUID();
+    const r2Key = `${viewer.id}/${id}`;
+
+    await c
+      .get("db")
+      .insert(files)
+      .values({ id, ownerId: viewer.id, r2Key, ...input });
+
+    const signedUrl = await signedUploadUrl(c.env, r2Key, input.contentType);
+
+    return c.json({ id, uploadUrl: signedUrl ?? `/api/files/${id}/content` }, 201);
+  })
+  // Fallback upload path, streamed to R2 without buffering.
+  .put("/:id/content", async (c) => {
+    const viewer = requireActive(c);
+
+    const file = await loadFile(c, c.req.param("id"));
+
+    if (file.ownerId !== viewer.id || !c.req.raw.body) {
+      throw new HTTPException(403, { message: "Envoi refusé." });
+    }
+
+    await c.env.FILES.put(file.r2Key, c.req.raw.body, {
+      httpMetadata: { contentType: file.contentType },
+    });
+
+    return c.body(null, 204);
+  })
+  .post("/:id/complete", async (c) => {
+    const viewer = requireViewer(c);
+
+    const file = await loadFile(c, c.req.param("id"));
+
+    const stored = await c.env.FILES.head(file.r2Key);
+
+    if (file.ownerId !== viewer.id || !stored) {
+      throw new HTTPException(409, { message: "Le fichier n’est pas arrivé. Réessayez." });
+    }
+
+    await c
+      .get("db")
+      .update(files)
+      .set({ isUploaded: true, size: stored.size })
+      .where(eq(files.id, file.id));
+
+    return c.json({
+      id: file.id,
+      name: file.name,
+      contentType: file.contentType,
+      size: stored.size,
+    });
+  })
+  .get("/:id/content", async (c) => {
+    const viewer = requireViewer(c);
+
+    const file = await loadFile(c, c.req.param("id"));
+
+    if (!(await canReadFile(c.get("db"), viewer, file))) {
+      throw new HTTPException(404, { message: "Fichier introuvable." });
+    }
+
+    const object = await c.env.FILES.get(file.r2Key);
+
+    if (!object) {
+      throw new HTTPException(404, { message: "Ce fichier a été supprimé." });
+    }
+
+    return new Response(object.body, {
+      headers: {
+        "Content-Type": file.contentType,
+        "Content-Length": String(object.size),
+        "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(file.name)}`,
+        "Cache-Control": "private, max-age=3600",
+      },
+    });
+  })
+  .delete("/:id", async (c) => {
+    const viewer = requireViewer(c);
+
+    const file = await loadFile(c, c.req.param("id"));
+
+    if (file.ownerId !== viewer.id) {
+      throw new HTTPException(403, { message: "Ce fichier n’est pas à vous." });
+    }
+
+    await c.env.FILES.delete(file.r2Key);
+
+    await c.get("db").update(files).set({ deletedAt: new Date() }).where(eq(files.id, file.id));
+
+    return c.body(null, 204);
+  });

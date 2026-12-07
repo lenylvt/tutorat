@@ -1,0 +1,198 @@
+import { and, asc, eq, isNull } from "drizzle-orm";
+import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
+
+import { conversationMembers, conversations, messages, users } from "../../../shared/db/schema";
+import { directChatSchema, messageSchema } from "../../../shared/conversations";
+import { canAdminister } from "../../../shared/roles";
+import type { AppEnv } from "../../lib/app-env";
+import { audit } from "../../lib/audit";
+import { inBackground } from "../../lib/in-background";
+import { requireFeature } from "../../lib/settings";
+import { validate } from "../../lib/validate";
+import { requireActive, requireViewer } from "../../lib/viewer";
+import { linkedFiles } from "../files/file-links";
+import { loadConversationAccess } from "./conversation-access";
+import { summarizeConversations } from "./conversation-summaries";
+import { createConversation } from "./create-conversation";
+import { findOrCreateDirect, haveMet } from "./direct-conversations";
+import { postMessage } from "./post-message";
+
+export const conversationRoutes = new Hono<AppEnv>()
+  .get("/", async (c) => {
+    const viewer = requireViewer(c);
+    const db = c.get("db");
+
+    const memberships = await db
+      .select({ id: conversationMembers.conversationId })
+      .from(conversationMembers)
+      .where(eq(conversationMembers.userId, viewer.id));
+
+    return c.json(
+      await summarizeConversations(
+        db,
+        memberships.map((row) => row.id),
+        viewer.id,
+      ),
+    );
+  })
+  .post("/support", async (c) => {
+    const viewer = requireViewer(c);
+    const db = c.get("db");
+
+    await requireFeature(db, "supportChat");
+
+    const [existing] = await db
+      .select({ id: conversations.id })
+      .from(conversations)
+      .where(
+        and(
+          eq(conversations.type, "support"),
+          eq(conversations.ownerId, viewer.id),
+          isNull(conversations.archivedAt),
+        ),
+      );
+
+    const id =
+      existing?.id ??
+      (await createConversation(db, {
+        type: "support",
+        ownerId: viewer.id,
+        memberIds: [viewer.id],
+      }));
+
+    return c.json({ conversationId: id });
+  })
+  .post("/direct", validate("json", directChatSchema), async (c) => {
+    const viewer = requireActive(c);
+    const db = c.get("db");
+
+    await requireFeature(db, "directChats");
+
+    const { userId } = c.req.valid("json");
+
+    if (userId === viewer.id || !(await haveMet(db, viewer.id, userId))) {
+      return c.json({ conversationId: null, needsRequest: true });
+    }
+
+    return c.json({
+      conversationId: await findOrCreateDirect(db, viewer.id, userId),
+      needsRequest: false,
+    });
+  })
+  .get("/:id", async (c) => {
+    const viewer = requireViewer(c);
+    const db = c.get("db");
+
+    const access = await loadConversationAccess(db, viewer, c.req.param("id"));
+
+    const [summary] = await summarizeConversations(db, [access.conversation.id], viewer.id);
+
+    const rows = await db
+      .select({ message: messages, authorName: users.name })
+      .from(messages)
+      .innerJoin(users, eq(users.id, messages.authorId))
+      .where(eq(messages.conversationId, access.conversation.id))
+      .orderBy(asc(messages.createdAt))
+      .limit(300);
+
+    const attachments = await linkedFiles(
+      db,
+      "message",
+      rows.map((row) => row.message.id),
+    );
+
+    if (access.isMember) {
+      await db
+        .update(conversationMembers)
+        .set({ lastReadAt: new Date() })
+        .where(
+          and(
+            eq(conversationMembers.conversationId, access.conversation.id),
+            eq(conversationMembers.userId, viewer.id),
+          ),
+        );
+    }
+
+    return c.json({
+      ...summary,
+      canWrite: access.canWrite,
+      canDelete: canAdminister(viewer.roles),
+      members: await db
+        .select({ id: users.id, name: users.name })
+        .from(conversationMembers)
+        .innerJoin(users, eq(users.id, conversationMembers.userId))
+        .where(eq(conversationMembers.conversationId, access.conversation.id)),
+      messages: rows.map(({ message, authorName }) => ({
+        ...message,
+        body: message.deletedAt ? "" : message.body,
+        authorName,
+        files: message.deletedAt ? [] : attachments.filter((file) => file.targetId === message.id),
+      })),
+    });
+  })
+  .post("/:id/messages", validate("json", messageSchema), async (c) => {
+    const viewer = requireActive(c);
+    const db = c.get("db");
+
+    const access = await loadConversationAccess(db, viewer, c.req.param("id"));
+
+    if (!access.canWrite) {
+      throw new HTTPException(403, { message: "Vous ne pouvez pas écrire ici." });
+    }
+
+    const result = await postMessage(
+      c.env,
+      db,
+      viewer,
+      access.conversation,
+      c.req.valid("json"),
+      access.isTeamReply,
+    );
+
+    inBackground(c, result.afterResponse());
+
+    return c.json(result.message, 201);
+  })
+  .delete("/:id/messages/:messageId", async (c) => {
+    const viewer = requireViewer(c);
+
+    if (!canAdminister(viewer.roles)) {
+      throw new HTTPException(403, {
+        message: "Seuls le staff et l’admin suppriment des messages.",
+      });
+    }
+
+    const db = c.get("db");
+
+    await db
+      .update(messages)
+      .set({ deletedAt: new Date() })
+      .where(
+        and(
+          eq(messages.id, c.req.param("messageId")),
+          eq(messages.conversationId, c.req.param("id")),
+        ),
+      );
+
+    await audit(db, viewer.id, {
+      action: "message.delete",
+      targetType: "message",
+      targetId: c.req.param("messageId"),
+    });
+
+    return c.body(null, 204);
+  })
+  .get("/:id/live", async (c) => {
+    const viewer = requireViewer(c);
+
+    const access = await loadConversationAccess(c.get("db"), viewer, c.req.param("id"));
+
+    if (c.req.header("Upgrade") !== "websocket") {
+      throw new HTTPException(426, { message: "WebSocket attendu." });
+    }
+
+    const room = c.env.CONVERSATIONS.get(c.env.CONVERSATIONS.idFromName(access.conversation.id));
+
+    return room.fetch(c.req.raw);
+  });

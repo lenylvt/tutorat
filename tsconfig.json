@@ -1,0 +1,10 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.web.json" },
+    { "path": "./tsconfig.api.json" },
+    { "path": "./tsconfig.node.json" }
+  ],
+  // shadcn reads the @ alias from this file, not from the referenced ones.
+  "compilerOptions": { "paths": { "@/*": ["./src/*"] } }
+}

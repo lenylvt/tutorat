@@ -1,0 +1,123 @@
+import { and, count, desc, eq, gte, isNull, lte } from "drizzle-orm";
+import { Hono } from "hono";
+
+import { addDays, mondayOf } from "../../../shared/calendar/iso-date";
+import { parisDate } from "../../../shared/calendar/paris-time";
+import {
+  alerts,
+  chapters,
+  classes,
+  lessons,
+  reports,
+  requests,
+  subjects,
+  users,
+} from "../../../shared/db/schema";
+import type { AppEnv } from "../../lib/app-env";
+import { requireTeam } from "../../lib/require-team";
+import { loadSchoolCalendar } from "../../lib/schedule/school-calendar";
+import { getSettings } from "../../lib/settings";
+import { loadLessonCards } from "../lessons/lesson-cards";
+
+export const teamDashboardRoutes = new Hono<AppEnv>()
+  .get("/", async (c) => {
+    requireTeam(c);
+
+    const db = c.get("db");
+
+    const settings = await getSettings(db);
+
+    const monday = mondayOf(parisDate(new Date()));
+    const monthAgo = new Date(Date.now() - 30 * 86_400_000);
+
+    const weekIds = await db
+      .select({ id: lessons.id })
+      .from(lessons)
+      .where(
+        and(
+          gte(lessons.date, monday),
+          lte(lessons.date, addDays(monday, 6)),
+          eq(lessons.status, "scheduled"),
+        ),
+      );
+
+    const unanswered = await db
+      .select({
+        id: requests.id,
+        createdAt: requests.createdAt,
+        studentId: users.id,
+        studentName: users.name,
+        classCode: classes.code,
+        chapterId: chapters.id,
+        chapterTitle: chapters.title,
+        subjectName: subjects.name,
+      })
+      .from(requests)
+      .innerJoin(users, eq(users.id, requests.studentId))
+      .leftJoin(classes, eq(classes.id, users.classId))
+      .innerJoin(chapters, eq(chapters.id, requests.chapterId))
+      .innerJoin(subjects, eq(subjects.id, chapters.subjectId))
+      .where(
+        and(
+          eq(requests.status, "open"),
+          lte(requests.createdAt, new Date(Date.now() - settings.unansweredAlertHours * 3_600_000)),
+        ),
+      )
+      .orderBy(requests.createdAt)
+      .limit(50);
+
+    const topChapters = await db
+      .select({
+        id: chapters.id,
+        title: chapters.title,
+        subjectName: subjects.name,
+        total: count(),
+      })
+      .from(requests)
+      .innerJoin(chapters, eq(chapters.id, requests.chapterId))
+      .innerJoin(subjects, eq(subjects.id, chapters.subjectId))
+      .where(gte(requests.createdAt, monthAgo))
+      .groupBy(chapters.id)
+      .orderBy(desc(count()))
+      .limit(8);
+
+    const topTutors = await db
+      .select({ id: users.id, name: users.name, total: count() })
+      .from(lessons)
+      .innerJoin(users, eq(users.id, lessons.tutorId))
+      .where(and(gte(lessons.createdAt, monthAgo), eq(lessons.status, "scheduled")))
+      .groupBy(users.id)
+      .orderBy(desc(count()))
+      .limit(8);
+
+    return c.json({
+      weekLessons: await loadLessonCards(
+        db,
+        await loadSchoolCalendar(db),
+        weekIds.map((row) => row.id),
+      ),
+      unanswered,
+      alerts: await db
+        .select()
+        .from(alerts)
+        .where(isNull(alerts.resolvedAt))
+        .orderBy(desc(alerts.createdAt))
+        .limit(50),
+      topChapters,
+      topTutors,
+      openReports:
+        (await db.select({ total: count() }).from(reports).where(eq(reports.status, "open")))[0]
+          ?.total ?? 0,
+    });
+  })
+  .post("/alerts/:id/resolve", async (c) => {
+    requireTeam(c);
+
+    await c
+      .get("db")
+      .update(alerts)
+      .set({ resolvedAt: new Date() })
+      .where(eq(alerts.id, c.req.param("id")));
+
+    return c.body(null, 204);
+  });

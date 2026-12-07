@@ -1,0 +1,107 @@
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+
+import { ChapterLink, PersonLink } from "@/web/features/links";
+import { formatAgo } from "@/web/lib/format";
+import { matchesText } from "@/web/lib/matches-text";
+import { Page } from "@/web/lib/screen/page";
+import { SearchInput } from "@/web/lib/controls/search-input";
+import { Section } from "@/web/lib/screen/section";
+import { Segmented } from "@/web/lib/controls/segmented";
+import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
+import { Badge } from "@/web/lib/ui/badge";
+import { VirtualRows } from "@/web/lib/screen/virtual-rows";
+
+import { teamRequestsQuery } from "./team-queries";
+
+type Status = "open" | "accepted" | "cancelled";
+
+const STATUSES = [
+  { value: "all", label: "Toutes" },
+  { value: "open", label: "En attente" },
+  { value: "accepted", label: "Acceptées" },
+  { value: "cancelled", label: "Annulées" },
+] as const;
+
+const STATUS_BADGES = {
+  open: { label: "En attente", variant: "info" },
+  accepted: { label: "Acceptée", variant: "success" },
+  cancelled: { label: "Annulée", variant: "secondary" },
+} as const;
+
+type TeamRequestsPageProps = {
+  status: Status | undefined;
+  onStatusChange: (status: Status | undefined) => void;
+};
+
+export function TeamRequestsPage({ status, onStatusChange }: TeamRequestsPageProps) {
+  const requests = useQuery(teamRequestsQuery(status));
+  const [text, setText] = useState("");
+
+  const shown =
+    requests.data?.filter((request) =>
+      matchesText(
+        text,
+        request.studentName,
+        request.chapterTitle,
+        request.subjectName,
+        request.classCode,
+      ),
+    ) ?? [];
+
+  return (
+    <Page title="Demandes">
+      <div className="flex flex-wrap gap-3">
+        <SearchInput
+          className="max-w-sm"
+          label="Élève, classe, chapitre"
+          onChange={setText}
+          value={text}
+        />
+        <Segmented
+          label="Statut"
+          onChange={(next) => onStatusChange(next === "all" ? undefined : next)}
+          options={STATUSES}
+          value={status ?? "all"}
+        />
+      </div>
+      {requests.isPending && <LoadingRows count={6} />}
+      {requests.isError && (
+        <ErrorState error={requests.error} onRetry={() => void requests.refetch()} />
+      )}
+      {requests.data && (
+        <Section isFlush title={`${shown.length} demande${shown.length > 1 ? "s" : ""}`}>
+          {shown.length === 0 && (
+            <p className="px-4 py-3 text-muted-foreground">Aucune demande ne correspond.</p>
+          )}
+          <VirtualRows
+            className="divide-y"
+            renderRow={(request) => (
+              <div className="flex items-start gap-3 px-4 py-3">
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span>
+                    <PersonLink id={request.studentId} name={request.studentName} />
+                    {request.classCode && (
+                      <span className="text-muted-foreground"> ({request.classCode})</span>
+                    )}
+                  </span>
+                  <span className="text-muted-foreground text-sm">
+                    {request.subjectName} ·{" "}
+                    <ChapterLink id={request.chapterId} title={request.chapterTitle} /> ·{" "}
+                    {request.slotCount ?? 0} créneau
+                    {(request.slotCount ?? 0) > 1 ? "x" : ""} · {formatAgo(request.createdAt)}
+                  </span>
+                </div>
+                <Badge variant={STATUS_BADGES[request.status].variant}>
+                  {STATUS_BADGES[request.status].label}
+                </Badge>
+              </div>
+            )}
+            rowKey={(request) => request.id}
+            rows={shown}
+          />
+        </Section>
+      )}
+    </Page>
+  );
+}

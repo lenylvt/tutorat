@@ -1,0 +1,37 @@
+import { and, eq, gte, inArray, isNull, or } from "drizzle-orm";
+
+import { parisDate } from "../../../shared/calendar/paris-time";
+import { suspensions, tutorChapters, userRoles, users } from "../../../shared/db/schema";
+import type { Db } from "../db";
+
+/** Active, unsuspended tutors who declared the chapter. */
+export async function eligibleTutors(db: Db, chapterId: string) {
+  const rows = await db
+    .select({ id: users.id, name: users.name })
+    .from(tutorChapters)
+    .innerJoin(users, eq(users.id, tutorChapters.tutorId))
+    .innerJoin(userRoles, and(eq(userRoles.userId, users.id), eq(userRoles.role, "tutor")))
+    .where(and(eq(tutorChapters.chapterId, chapterId), eq(users.tutorStatus, "active")));
+
+  if (rows.length === 0) {
+    return [];
+  }
+
+  const suspended = await db
+    .select({ userId: suspensions.userId })
+    .from(suspensions)
+    .where(
+      and(
+        inArray(
+          suspensions.userId,
+          rows.map((row) => row.id),
+        ),
+        isNull(suspensions.liftedAt),
+        or(isNull(suspensions.endsOn), gte(suspensions.endsOn, parisDate(new Date()))),
+      ),
+    );
+
+  const suspendedIds = new Set(suspended.map((row) => row.userId));
+
+  return rows.filter((row) => !suspendedIds.has(row.id));
+}

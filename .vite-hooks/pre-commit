@@ -1,0 +1,6 @@
+#!/bin/sh
+vp staged || exit 1
+# Hooks run under sh -e: "|| true" keeps an empty grep (no bad directive) from failing the commit.
+# Generated files (wrangler types, TanStack Router) carry their own directives.
+bad=$(git diff --cached -U0 -- . ':!worker-configuration.d.ts' ':!*.gen.ts' | grep -E '^\+.*(oxlint|eslint)-disable' | grep -v -- ' -- ' || true)
+[ -z "$bad" ] || { echo "Each lint disable needs a reason: -- <why>"; echo "$bad"; exit 1; }

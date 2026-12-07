@@ -1,0 +1,118 @@
+import { and, eq, inArray } from "drizzle-orm";
+
+import {
+  notificationPreferences,
+  notifications,
+  pushSubscriptions,
+  userRoles,
+  users,
+} from "../../../shared/db/schema";
+import type { NotificationEvent } from "../../../shared/notification-events";
+import type { Db } from "../../lib/db";
+import { sendMail } from "../../lib/mail";
+import { sendPush } from "../../lib/web-push";
+
+type NotificationContent = { title: string; body: string; link?: string };
+
+async function deliver(
+  env: Env,
+  db: Db,
+  userId: string,
+  event: NotificationEvent,
+  content: NotificationContent,
+) {
+  const [preference] = await db
+    .select()
+    .from(notificationPreferences)
+    .where(
+      and(eq(notificationPreferences.userId, userId), eq(notificationPreferences.event, event)),
+    );
+
+  const isPushEnabled = preference?.isPushEnabled ?? true;
+  const isEmailEnabled = preference?.isEmailEnabled ?? true;
+  let isPushed = false;
+
+  if (isPushEnabled) {
+    const subscriptions = await db
+      .select()
+      .from(pushSubscriptions)
+      .where(eq(pushSubscriptions.userId, userId));
+
+    for (const subscription of subscriptions) {
+      const result = await sendPush(env, subscription.endpoint);
+
+      if (result === "gone") {
+        await db.delete(pushSubscriptions).where(eq(pushSubscriptions.id, subscription.id));
+      }
+
+      isPushed ||= result === "sent";
+    }
+  }
+
+  // Mail is the fallback: the personal address if given, else the monlycee.net one.
+  if (!isPushed && isEmailEnabled) {
+    const [user] = await db
+      .select({ email: users.email, personalEmail: users.personalEmail })
+      .from(users)
+      .where(eq(users.id, userId));
+
+    if (user) {
+      await sendMail(env, {
+        to: user.personalEmail ?? user.email,
+        subject: content.title,
+        text: `${content.body}\n\nOuvrir le tutorat : ${new URL(content.link ?? "/", env.APP_URL).href}`,
+      });
+    }
+  }
+}
+
+/** Stores the notification for each person, then pushes it (or mails it) by their preferences. */
+export async function notify(
+  env: Env,
+  db: Db,
+  userIds: ReadonlyArray<string>,
+  event: NotificationEvent,
+  content: NotificationContent,
+) {
+  const recipients = [...new Set(userIds)];
+
+  if (recipients.length === 0) {
+    return;
+  }
+
+  for (let start = 0; start < recipients.length; start += 10) {
+    await db.insert(notifications).values(
+      recipients.slice(start, start + 10).map((userId) => ({
+        userId,
+        event,
+        title: content.title,
+        body: content.body,
+        link: content.link ?? null,
+      })),
+    );
+  }
+
+  const results = await Promise.allSettled(
+    recipients.map(async (userId) => deliver(env, db, userId, event, content)),
+  );
+
+  for (const result of results) {
+    if (result.status === "rejected") {
+      console.error(result.reason);
+    }
+  }
+}
+
+/** Team members to alert: référents, plus staff when the alert is about rooms. */
+export async function teamRecipients(db: Db, includeStaff: boolean) {
+  const roles: Array<"referent" | "staff" | "admin"> = includeStaff
+    ? ["referent", "staff"]
+    : ["referent"];
+
+  const rows = await db
+    .select({ userId: userRoles.userId })
+    .from(userRoles)
+    .where(inArray(userRoles.role, roles));
+
+  return rows.map((row) => row.userId);
+}

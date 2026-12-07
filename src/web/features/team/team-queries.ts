@@ -1,0 +1,42 @@
+import { queryOptions } from "@tanstack/react-query";
+
+import { api } from "@/web/lib/api";
+import { call } from "@/web/lib/api-call";
+
+const lists = api.api.team.lists;
+
+export const dashboardQuery = queryOptions({
+  queryKey: ["team", "dashboard"],
+  queryFn: async () => call(api.api.team.dashboard.$get()),
+  refetchInterval: 60_000,
+});
+
+export const teamLessonsQuery = (from: string, to: string) =>
+  queryOptions({
+    queryKey: ["team", "lessons", from, to],
+    queryFn: async () => call(lists.lessons.$get({ query: { from, to } })),
+  });
+
+export const teamRequestsQuery = (status: "open" | "accepted" | "cancelled" | undefined) =>
+  queryOptions({
+    queryKey: ["team", "requests", status ?? "all"],
+    queryFn: async () => call(lists.requests.$get({ query: status ? { status } : {} })),
+  });
+
+export const teamGroupsQuery = queryOptions({
+  queryKey: ["team", "groups"],
+  queryFn: async () => call(lists.groups.$get()),
+});
+
+export const teamConversationsQuery = (
+  type: "lesson" | "group" | "direct" | "support" | undefined,
+) =>
+  queryOptions({
+    queryKey: ["team", "conversations", type ?? "all"],
+    queryFn: async () => call(lists.conversations.$get({ query: type ? { type } : {} })),
+  });
+
+export const teamReportsQuery = queryOptions({
+  queryKey: ["team", "reports"],
+  queryFn: async () => call(lists.reports.$get()),
+});

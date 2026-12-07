@@ -1,0 +1,88 @@
+import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
+
+import type { AppEnv } from "./lib/app-env";
+import { authFor } from "./lib/auth";
+import { getDb } from "./lib/db";
+import { ensureSeeded } from "./lib/seed/ensure-seeded";
+import { loadViewer } from "./lib/viewer";
+import { chatRequestRoutes } from "./features/conversations/chat-request-routes";
+import { conversationRoutes } from "./features/conversations/routes";
+import { fileRoutes } from "./features/files/routes";
+import { groupRoutes } from "./features/groups/routes";
+import { lessonRoutes } from "./features/lessons/routes";
+import { meRoutes } from "./features/me/routes";
+import { peopleRoutes } from "./features/people/routes";
+import { reportRoutes } from "./features/reports/routes";
+import { roomRoutes } from "./features/rooms/routes";
+import { runScheduled } from "./features/scheduler/run-scheduled";
+import { teamRoutes } from "./features/team/routes";
+import { requestRoutes } from "./features/requests/routes";
+import { schoolRoutes } from "./features/school/routes";
+import { sessionRoutes } from "./features/session/routes";
+import { tutorRoutes } from "./features/tutor/routes";
+
+const app = new Hono<AppEnv>();
+
+app.use("/api/*", async (c, next) => {
+  const db = getDb(c.env.DB);
+
+  c.set("db", db);
+
+  c.set("viewer", null);
+
+  c.set("impersonatedBy", null);
+
+  await ensureSeeded(db);
+
+  if (!c.req.path.startsWith("/api/auth/")) {
+    const session = await authFor(c).api.getSession({ headers: c.req.raw.headers });
+
+    if (session) {
+      c.set("viewer", await loadViewer(db, session.user.id));
+
+      c.set("impersonatedBy", session.session.impersonatedBy ?? null);
+    }
+  }
+
+  await next();
+});
+
+app.on(["GET", "POST"], "/api/auth/*", async (c) => authFor(c).handler(c.req.raw));
+
+const routes = app
+  .route("/api/session", sessionRoutes)
+  .route("/api/me", meRoutes)
+  .route("/api/school", schoolRoutes)
+  .route("/api/tutor", tutorRoutes)
+  .route("/api/requests", requestRoutes)
+  .route("/api/lessons", lessonRoutes)
+  .route("/api/rooms", roomRoutes)
+  .route("/api/groups", groupRoutes)
+  .route("/api/files", fileRoutes)
+  .route("/api/conversations", conversationRoutes)
+  .route("/api/chat-requests", chatRequestRoutes)
+  .route("/api/reports", reportRoutes)
+  .route("/api/people", peopleRoutes)
+  .route("/api/team", teamRoutes);
+
+app.onError((error, c) => {
+  if (error instanceof HTTPException) {
+    return c.json({ error: { code: error.status, message: error.message } }, error.status);
+  }
+
+  console.error(error);
+
+  return c.json({ error: { code: 500, message: "Erreur interne" } }, 500);
+});
+
+export type AppType = typeof routes;
+
+export { ConversationRoom } from "./features/conversations/conversation-room";
+
+export default {
+  fetch: app.fetch,
+  async scheduled(_controller, env, context) {
+    context.waitUntil(runScheduled(env));
+  },
+} satisfies ExportedHandler<Env>;

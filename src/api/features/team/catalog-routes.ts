@@ -1,0 +1,219 @@
+import { and, count, desc, eq, gte } from "drizzle-orm";
+import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
+
+import { parisDate } from "../../../shared/calendar/paris-time";
+import {
+  chapters,
+  lessons,
+  requests,
+  subjects,
+  tutorChapters,
+  users,
+} from "../../../shared/db/schema";
+import { chapterSchema, reorderSchema, subjectSchema } from "../../../shared/team/catalog";
+import type { AppEnv } from "../../lib/app-env";
+import { audit } from "../../lib/audit";
+import { requireAdministrator, requireTeam } from "../../lib/require-team";
+import { loadSchoolCalendar } from "../../lib/schedule/school-calendar";
+import { validate } from "../../lib/validate";
+import { loadLessonCards } from "../lessons/lesson-cards";
+
+/** Programmes: subjects → levels → chapters, edited like a CMS and reordered by drag and drop. */
+export const teamCatalogRoutes = new Hono<AppEnv>()
+  .get("/", async (c) => {
+    requireAdministrator(c);
+
+    const db = c.get("db");
+
+    const tutorCounts = await db
+      .select({ chapterId: tutorChapters.chapterId, total: count() })
+      .from(tutorChapters)
+      .groupBy(tutorChapters.chapterId);
+
+    const requestCounts = await db
+      .select({ chapterId: requests.chapterId, total: count() })
+      .from(requests)
+      .groupBy(requests.chapterId);
+
+    return c.json({
+      subjects: await db.select().from(subjects).orderBy(subjects.position),
+      chapters: (await db.select().from(chapters).orderBy(chapters.position)).map((chapter) => ({
+        ...chapter,
+        tutorCount: tutorCounts.find((row) => row.chapterId === chapter.id)?.total ?? 0,
+        requestCount: requestCounts.find((row) => row.chapterId === chapter.id)?.total ?? 0,
+      })),
+    });
+  })
+  .post("/subjects", validate("json", subjectSchema), async (c) => {
+    const viewer = requireAdministrator(c);
+    const db = c.get("db");
+
+    const [{ total } = { total: 0 }] = await db.select({ total: count() }).from(subjects);
+
+    const [subject] = await db
+      .insert(subjects)
+      .values({ ...c.req.valid("json"), position: total })
+      .returning();
+
+    await audit(db, viewer.id, {
+      action: "subject.create",
+      targetType: "subject",
+      targetId: subject?.id,
+      after: subject,
+    });
+
+    return c.json(subject, 201);
+  })
+  .patch("/subjects/:id", validate("json", subjectSchema), async (c) => {
+    const viewer = requireAdministrator(c);
+    const db = c.get("db");
+    const id = c.req.param("id");
+
+    const [before] = await db.select().from(subjects).where(eq(subjects.id, id));
+
+    const [subject] = await db
+      .update(subjects)
+      .set(c.req.valid("json"))
+      .where(eq(subjects.id, id))
+      .returning();
+
+    await audit(db, viewer.id, {
+      action: "subject.update",
+      targetType: "subject",
+      targetId: id,
+      before,
+      after: subject,
+    });
+
+    return c.json(subject);
+  })
+  .put("/subjects/order", validate("json", reorderSchema), async (c) => {
+    const viewer = requireAdministrator(c);
+    const db = c.get("db");
+    const { ids } = c.req.valid("json");
+
+    for (const [position, id] of ids.entries()) {
+      await db.update(subjects).set({ position }).where(eq(subjects.id, id));
+    }
+
+    await audit(db, viewer.id, { action: "subject.reorder", targetType: "subject", after: ids });
+
+    return c.body(null, 204);
+  })
+  .post("/chapters", validate("json", chapterSchema), async (c) => {
+    const viewer = requireAdministrator(c);
+    const db = c.get("db");
+    const input = c.req.valid("json");
+
+    const [{ total } = { total: 0 }] = await db
+      .select({ total: count() })
+      .from(chapters)
+      .where(and(eq(chapters.subjectId, input.subjectId), eq(chapters.level, input.level)));
+
+    const [chapter] = await db
+      .insert(chapters)
+      .values({ ...input, position: total })
+      .returning();
+
+    await audit(db, viewer.id, {
+      action: "chapter.create",
+      targetType: "chapter",
+      targetId: chapter?.id,
+      after: chapter,
+    });
+
+    return c.json(chapter, 201);
+  })
+  .patch("/chapters/:id", validate("json", chapterSchema), async (c) => {
+    const viewer = requireAdministrator(c);
+    const db = c.get("db");
+    const id = c.req.param("id");
+
+    const [before] = await db.select().from(chapters).where(eq(chapters.id, id));
+
+    const [chapter] = await db
+      .update(chapters)
+      .set(c.req.valid("json"))
+      .where(eq(chapters.id, id))
+      .returning();
+
+    await audit(db, viewer.id, {
+      action: "chapter.update",
+      targetType: "chapter",
+      targetId: id,
+      before,
+      after: chapter,
+    });
+
+    return c.json(chapter);
+  })
+  .put("/chapters/order", validate("json", reorderSchema), async (c) => {
+    const viewer = requireAdministrator(c);
+    const db = c.get("db");
+    const { ids } = c.req.valid("json");
+
+    for (const [position, id] of ids.entries()) {
+      await db.update(chapters).set({ position }).where(eq(chapters.id, id));
+    }
+
+    await audit(db, viewer.id, { action: "chapter.reorder", targetType: "chapter", after: ids });
+
+    return c.body(null, 204);
+  })
+  .get("/chapters/:id", async (c) => {
+    requireTeam(c);
+
+    const db = c.get("db");
+    const id = c.req.param("id");
+
+    const [row] = await db
+      .select({ chapter: chapters, subjectName: subjects.name })
+      .from(chapters)
+      .innerJoin(subjects, eq(subjects.id, chapters.subjectId))
+      .where(eq(chapters.id, id));
+
+    if (!row) {
+      throw new HTTPException(404, { message: "Chapitre introuvable." });
+    }
+
+    const lessonRows = await db
+      .select({ id: lessons.id })
+      .from(lessons)
+      .where(
+        and(
+          eq(lessons.chapterId, id),
+          gte(lessons.date, parisDate(new Date(Date.now() - 90 * 86_400_000))),
+        ),
+      )
+      .orderBy(desc(lessons.date))
+      .limit(60);
+
+    return c.json({
+      ...row.chapter,
+      subjectName: row.subjectName,
+      tutors: await db
+        .select({ id: users.id, name: users.name, tutorStatus: users.tutorStatus })
+        .from(tutorChapters)
+        .innerJoin(users, eq(users.id, tutorChapters.tutorId))
+        .where(eq(tutorChapters.chapterId, id)),
+      requests: await db
+        .select({
+          id: requests.id,
+          status: requests.status,
+          createdAt: requests.createdAt,
+          studentId: users.id,
+          studentName: users.name,
+        })
+        .from(requests)
+        .innerJoin(users, eq(users.id, requests.studentId))
+        .where(eq(requests.chapterId, id))
+        .orderBy(desc(requests.createdAt))
+        .limit(60),
+      lessons: await loadLessonCards(
+        db,
+        await loadSchoolCalendar(db),
+        lessonRows.map((lesson) => lesson.id),
+      ),
+    });
+  });
