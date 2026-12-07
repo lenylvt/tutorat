@@ -6,7 +6,9 @@ import { canAdminister } from "@/shared/roles";
 import { LessonRow } from "@/web/features/lessons";
 import { useViewer } from "@/web/features/session";
 import { DeleteButton } from "@/web/lib/controls/delete-button";
+import { KeyFigures } from "@/web/lib/screen/key-figures";
 import { Page } from "@/web/lib/screen/page";
+import { PageTabs } from "@/web/lib/screen/page-tabs";
 import { Section } from "@/web/lib/screen/section";
 import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 import { Badge } from "@/web/lib/ui/badge";
@@ -16,9 +18,16 @@ import { AccessSection } from "./access-section";
 import { OpeningsSection } from "./openings-section";
 import { RoomDialog } from "./room-dialog";
 import { roomQuery, useRoomMutations } from "./room-queries";
+import type { RoomTab } from "./room-search";
 
-/** A room's file: its details, when it opens, who may offer it, and what is booked in it. */
-export function RoomPage({ roomId }: { roomId: string }) {
+type RoomPageProps = {
+  roomId: string;
+  tab: RoomTab | undefined;
+  onTabChange: (tab: RoomTab) => void;
+};
+
+/** A room's file: its figures, then when it opens, who may offer it, and what is booked in it. */
+export function RoomPage({ roomId, tab = "creneaux", onTabChange }: RoomPageProps) {
   const file = useQuery(roomQuery(roomId));
   const canEdit = canAdminister(useViewer().roles);
   const { update, remove } = useRoomMutations();
@@ -89,33 +98,63 @@ export function RoomPage({ roomId }: { roomId: string }) {
       {file.isError && <ErrorState error={file.error} onRetry={() => void file.refetch()} />}
       {file.data && room && (
         <>
-          <div className="flex gap-2">
-            {room.isDefault && <Badge variant="info">Salle par défaut</Badge>}
-            {!room.active && <Badge variant="secondary">Fermée</Badge>}
-          </div>
-          <div className="grid items-start gap-5 lg:grid-cols-2">
+          {(room.isDefault || !room.active) && (
+            <div className="flex flex-wrap gap-1.5">
+              {room.isDefault && <Badge variant="info">Salle par défaut</Badge>}
+              {!room.active && <Badge variant="secondary">Fermée</Badge>}
+            </div>
+          )}
+          <KeyFigures
+            figures={[
+              { label: "Places", value: room.capacity },
+              { label: "Créneaux ouverts", value: file.data.openings.length },
+              {
+                label: "Tuteurs autorisés",
+                value: room.isOpenToAll ? "Tous" : file.data.access.length,
+              },
+              { label: "Séances à venir", value: file.data.lessons.length },
+            ]}
+          />
+          <PageTabs
+            onChange={onTabChange}
+            tabs={[
+              { value: "creneaux", label: "Créneaux" },
+              { value: "acces", label: "Accès" },
+              { value: "seances", label: "Séances", count: file.data.lessons.length },
+            ]}
+            value={tab}
+          />
+          {tab === "creneaux" && (
             <OpeningsSection
               canEdit={canEdit}
               key={room.id}
               openings={file.data.openings}
               roomId={room.id}
             />
-            <div className="flex flex-col gap-5">
-              {!room.isOpenToAll && (
-                <AccessSection access={file.data.access} canEdit={canEdit} roomId={room.id} />
-              )}
-              <Section isFlush title="Séances à venir">
-                {file.data.lessons.length === 0 && (
-                  <p className="px-4 py-3 text-muted-foreground">
-                    Aucune séance prévue dans cette salle.
-                  </p>
-                )}
-                {file.data.lessons.map((lesson) => (
-                  <LessonRow key={lesson.id} lesson={lesson} />
-                ))}
+          )}
+          {tab === "acces" &&
+            (room.isOpenToAll ? (
+              <Section title="Tous les tuteurs">
+                <p className="text-muted-foreground">
+                  Tous les tuteurs peuvent proposer cette salle. Pour la réserver à certains
+                  tuteurs, touchez « Modifier » et décochez « Ouverte à tous les tuteurs ».
+                </p>
               </Section>
-            </div>
-          </div>
+            ) : (
+              <AccessSection access={file.data.access} canEdit={canEdit} roomId={room.id} />
+            ))}
+          {tab === "seances" && (
+            <Section isFlush title="Séances à venir">
+              {file.data.lessons.length === 0 && (
+                <p className="px-4 py-3 text-muted-foreground">
+                  Aucune séance prévue dans cette salle.
+                </p>
+              )}
+              {file.data.lessons.map((lesson) => (
+                <LessonRow key={lesson.id} lesson={lesson} />
+              ))}
+            </Section>
+          )}
         </>
       )}
     </Page>
