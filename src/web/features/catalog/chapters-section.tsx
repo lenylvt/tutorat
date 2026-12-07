@@ -3,7 +3,6 @@ import { PencilIcon, PlusIcon } from "lucide-react";
 import { LEVEL_LABELS, TRACK_LABELS } from "@/shared/levels";
 import { ChapterLink } from "@/web/features/links";
 import { Section } from "@/web/lib/screen/section";
-import { Segmented } from "@/web/lib/controls/segmented";
 import { SortableList } from "@/web/lib/controls/sortable-list";
 import { DeleteButton } from "@/web/lib/controls/delete-button";
 import { Badge } from "@/web/lib/ui/badge";
@@ -16,19 +15,14 @@ import { ChapterDialog } from "./chapter-dialog";
 
 type Chapter = Catalog["chapters"][number];
 
-type ProgrammeLevel = "2nde" | "1re" | "tle";
-
-const LEVEL_OPTIONS = (["2nde", "1re", "tle"] as const).map((level) => ({
-  value: level,
-  label: LEVEL_LABELS[level],
-}));
-
 type ChaptersSectionProps = {
   subject: Catalog["subjects"][number];
+  /** The chapters of this subject at this level, already searched. */
   chapters: Array<Chapter>;
-  level: ProgrammeLevel;
+  level: "2nde" | "1re" | "tle";
   canEdit: boolean;
-  onLevelChange: (level: ProgrammeLevel) => void;
+  /** Off while a search is on: dragging a filtered list would reorder chapters out of sight. */
+  canReorder: boolean;
 };
 
 function plural(count: number, word: string) {
@@ -41,13 +35,13 @@ export function ChaptersSection({
   chapters,
   level,
   canEdit,
-  onLevelChange,
+  canReorder,
 }: ChaptersSectionProps) {
   const { create, update, order, remove } = useChapterMutations();
 
-  const shown = chapters.filter(
-    (chapter) => chapter.subjectId === subject.id && chapter.level === level,
-  );
+  const withoutTutor = chapters.filter(
+    (chapter) => chapter.active && chapter.tutorCount === 0,
+  ).length;
 
   function row(chapter: Chapter) {
     const draft = {
@@ -72,6 +66,7 @@ export function ChaptersSection({
           </span>
         </div>
         {!chapter.active && <Badge variant="secondary">Masqué</Badge>}
+        {chapter.active && chapter.tutorCount === 0 && <Badge variant="warning">Sans tuteur</Badge>}
         {canEdit && (
           <ChapterDialog
             initial={draft}
@@ -128,29 +123,26 @@ export function ChaptersSection({
           />
         )
       }
-      description="Un chapitre masqué n’est plus proposé, mais garde ses séances passées."
+      description={`${plural(chapters.length, "chapitre")}${withoutTutor > 0 ? ` · ${withoutTutor} sans tuteur` : ""}`}
       isFlush
       title={subject.name}
     >
-      <div className="px-4 py-3">
-        <Segmented label="Niveau" onChange={onLevelChange} options={LEVEL_OPTIONS} value={level} />
-      </div>
-      {shown.length === 0 && (
+      {chapters.length === 0 && (
         <p className="px-4 py-3 text-muted-foreground">
           Aucun chapitre en {LEVEL_LABELS[level]}.{" "}
           {canEdit ? "Ajoutez-en un pour que les élèves puissent demander de l’aide." : ""}
         </p>
       )}
-      {canEdit ? (
+      {canEdit && canReorder ? (
         <SortableList
           itemId={(chapter) => chapter.id}
           itemLabel={(chapter) => chapter.title}
-          items={shown}
+          items={chapters}
           onReorder={(ids) => order.mutate(ids)}
           renderItem={row}
         />
       ) : (
-        shown.map((chapter) => (
+        chapters.map((chapter) => (
           <div className="px-2 py-1.5" key={chapter.id}>
             {row(chapter)}
           </div>

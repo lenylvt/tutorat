@@ -1,4 +1,4 @@
-import { PencilIcon, PlusIcon } from "lucide-react";
+import { PencilIcon } from "lucide-react";
 
 import { TRACK_LABELS } from "@/shared/levels";
 import { cn } from "@/web/lib/cn";
@@ -17,35 +17,44 @@ type Subject = Catalog["subjects"][number];
 
 type SubjectsSectionProps = {
   subjects: Array<Subject>;
-  selectedId: string | undefined;
+  chapters: Catalog["chapters"];
   canEdit: boolean;
-  onSelect: (id: string) => void;
+  /** Opens the subject's chapters. */
+  onOpen: (id: string) => void;
 };
 
-export function SubjectsSection({ subjects, selectedId, canEdit, onSelect }: SubjectsSectionProps) {
-  const { create, update, order, remove } = useSubjectMutations();
+function plural(count: number, word: string) {
+  return `${count} ${word}${count > 1 ? "s" : ""}`;
+}
+
+/** Every subject, in the order students see them, with what it holds. */
+export function SubjectsSection({ subjects, chapters, canEdit, onOpen }: SubjectsSectionProps) {
+  const { update, order, remove } = useSubjectMutations();
 
   function row(subject: Subject) {
-    const isSelected = subject.id === selectedId;
+    const own = chapters.filter((chapter) => chapter.subjectId === subject.id);
+    const requests = own.reduce((total, chapter) => total + chapter.requestCount, 0);
 
     return (
       <div className="flex items-center gap-2">
         <button
-          aria-current={isSelected ? "true" : undefined}
           className={cn(
             "flex min-h-11 min-w-0 flex-1 flex-col items-start justify-center rounded-md px-2 text-left hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring",
-            isSelected && "bg-accent font-medium",
             !subject.active && "text-muted-foreground",
           )}
-          onClick={() => onSelect(subject.id)}
+          onClick={() => onOpen(subject.id)}
           type="button"
         >
-          <span className="truncate">{subject.name}</span>
-          <span className="flex gap-1">
+          <span className="flex max-w-full items-center gap-1.5">
+            <span className={cn("truncate", subject.active && "font-medium")}>{subject.name}</span>
             {subject.track && <Badge variant="outline">{TRACK_LABELS[subject.track]}</Badge>}
             {subject.isOrientation && <Badge variant="outline">Orientation</Badge>}
           </span>
+          <span className="text-muted-foreground text-sm tabular-nums">
+            {plural(own.length, "chapitre")} · {plural(requests, "demande")}
+          </span>
         </button>
+        {!subject.active && <Badge variant="secondary">Masquée</Badge>}
         {canEdit && (
           <SubjectDialog
             initial={{
@@ -90,29 +99,13 @@ export function SubjectsSection({ subjects, selectedId, canEdit, onSelect }: Sub
 
   return (
     <Section
-      action={
-        canEdit && (
-          <SubjectDialog
-            onSave={(draft) => create.mutate(draft)}
-            submitLabel="Ajouter la matière"
-            title="Nouvelle matière"
-            trigger={<Button size="sm" variant="outline" />}
-            triggerLabel={
-              <>
-                <PlusIcon aria-hidden="true" />
-                Ajouter
-              </>
-            }
-          />
-        )
-      }
       description={
         canEdit
-          ? "Glissez la poignée pour changer l’ordre affiché aux élèves."
-          : "Seuls le staff et l’admin modifient les programmes."
+          ? "Glissez la poignée pour changer l’ordre affiché aux élèves. Touchez une matière pour voir ses chapitres."
+          : "Touchez une matière pour voir ses chapitres."
       }
       isFlush
-      title="Matières"
+      title={plural(subjects.length, "matière")}
     >
       {subjects.length === 0 && (
         <p className="px-4 py-3 text-muted-foreground">
