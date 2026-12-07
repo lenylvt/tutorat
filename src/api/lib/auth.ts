@@ -9,6 +9,7 @@ import { accounts, sessions, users, verifications } from "../../shared/db/schema
 import type { Db } from "./db";
 import { isEmailAllowed } from "./is-email-allowed";
 import { sendMail } from "./mail";
+import { renderMail } from "./render-mail";
 
 /** Shown when access is restricted and the address is not on the list. */
 export const NOT_ALLOWED_MESSAGE = "Cette adresse n’est pas sur la liste du lycée.";
@@ -71,7 +72,15 @@ export function createAuth({ env, db, baseURL, onMagicLink }: AuthOptions) {
           await sendMail(env, {
             to: email,
             subject: "Votre lien de connexion au tutorat",
-            text: `Bonjour,\n\nTouchez ce lien pour vous connecter au tutorat :\n${url}\n\nIl reste valable 30 minutes. Si vous n’avez rien demandé, ignorez ce message.`,
+            ...renderMail({
+              appUrl: env.APP_URL,
+              heading: "Votre lien de connexion",
+              paragraphs: [
+                "Touchez le bouton pour vous connecter au tutorat. Le lien reste valable 30 minutes.",
+              ],
+              action: { label: "Me connecter", url },
+              footnote: "Si vous n’avez rien demandé, ignorez ce message.",
+            }),
           });
         },
       }),

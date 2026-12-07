@@ -10,6 +10,7 @@ import {
 import type { NotificationEvent } from "../../../shared/notification-events";
 import type { Db } from "../../lib/db";
 import { sendMail } from "../../lib/mail";
+import { renderMail } from "../../lib/render-mail";
 import { sendPush } from "../../lib/web-push";
 
 type NotificationContent = { title: string; body: string; link?: string };
@@ -57,7 +58,17 @@ async function deliver(
       await sendMail(env, {
         to: user.email,
         subject: content.title,
-        text: `${content.body}\n\nOuvrir le tutorat : ${new URL(content.link ?? "/", env.APP_URL).href}`,
+        ...renderMail({
+          appUrl: env.APP_URL,
+          heading: content.title,
+          paragraphs: [content.body],
+          action: {
+            label: "Ouvrir le tutorat",
+            url: new URL(content.link ?? "/", env.APP_URL).href,
+          },
+          footnote:
+            "Vous recevez ce mail car l’app n’a pas pu vous prévenir. Réglez vos notifications dans votre profil.",
+        }),
       });
     }
   }
