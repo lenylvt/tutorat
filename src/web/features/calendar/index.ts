@@ -1,1 +1,1 @@
-export { CalendarPanel } from "./calendar-panel";
+export { CalendarPage } from "./calendar-page";

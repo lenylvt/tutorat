@@ -74,7 +74,7 @@ export function OpeningsSection({
     return (
       <Section title="Créneaux d’ouverture">
         <p className="text-muted-foreground">
-          Renseignez d’abord les horaires des cours dans Établissement, onglet Calendrier.
+          Renseignez d’abord les horaires des cours dans Calendrier.
         </p>
       </Section>
     );

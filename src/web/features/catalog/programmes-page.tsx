@@ -3,7 +3,7 @@ import { BookOpenIcon } from "lucide-react";
 
 import { canAdminister } from "@/shared/roles";
 import { useViewer } from "@/web/features/session";
-import { Panel } from "@/web/lib/screen/panel";
+import { Page } from "@/web/lib/screen/page";
 import { EmptyState, ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 
 import { catalogQuery } from "./catalog-queries";
@@ -11,13 +11,13 @@ import { ChaptersSection } from "./chapters-section";
 import type { ProgrammesSearch } from "./programmes-search";
 import { SubjectsSection } from "./subjects-section";
 
-type ProgrammesPanelProps = {
+type ProgrammesPageProps = {
   search: ProgrammesSearch;
   onSearchChange: (search: ProgrammesSearch) => void;
 };
 
 /** The CMS of the programme: subjects, then the chapters of each level, edited and reordered in place. */
-export function ProgrammesPanel({ search, onSearchChange }: ProgrammesPanelProps) {
+export function ProgrammesPage({ search, onSearchChange }: ProgrammesPageProps) {
   const catalog = useQuery(catalogQuery);
   const canEdit = canAdminister(useViewer().roles);
   const subjects = catalog.data?.subjects ?? [];
@@ -25,7 +25,10 @@ export function ProgrammesPanel({ search, onSearchChange }: ProgrammesPanelProps
   const level = search.level ?? "2nde";
 
   return (
-    <Panel description="Ce que les élèves choisissent quand ils demandent de l’aide.">
+    <Page
+      title="Programmes"
+      description="Ce que les élèves choisissent quand ils demandent de l’aide."
+    >
       {catalog.isPending && <LoadingRows count={6} />}
       {catalog.isError && (
         <ErrorState error={catalog.error} onRetry={() => void catalog.refetch()} />
@@ -55,6 +58,6 @@ export function ProgrammesPanel({ search, onSearchChange }: ProgrammesPanelProps
           )}
         </div>
       )}
-    </Panel>
+    </Page>
   );
 }

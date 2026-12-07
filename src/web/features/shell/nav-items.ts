@@ -1,9 +1,12 @@
 import {
   BellRingIcon,
   BookOpenIcon,
+  CalendarCogIcon,
   CalendarDaysIcon,
   CalendarIcon,
   ClockIcon,
+  DoorOpenIcon,
+  FileTextIcon,
   FolderIcon,
   HandHelpingIcon,
   HouseIcon,
@@ -94,13 +97,21 @@ export function navGroups(roles: ReadonlyArray<Role>, features: Features) {
   }
 
   if (canAdminister(roles)) {
-    groups.push({
-      label: "Administration",
-      items: [
-        { to: "/equipe/etablissement", label: "Établissement", icon: SchoolIcon },
-        { to: "/equipe/reglages", label: "Réglages", icon: SettingsIcon },
-      ],
-    });
+    groups.push(
+      {
+        label: "Établissement",
+        items: [
+          { to: "/equipe/programmes", label: "Programmes", icon: FileTextIcon },
+          { to: "/equipe/classes", label: "Classes", icon: SchoolIcon },
+          { to: "/equipe/calendrier", label: "Calendrier", icon: CalendarCogIcon },
+          { to: "/equipe/salles", label: "Salles", icon: DoorOpenIcon },
+        ],
+      },
+      {
+        label: "Administration",
+        items: [{ to: "/equipe/reglages", label: "Réglages", icon: SettingsIcon }],
+      },
+    );
   }
 
   return groups;

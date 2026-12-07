@@ -52,8 +52,7 @@ export function ArchivePanel() {
       {data && data.yearLabel === null && (
         <Section title="Aucune année en cours">
           <p className="text-muted-foreground">
-            Créez ou choisissez l’année en cours dans Établissement, onglet Calendrier, avant
-            d’archiver.
+            Créez ou choisissez l’année en cours dans Calendrier avant d’archiver.
           </p>
         </Section>
       )}

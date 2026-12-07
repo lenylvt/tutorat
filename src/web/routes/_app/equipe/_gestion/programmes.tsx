@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { SchoolPage, schoolSearchSchema } from "@/web/features/admin";
+import { ProgrammesPage, programmesSearchSchema } from "@/web/features/catalog";
 
-export const Route = createFileRoute("/_app/equipe/_gestion/etablissement")({
-  validateSearch: schoolSearchSchema,
+export const Route = createFileRoute("/_app/equipe/_gestion/programmes")({
+  validateSearch: programmesSearchSchema,
   component: RouteComponent,
 });
 
@@ -12,7 +12,7 @@ function RouteComponent() {
   const navigate = Route.useNavigate();
 
   return (
-    <SchoolPage
+    <ProgrammesPage
       onSearchChange={(next) => void navigate({ search: next, replace: true })}
       search={search}
     />

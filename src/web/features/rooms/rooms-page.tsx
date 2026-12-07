@@ -4,7 +4,7 @@ import { ChevronRightIcon, DoorOpenIcon, PlusIcon } from "lucide-react";
 
 import { canAdminister } from "@/shared/roles";
 import { useViewer } from "@/web/features/session";
-import { Panel } from "@/web/lib/screen/panel";
+import { Page } from "@/web/lib/screen/page";
 import { Section } from "@/web/lib/screen/section";
 import { EmptyState, ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 import { Badge } from "@/web/lib/ui/badge";
@@ -13,7 +13,7 @@ import { Button } from "@/web/lib/ui/button";
 import { RoomDialog } from "./room-dialog";
 import { roomsQuery, useRoomMutations } from "./room-queries";
 
-export function RoomsPanel() {
+export function RoomsPage() {
   const rooms = useQuery(roomsQuery);
   const canEdit = canAdminister(useViewer().roles);
   const { create } = useRoomMutations();
@@ -34,7 +34,8 @@ export function RoomsPanel() {
   );
 
   return (
-    <Panel
+    <Page
+      title="Salles"
       actions={addRoom}
       description="Les salles où les séances ont lieu, leurs créneaux d’ouverture et qui peut les proposer."
     >
@@ -85,6 +86,6 @@ export function RoomsPanel() {
           })}
         </Section>
       )}
-    </Panel>
+    </Page>
   );
 }

@@ -36,11 +36,14 @@ import { Route as AppMessagesIndexRouteImport } from './routes/_app/messages.ind
 import { Route as AppMessagesConversationIdRouteImport } from './routes/_app/messages.$conversationId'
 import { Route as AppSeancesIndexRouteImport } from './routes/_app/seances.index'
 import { Route as AppSeancesLessonIdRouteImport } from './routes/_app/seances.$lessonId'
-import { Route as AppEquipeGestionEtablissementRouteImport } from './routes/_app/equipe/_gestion/etablissement'
+import { Route as AppEquipeGestionCalendrierRouteImport } from './routes/_app/equipe/_gestion/calendrier'
+import { Route as AppEquipeGestionClassesRouteImport } from './routes/_app/equipe/_gestion/classes'
+import { Route as AppEquipeGestionProgrammesRouteImport } from './routes/_app/equipe/_gestion/programmes'
 import { Route as AppEquipeGestionReglagesRouteImport } from './routes/_app/equipe/_gestion/reglages'
 import { Route as AppEquipeChapitresChapterIdRouteImport } from './routes/_app/equipe/chapitres.$chapterId'
 import { Route as AppEquipePersonnesIndexRouteImport } from './routes/_app/equipe/personnes.index'
 import { Route as AppEquipePersonnesUserIdRouteImport } from './routes/_app/equipe/personnes.$userId'
+import { Route as AppEquipeGestionSallesIndexRouteImport } from './routes/_app/equipe/_gestion/salles.index'
 import { Route as AppEquipeGestionSallesRoomIdRouteImport } from './routes/_app/equipe/_gestion/salles.$roomId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -177,10 +180,21 @@ const AppSeancesLessonIdRoute = AppSeancesLessonIdRouteImport.update({
   path: '/seances/$lessonId',
   getParentRoute: () => AppRoute,
 } as any)
-const AppEquipeGestionEtablissementRoute =
-  AppEquipeGestionEtablissementRouteImport.update({
-    id: '/etablissement',
-    path: '/etablissement',
+const AppEquipeGestionCalendrierRoute =
+  AppEquipeGestionCalendrierRouteImport.update({
+    id: '/calendrier',
+    path: '/calendrier',
+    getParentRoute: () => AppEquipeGestionRoute,
+  } as any)
+const AppEquipeGestionClassesRoute = AppEquipeGestionClassesRouteImport.update({
+  id: '/classes',
+  path: '/classes',
+  getParentRoute: () => AppEquipeGestionRoute,
+} as any)
+const AppEquipeGestionProgrammesRoute =
+  AppEquipeGestionProgrammesRouteImport.update({
+    id: '/programmes',
+    path: '/programmes',
     getParentRoute: () => AppEquipeGestionRoute,
   } as any)
 const AppEquipeGestionReglagesRoute =
@@ -205,6 +219,12 @@ const AppEquipePersonnesUserIdRoute =
     id: '/personnes/$userId',
     path: '/personnes/$userId',
     getParentRoute: () => AppEquipeRoute,
+  } as any)
+const AppEquipeGestionSallesIndexRoute =
+  AppEquipeGestionSallesIndexRouteImport.update({
+    id: '/salles/',
+    path: '/salles/',
+    getParentRoute: () => AppEquipeGestionRoute,
   } as any)
 const AppEquipeGestionSallesRoomIdRoute =
   AppEquipeGestionSallesRoomIdRouteImport.update({
@@ -239,12 +259,15 @@ export interface FileRoutesByFullPath {
   '/groupes/': typeof AppGroupesIndexRoute
   '/messages/': typeof AppMessagesIndexRoute
   '/seances/': typeof AppSeancesIndexRoute
-  '/equipe/etablissement': typeof AppEquipeGestionEtablissementRoute
+  '/equipe/calendrier': typeof AppEquipeGestionCalendrierRoute
+  '/equipe/classes': typeof AppEquipeGestionClassesRoute
+  '/equipe/programmes': typeof AppEquipeGestionProgrammesRoute
   '/equipe/reglages': typeof AppEquipeGestionReglagesRoute
   '/equipe/chapitres/$chapterId': typeof AppEquipeChapitresChapterIdRoute
   '/equipe/personnes/$userId': typeof AppEquipePersonnesUserIdRoute
   '/equipe/personnes/': typeof AppEquipePersonnesIndexRoute
   '/equipe/salles/$roomId': typeof AppEquipeGestionSallesRoomIdRoute
+  '/equipe/salles/': typeof AppEquipeGestionSallesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -271,12 +294,15 @@ export interface FileRoutesByTo {
   '/groupes': typeof AppGroupesIndexRoute
   '/messages': typeof AppMessagesIndexRoute
   '/seances': typeof AppSeancesIndexRoute
-  '/equipe/etablissement': typeof AppEquipeGestionEtablissementRoute
+  '/equipe/calendrier': typeof AppEquipeGestionCalendrierRoute
+  '/equipe/classes': typeof AppEquipeGestionClassesRoute
+  '/equipe/programmes': typeof AppEquipeGestionProgrammesRoute
   '/equipe/reglages': typeof AppEquipeGestionReglagesRoute
   '/equipe/chapitres/$chapterId': typeof AppEquipeChapitresChapterIdRoute
   '/equipe/personnes/$userId': typeof AppEquipePersonnesUserIdRoute
   '/equipe/personnes': typeof AppEquipePersonnesIndexRoute
   '/equipe/salles/$roomId': typeof AppEquipeGestionSallesRoomIdRoute
+  '/equipe/salles': typeof AppEquipeGestionSallesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -307,12 +333,15 @@ export interface FileRoutesById {
   '/_app/groupes/': typeof AppGroupesIndexRoute
   '/_app/messages/': typeof AppMessagesIndexRoute
   '/_app/seances/': typeof AppSeancesIndexRoute
-  '/_app/equipe/_gestion/etablissement': typeof AppEquipeGestionEtablissementRoute
+  '/_app/equipe/_gestion/calendrier': typeof AppEquipeGestionCalendrierRoute
+  '/_app/equipe/_gestion/classes': typeof AppEquipeGestionClassesRoute
+  '/_app/equipe/_gestion/programmes': typeof AppEquipeGestionProgrammesRoute
   '/_app/equipe/_gestion/reglages': typeof AppEquipeGestionReglagesRoute
   '/_app/equipe/chapitres/$chapterId': typeof AppEquipeChapitresChapterIdRoute
   '/_app/equipe/personnes/$userId': typeof AppEquipePersonnesUserIdRoute
   '/_app/equipe/personnes/': typeof AppEquipePersonnesIndexRoute
   '/_app/equipe/_gestion/salles/$roomId': typeof AppEquipeGestionSallesRoomIdRoute
+  '/_app/equipe/_gestion/salles/': typeof AppEquipeGestionSallesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -342,12 +371,15 @@ export interface FileRouteTypes {
     | '/groupes/'
     | '/messages/'
     | '/seances/'
-    | '/equipe/etablissement'
+    | '/equipe/calendrier'
+    | '/equipe/classes'
+    | '/equipe/programmes'
     | '/equipe/reglages'
     | '/equipe/chapitres/$chapterId'
     | '/equipe/personnes/$userId'
     | '/equipe/personnes/'
     | '/equipe/salles/$roomId'
+    | '/equipe/salles/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -374,12 +406,15 @@ export interface FileRouteTypes {
     | '/groupes'
     | '/messages'
     | '/seances'
-    | '/equipe/etablissement'
+    | '/equipe/calendrier'
+    | '/equipe/classes'
+    | '/equipe/programmes'
     | '/equipe/reglages'
     | '/equipe/chapitres/$chapterId'
     | '/equipe/personnes/$userId'
     | '/equipe/personnes'
     | '/equipe/salles/$roomId'
+    | '/equipe/salles'
   id:
     | '__root__'
     | '/'
@@ -409,12 +444,15 @@ export interface FileRouteTypes {
     | '/_app/groupes/'
     | '/_app/messages/'
     | '/_app/seances/'
-    | '/_app/equipe/_gestion/etablissement'
+    | '/_app/equipe/_gestion/calendrier'
+    | '/_app/equipe/_gestion/classes'
+    | '/_app/equipe/_gestion/programmes'
     | '/_app/equipe/_gestion/reglages'
     | '/_app/equipe/chapitres/$chapterId'
     | '/_app/equipe/personnes/$userId'
     | '/_app/equipe/personnes/'
     | '/_app/equipe/_gestion/salles/$roomId'
+    | '/_app/equipe/_gestion/salles/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -615,11 +653,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSeancesLessonIdRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/equipe/_gestion/etablissement': {
-      id: '/_app/equipe/_gestion/etablissement'
-      path: '/etablissement'
-      fullPath: '/equipe/etablissement'
-      preLoaderRoute: typeof AppEquipeGestionEtablissementRouteImport
+    '/_app/equipe/_gestion/calendrier': {
+      id: '/_app/equipe/_gestion/calendrier'
+      path: '/calendrier'
+      fullPath: '/equipe/calendrier'
+      preLoaderRoute: typeof AppEquipeGestionCalendrierRouteImport
+      parentRoute: typeof AppEquipeGestionRoute
+    }
+    '/_app/equipe/_gestion/classes': {
+      id: '/_app/equipe/_gestion/classes'
+      path: '/classes'
+      fullPath: '/equipe/classes'
+      preLoaderRoute: typeof AppEquipeGestionClassesRouteImport
+      parentRoute: typeof AppEquipeGestionRoute
+    }
+    '/_app/equipe/_gestion/programmes': {
+      id: '/_app/equipe/_gestion/programmes'
+      path: '/programmes'
+      fullPath: '/equipe/programmes'
+      preLoaderRoute: typeof AppEquipeGestionProgrammesRouteImport
       parentRoute: typeof AppEquipeGestionRoute
     }
     '/_app/equipe/_gestion/reglages': {
@@ -650,6 +702,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEquipePersonnesUserIdRouteImport
       parentRoute: typeof AppEquipeRoute
     }
+    '/_app/equipe/_gestion/salles/': {
+      id: '/_app/equipe/_gestion/salles/'
+      path: '/salles'
+      fullPath: '/equipe/salles/'
+      preLoaderRoute: typeof AppEquipeGestionSallesIndexRouteImport
+      parentRoute: typeof AppEquipeGestionRoute
+    }
     '/_app/equipe/_gestion/salles/$roomId': {
       id: '/_app/equipe/_gestion/salles/$roomId'
       path: '/salles/$roomId'
@@ -661,15 +720,21 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppEquipeGestionRouteChildren {
-  AppEquipeGestionEtablissementRoute: typeof AppEquipeGestionEtablissementRoute
+  AppEquipeGestionCalendrierRoute: typeof AppEquipeGestionCalendrierRoute
+  AppEquipeGestionClassesRoute: typeof AppEquipeGestionClassesRoute
+  AppEquipeGestionProgrammesRoute: typeof AppEquipeGestionProgrammesRoute
   AppEquipeGestionReglagesRoute: typeof AppEquipeGestionReglagesRoute
   AppEquipeGestionSallesRoomIdRoute: typeof AppEquipeGestionSallesRoomIdRoute
+  AppEquipeGestionSallesIndexRoute: typeof AppEquipeGestionSallesIndexRoute
 }
 
 const AppEquipeGestionRouteChildren: AppEquipeGestionRouteChildren = {
-  AppEquipeGestionEtablissementRoute: AppEquipeGestionEtablissementRoute,
+  AppEquipeGestionCalendrierRoute: AppEquipeGestionCalendrierRoute,
+  AppEquipeGestionClassesRoute: AppEquipeGestionClassesRoute,
+  AppEquipeGestionProgrammesRoute: AppEquipeGestionProgrammesRoute,
   AppEquipeGestionReglagesRoute: AppEquipeGestionReglagesRoute,
   AppEquipeGestionSallesRoomIdRoute: AppEquipeGestionSallesRoomIdRoute,
+  AppEquipeGestionSallesIndexRoute: AppEquipeGestionSallesIndexRoute,
 }
 
 const AppEquipeGestionRouteWithChildren =
