@@ -4,7 +4,7 @@ import { HTTPException } from "hono/http-exception";
 
 import { conversationMembers, conversations, messages, users } from "../../../shared/db/schema";
 import { directChatSchema, messageSchema } from "../../../shared/conversations";
-import { canAdminister } from "../../../shared/roles";
+import { canAdminister, isTeam } from "../../../shared/roles";
 import type { AppEnv } from "../../lib/app-env";
 import { audit } from "../../lib/audit";
 import { inBackground } from "../../lib/in-background";
@@ -41,6 +41,10 @@ export const conversationRoutes = new Hono<AppEnv>()
     const db = c.get("db");
 
     await requireFeature(db, "supportChat");
+
+    if (isTeam(viewer.roles)) {
+      throw new HTTPException(403, { message: "L’équipe répond aux messages depuis Support." });
+    }
 
     const [existing] = await db
       .select({ id: conversations.id })

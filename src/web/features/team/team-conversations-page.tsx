@@ -47,8 +47,8 @@ export function TeamConversationsPage({
     <Page
       description={
         isSupportInbox
-          ? "Les fils des élèves et tuteurs avec l’équipe. Vos réponses sont signées de votre nom."
-          : undefined
+          ? "Les questions que les élèves et les tuteurs envoient à l’équipe. Vous répondez ici, signé de votre nom."
+          : "Toutes les conversations des séances, des groupes et entre élèves, en lecture seule. Pour répondre à une question, allez dans Support."
       }
       title={isSupportInbox ? "Support" : "Conversations"}
     >

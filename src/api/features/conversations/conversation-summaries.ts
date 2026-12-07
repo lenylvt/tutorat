@@ -82,7 +82,9 @@ export async function summarizeConversations(
         group: row.groupName ?? "Groupe",
         direct: others.map((member) => member.name).join(", ") || "Conversation",
         support:
-          conversation.ownerId === viewerId ? "L’équipe" : `Support · ${row.ownerName ?? ""}`,
+          conversation.ownerId === viewerId
+            ? "L’équipe du tutorat"
+            : `Support · ${row.ownerName ?? ""}`,
       };
 
       return {

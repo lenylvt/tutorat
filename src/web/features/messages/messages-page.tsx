@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { MessagesSquareIcon } from "lucide-react";
 import { useState } from "react";
 
-import { useSession } from "@/web/features/session";
+import { useSession, useViewer } from "@/web/features/session";
+import { isTeam } from "@/shared/roles";
 import { SearchInput } from "@/web/lib/controls/search-input";
 import { matchesText } from "@/web/lib/matches-text";
 import { Page } from "@/web/lib/screen/page";
@@ -17,6 +18,7 @@ import { SupportRow } from "./support-row";
 /** Every conversation, newest first, with the chat requests waiting on top. */
 export function MessagesPage() {
   const { features } = useSession();
+  const viewer = useViewer();
   const conversations = useQuery(conversationsQuery);
   const [text, setText] = useState("");
   const all = conversations.data ?? [];
@@ -26,7 +28,10 @@ export function MessagesPage() {
   );
 
   const hasSupport = all.some((conversation) => conversation.type === "support");
-  const showSupportRow = features.supportChat && !hasSupport && text === "";
+
+  // The team answers support threads from its own inbox, so it never writes to itself here.
+  const showSupportRow =
+    features.supportChat && !isTeam(viewer.roles) && !hasSupport && text === "";
 
   return (
     <Page actions={features.directChats && <NewConversationDialog />} title="Messages">
