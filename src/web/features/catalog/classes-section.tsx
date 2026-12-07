@@ -1,10 +1,12 @@
-import { PencilIcon, PlusIcon } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { PencilIcon } from "lucide-react";
 
-import { LEVEL_LABELS, TRACK_LABELS } from "@/shared/levels";
+import { TRACK_LABELS } from "@/shared/levels";
 import type { School } from "@/web/features/session";
-import { Section } from "@/web/lib/screen/section";
-import { SortableList } from "@/web/lib/controls/sortable-list";
 import { DeleteButton } from "@/web/lib/controls/delete-button";
+import { SortableList } from "@/web/lib/controls/sortable-list";
+import { Section } from "@/web/lib/screen/section";
+import { Badge } from "@/web/lib/ui/badge";
 import { Button } from "@/web/lib/ui/button";
 
 import { ActiveSwitch } from "./active-switch";
@@ -13,14 +15,24 @@ import { useClassMutations } from "./school-mutations";
 
 type SchoolClass = School["classes"][number];
 
+type ClassesSectionProps = {
+  classes: Array<SchoolClass>;
+  studentCounts: ReadonlyMap<string, number>;
+  canEdit: boolean;
+  /** Off while a search is on: dragging a filtered list would reorder classes out of sight. */
+  canReorder: boolean;
+  emptyMessage: string;
+};
+
+/** The classes of one level: name, voie and pupils, edited and reordered in place. */
 export function ClassesSection({
   classes,
+  studentCounts,
   canEdit,
-}: {
-  classes: Array<SchoolClass>;
-  canEdit: boolean;
-}) {
-  const { create, update, order, remove } = useClassMutations();
+  canReorder,
+  emptyMessage,
+}: ClassesSectionProps) {
+  const { update, order, remove } = useClassMutations();
 
   function row(schoolClass: SchoolClass) {
     const draft = {
@@ -31,17 +43,26 @@ export function ClassesSection({
       active: schoolClass.active,
     };
 
+    const students = studentCounts.get(schoolClass.id) ?? 0;
+
     return (
       <div className="flex min-h-11 items-center gap-2">
         <div className="flex min-w-0 flex-1 flex-col px-2">
           <span className={schoolClass.active ? "font-medium" : "text-muted-foreground"}>
             {schoolClass.name} <span className="text-muted-foreground">({schoolClass.code})</span>
           </span>
-          <span className="text-muted-foreground text-sm">
-            {LEVEL_LABELS[schoolClass.level]}
-            {schoolClass.track && ` · ${TRACK_LABELS[schoolClass.track]}`}
+          <span className="text-muted-foreground text-sm tabular-nums">
+            {schoolClass.track ? `${TRACK_LABELS[schoolClass.track]} · ` : ""}
+            <Link
+              className="underline-offset-4 hover:underline"
+              search={{ tab: "students", classId: schoolClass.id }}
+              to="/equipe/personnes"
+            >
+              {students} élève{students > 1 ? "s" : ""}
+            </Link>
           </span>
         </div>
+        {!schoolClass.active && <Badge variant="secondary">Masquée</Badge>}
         {canEdit && (
           <ClassDialog
             initial={draft}
@@ -75,32 +96,16 @@ export function ClassesSection({
 
   return (
     <Section
-      action={
-        canEdit && (
-          <ClassDialog
-            onSave={(draft) => create.mutate(draft)}
-            submitLabel="Ajouter la classe"
-            title="Nouvelle classe"
-            trigger={<Button size="sm" variant="outline" />}
-            triggerLabel={
-              <>
-                <PlusIcon aria-hidden="true" />
-                Ajouter
-              </>
-            }
-          />
-        )
+      description={
+        canReorder && canEdit
+          ? "Glissez la poignée pour changer l’ordre proposé aux élèves. Une classe masquée n’est plus proposée."
+          : "Une classe masquée n’est plus proposée aux élèves."
       }
-      description="Proposées aux élèves à l’inscription. Une classe masquée n’est plus proposée."
       isFlush
-      title="Classes"
+      title={`${classes.length} classe${classes.length > 1 ? "s" : ""}`}
     >
-      {classes.length === 0 && (
-        <p className="px-4 py-3 text-muted-foreground">
-          Ajoutez les classes du lycée pour que les élèves puissent s’inscrire.
-        </p>
-      )}
-      {canEdit ? (
+      {classes.length === 0 && <p className="px-4 py-3 text-muted-foreground">{emptyMessage}</p>}
+      {canEdit && canReorder ? (
         <SortableList
           itemId={(schoolClass) => schoolClass.id}
           itemLabel={(schoolClass) => schoolClass.name}
