@@ -13,6 +13,9 @@ export const schoolProfileSchema = z.object({
   wantsToTutor: z.boolean(),
 });
 
+// A teacher has no level or class; the team validates the profile before it counts.
+export const teacherProfileSchema = z.object({ name: nameSchema });
+
 export const profileSchema = z.object({
   name: nameSchema,
   // Empty for people without a class (the team, teachers): the class stays as it is.

@@ -14,6 +14,7 @@ import {
   profileSchema,
   pushSubscriptionSchema,
   schoolProfileSchema,
+  teacherProfileSchema,
 } from "../../../shared/me";
 import type { AppEnv } from "../../lib/app-env";
 import { inBackground } from "../../lib/in-background";
@@ -22,6 +23,7 @@ import { getFeatures } from "../../lib/settings";
 import { requireActive, requireViewer } from "../../lib/viewer";
 import { publishLive } from "../live/publish-live";
 import { rolesForLevel } from "./roles-for-level";
+import { saveTeacherProfile } from "./save-teacher-profile";
 import { saveSchoolProfile } from "./service";
 import { stopTutoring } from "./stop-tutoring";
 
@@ -39,6 +41,11 @@ export const meRoutes = new Hono<AppEnv>()
   })
   .put("/school-profile", validate("json", schoolProfileSchema), async (c) => {
     const result = await saveSchoolProfile(c.get("db"), requireViewer(c), c.req.valid("json"));
+
+    return c.json(result);
+  })
+  .put("/teacher-profile", validate("json", teacherProfileSchema), async (c) => {
+    const result = await saveTeacherProfile(c.get("db"), requireViewer(c), c.req.valid("json"));
 
     return c.json(result);
   })

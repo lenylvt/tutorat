@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { z } from "zod";
 
-import type { schoolProfileSchema } from "@/shared/me";
+import type { schoolProfileSchema, teacherProfileSchema } from "@/shared/me";
 import { sessionQuery } from "@/web/features/session";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
@@ -27,6 +27,12 @@ export function useAcceptInfo() {
 export function useSaveSchoolProfile() {
   return useSessionMutation(async (profile: SchoolProfile) =>
     call(api.api.me["school-profile"].$put({ json: profile })),
+  );
+}
+
+export function useSaveTeacherProfile() {
+  return useSessionMutation(async (profile: z.infer<typeof teacherProfileSchema>) =>
+    call(api.api.me["teacher-profile"].$put({ json: profile })),
   );
 }
 

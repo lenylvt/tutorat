@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { canTutor } from "@/shared/roles";
 import { EnablePushButton } from "@/web/features/push";
 import { useSession, useViewer } from "@/web/features/session";
 import { Button } from "@/web/lib/ui/button";
@@ -18,7 +19,7 @@ export function InstallStep() {
   const navigate = useNavigate();
   const finish = useFinishOnboarding();
   const [isInstalled] = useState(isRunningInstalled);
-  const isRequired = settings.isInstallRequiredForTutors && viewer.roles.includes("tutor");
+  const isRequired = settings.isInstallRequiredForTutors && canTutor(viewer.roles);
 
   function done(isSkippingInstall: boolean) {
     finish.mutate(isSkippingInstall, {

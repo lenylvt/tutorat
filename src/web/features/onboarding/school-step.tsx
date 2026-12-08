@@ -26,8 +26,10 @@ const TRACK_OPTIONS = (["generale", "stmg"] as const).map((value) => ({
   label: TRACK_LABELS[value],
 }));
 
+type SchoolStepProps = { onDone: () => void; onTeacher: () => void };
+
 /** Level, voie, class and displayed name; terminales can offer to tutor. */
-export function SchoolStep({ onDone }: { onDone: () => void }) {
+export function SchoolStep({ onDone, onTeacher }: SchoolStepProps) {
   const viewer = useViewer();
   const { features } = useSession();
   const school = useSchool();
@@ -210,6 +212,9 @@ export function SchoolStep({ onDone }: { onDone: () => void }) {
             </Button>
           )}
         </form.Subscribe>
+        <Button onClick={onTeacher} variant="ghost">
+          Je suis prof
+        </Button>
       </form>
     </CardPanel>
   );
