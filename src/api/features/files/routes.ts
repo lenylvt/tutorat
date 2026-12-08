@@ -16,6 +16,7 @@ import type { AppEnv } from "../../lib/app-env";
 import { inBatches } from "../../lib/in-batches";
 import { validate } from "../../lib/validate";
 import { requireActive, requireViewer } from "../../lib/viewer";
+import { contentDisposition } from "./content-disposition";
 import { canReadFile } from "./file-access";
 import { signedUploadUrl } from "./signed-upload";
 
@@ -192,7 +193,9 @@ export const fileRoutes = new Hono<AppEnv>()
       headers: {
         "Content-Type": file.contentType,
         "Content-Length": String(object.size),
-        "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(file.name)}`,
+        "Content-Disposition": contentDisposition(file.contentType, file.name),
+        // The declared type is the uploader's word: never let the browser guess a riskier one.
+        "X-Content-Type-Options": "nosniff",
         "Cache-Control": "private, max-age=3600",
       },
     });
