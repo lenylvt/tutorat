@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, isNull, lte } from "drizzle-orm";
+import { and, count, desc, eq, gte, lte } from "drizzle-orm";
 import { Hono } from "hono";
 
 import { addDays, mondayOf } from "../../../shared/calendar/iso-date";
@@ -18,6 +18,7 @@ import { requireTeam } from "../../lib/require-team";
 import { loadSchoolCalendar } from "../../lib/schedule/school-calendar";
 import { getSettings } from "../../lib/settings";
 import { loadLessonCards } from "../lessons/lesson-cards";
+import { loadOpenAlerts } from "./open-alerts";
 
 export const teamDashboardRoutes = new Hono<AppEnv>()
   .get("/", async (c) => {
@@ -97,12 +98,7 @@ export const teamDashboardRoutes = new Hono<AppEnv>()
         weekIds.map((row) => row.id),
       ),
       unanswered,
-      alerts: await db
-        .select()
-        .from(alerts)
-        .where(isNull(alerts.resolvedAt))
-        .orderBy(desc(alerts.createdAt))
-        .limit(50),
+      alerts: await loadOpenAlerts(db),
       topChapters,
       topTutors,
       openReports:
