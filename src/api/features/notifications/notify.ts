@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 
 import {
   notificationPreferences,
@@ -124,16 +124,19 @@ export async function notify(
     return;
   }
 
-  for (let start = 0; start < recipients.length; start += 10) {
-    await db.insert(notifications).values(
-      recipients.slice(start, start + 10).map((userId) => ({
-        userId,
-        event,
-        title: content.title,
-        body: content.body,
-        link: content.link ?? null,
-      })),
-    );
+  // One statement per 500 people, the list bound as one JSON parameter: a row-per-value insert
+  // binds six parameters a person, and D1 caps both parameters and queries per invocation.
+  for (let start = 0; start < recipients.length; start += 500) {
+    const rows = recipients
+      .slice(start, start + 500)
+      .map((userId) => ({ id: crypto.randomUUID(), userId }));
+
+    await db.run(sql`
+      insert into ${notifications} (id, user_id, event, title, body, link)
+      select json_extract(value, '$.id'), json_extract(value, '$.userId'), ${event},
+        ${content.title}, ${content.body}, ${content.link ?? null}
+      from json_each(${JSON.stringify(rows)})
+    `);
   }
 
   // Open apps update first: push and mail only matter to people who are not looking.
