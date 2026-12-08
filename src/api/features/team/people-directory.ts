@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, isNull, or } from "drizzle-orm";
+import { and, eq, gte, isNull, max, or } from "drizzle-orm";
 
 import { parisDate } from "../../../shared/calendar/paris-time";
 import {
@@ -10,6 +10,23 @@ import {
   users,
 } from "../../../shared/db/schema";
 import type { Db } from "../../lib/db";
+
+function groupByUser<Row>(rows: ReadonlyArray<Row>, userIdOf: (row: Row) => string) {
+  const byUser = new Map<string, Array<Row>>();
+
+  for (const row of rows) {
+    const userId = userIdOf(row);
+    const list = byUser.get(userId);
+
+    if (list) {
+      list.push(row);
+    } else {
+      byUser.set(userId, [row]);
+    }
+  }
+
+  return byUser;
+}
 
 /** Everyone, with roles, class, tutor subjects and suspension: the team filters it on screen. */
 export async function loadPeopleDirectory(db: Db) {
@@ -34,9 +51,15 @@ export async function loadPeopleDirectory(db: Db) {
     );
 
   const lastSeen = await db
-    .select({ userId: sessions.userId, updatedAt: sessions.updatedAt })
+    .select({ userId: sessions.userId, updatedAt: max(sessions.updatedAt) })
     .from(sessions)
-    .orderBy(desc(sessions.updatedAt));
+    .groupBy(sessions.userId);
+
+  // Indexed by person once: matching each person against every row slowed the page as the lycée grew.
+  const rolesOf = groupByUser(roles, (role) => role.userId);
+  const subjectsOf = groupByUser(subjects, (subject) => subject.tutorId);
+  const suspensionOf = new Map(active.map((suspension) => [suspension.userId, suspension.kind]));
+  const lastSeenOf = new Map(lastSeen.map((session) => [session.userId, session.updatedAt]));
 
   return rows.map(({ user, classCode }) => ({
     id: user.id,
@@ -47,12 +70,10 @@ export async function loadPeopleDirectory(db: Db) {
     classId: user.classId,
     classCode,
     tutorStatus: user.tutorStatus,
-    roles: roles.filter((role) => role.userId === user.id).map((role) => role.role),
-    subjectIds: subjects
-      .filter((subject) => subject.tutorId === user.id)
-      .map((subject) => subject.subjectId),
-    suspension: active.find((suspension) => suspension.userId === user.id)?.kind ?? null,
-    lastSeenAt: lastSeen.find((session) => session.userId === user.id)?.updatedAt ?? null,
+    roles: (rolesOf.get(user.id) ?? []).map((role) => role.role),
+    subjectIds: (subjectsOf.get(user.id) ?? []).map((subject) => subject.subjectId),
+    suspension: suspensionOf.get(user.id) ?? null,
+    lastSeenAt: lastSeenOf.get(user.id) ?? null,
     createdAt: user.createdAt,
   }));
 }
