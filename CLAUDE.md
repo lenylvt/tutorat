@@ -10,9 +10,9 @@ Peer tutoring for one French lycée. The full product spec is `PLAN.md` (roles, 
 
 ## Feature map
 
-Web (`src/web/features/`): `auth` (magic link), `onboarding`, `session` (viewer, settings, school data), `shell` (frame, nav), `home`, `requests` (ask for help), `inbox` (tutor's received requests), `lessons`, `groups`, `messages` (live chat over a Durable Object), `files`, `profile` (incl. push), `tutor` (subjects, availability, planning), `links` (entity links), and the team CMS in three menu parts. Suivi (whole team): `team` (dashboard, Activité and Échanges tabbed pages), `people`, room planning, broadcast (in `admin`). Établissement (staff + admin): `catalog` (programmes, chapters, classes, allowlist), `calendar` (years, holidays, bell schedule), `rooms` (rooms, openings, drag-and-drop planning). Administration (staff + admin): `admin` Réglages tabbed page, whose journal tab is admin only. Tabbed pages keep the open tab in `?onglet=`.
+Web (`src/web/features/`): `auth` (e-mailed code + link), `live` (per-person live channel), `onboarding`, `session` (viewer, settings, school data), `shell` (frame, nav), `home`, `requests` (ask for help), `inbox` (tutor's received requests), `lessons`, `groups`, `messages` (live chat over a Durable Object), `files`, `profile` (incl. push), `tutor` (subjects, availability, planning), `links` (entity links), and the team CMS in three menu parts. Suivi (whole team): `team` (dashboard, Activité and Échanges tabbed pages), `people`, room planning, broadcast (in `admin`). Établissement (staff + admin): `catalog` (programmes, chapters, classes, allowlist), `calendar` (years, holidays, bell schedule), `rooms` (rooms, openings, drag-and-drop planning). Administration (staff + admin): `admin` Réglages tabbed page, whose journal tab is admin only. Tabbed pages keep the open tab in `?onglet=`.
 
-API (`src/api/features/`): one folder per domain; every CMS endpoint lives under `team/` (`/api/team/...`), except rooms (`/api/rooms`) and lesson placement (`/api/lessons/:id/placement`). `scheduler/` runs on the 15-minute cron.
+API (`src/api/features/`): one folder per domain; `live/` holds the `LiveChannel` Durable Object (one per person, tells open apps which query keys to re-read) and `requests/booking-desk.ts` the `BookingDesk` one (one per school, runs acceptances one at a time); every CMS endpoint lives under `team/` (`/api/team/...`), except rooms (`/api/rooms`) and lesson placement (`/api/lessons/:id/placement`). `scheduler/` runs on the 15-minute cron.
 
 `src/web/lib/`: `screen/` (Page, PageTabs, Panel, Section, status views, VirtualRows), `controls/` (ChoiceSelect, Segmented, SearchInput, SortableList, FILTER_SELECT_CLASS), `use-optimistic-mutation.ts`, API client.
 
@@ -29,6 +29,8 @@ API (`src/api/features/`): one folder per domain; every CMS endpoint lives under
 - `tsconfig.web.json` includes `worker-configuration.d.ts`, or `AppType` loses `Env` and responses type as `any`.
 - `src/web/lib/composer-*.ts` and `lib/ui/**` are coss registry files: unlinted, keep their flat paths.
 - Push messages carry no payload; `public/sw.js` fetches `/api/me/notifications/latest`.
+- Sign-in mail carries a 6-digit code and a link: the installed app (iOS PWA) cannot read the cookies the link sets in the default browser, so it signs in with the code.
+- Live topics are the first part of query keys (`src/shared/live.ts`); a new query family needs its topic there to update live.
 - Sign-in takes any e-mail address, not the ENT identifiant: monlycee.net rejects Cloudflare Email Service (450, reverse hostname).
 - Mail goes through Cloudflare Email Service (`EMAIL` binding, from `MAIL_FROM` on lenylvt.cc); with `DEV_SHOW_MAGIC_LINK=true` it is only logged and the link shows on screen.
 - Notification links may carry a query string (`?onglet=`): the drawer opens them with `navigate({ href })`.
