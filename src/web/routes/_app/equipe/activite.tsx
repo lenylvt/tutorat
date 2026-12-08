@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ActivityPage, activitySearchSchema } from "@/web/features/team";
+import { ActivityPage } from "@/web/features/team";
+import { activitySearchSchema } from "@/web/features/team/activity-search";
 
 export const Route = createFileRoute("/_app/equipe/activite")({
   validateSearch: activitySearchSchema,

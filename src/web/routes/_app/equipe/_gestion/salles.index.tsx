@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { RoomsPage, roomsSearchSchema } from "@/web/features/rooms";
+import { RoomsPage } from "@/web/features/rooms";
+import { roomsSearchSchema } from "@/web/features/rooms/rooms-search";
 
 export const Route = createFileRoute("/_app/equipe/_gestion/salles/")({
   validateSearch: roomsSearchSchema,

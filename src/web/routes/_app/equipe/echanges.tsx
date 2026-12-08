@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ExchangesPage, exchangesSearchSchema } from "@/web/features/team";
+import { ExchangesPage } from "@/web/features/team";
+import { exchangesSearchSchema } from "@/web/features/team/exchanges-search";
 
 export const Route = createFileRoute("/_app/equipe/echanges")({
   validateSearch: exchangesSearchSchema,

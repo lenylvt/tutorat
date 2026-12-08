@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { SettingsPage, settingsSearchSchema } from "@/web/features/admin";
+import { SettingsPage } from "@/web/features/admin";
+import { settingsSearchSchema } from "@/web/features/admin/settings-search";
 
 export const Route = createFileRoute("/_app/equipe/_gestion/reglages")({
   validateSearch: settingsSearchSchema,

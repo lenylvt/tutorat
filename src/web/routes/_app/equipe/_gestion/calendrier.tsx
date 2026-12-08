@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { CalendarPage, calendarSearchSchema } from "@/web/features/calendar";
+import { CalendarPage } from "@/web/features/calendar";
+import { calendarSearchSchema } from "@/web/features/calendar/calendar-search";
 
 export const Route = createFileRoute("/_app/equipe/_gestion/calendrier")({
   validateSearch: calendarSearchSchema,

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { TeamDashboardPage, dashboardSearchSchema } from "@/web/features/team";
+import { TeamDashboardPage } from "@/web/features/team";
+import { dashboardSearchSchema } from "@/web/features/team/dashboard-search";
 
 export const Route = createFileRoute("/_app/equipe/")({
   validateSearch: dashboardSearchSchema,

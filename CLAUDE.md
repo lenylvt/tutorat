@@ -36,4 +36,5 @@ API (`src/api/features/`): one folder per domain; `live/` holds the `LiveChannel
 - Live topics are the first part of query keys (`src/shared/live.ts`); a new query family needs its topic there to update live.
 - Sign-in takes any e-mail address, not the ENT identifiant: monlycee.net rejects Cloudflare Email Service (450, reverse hostname).
 - Mail goes through Cloudflare Email Service (`EMAIL` binding, from `MAIL_FROM` on lenylvt.cc); with `DEV_SHOW_MAGIC_LINK=true` it is only logged and the link shows on screen.
+- Route files import their `validateSearch` schema from its own file (`features/team/dashboard-search`), never from the feature's `index.ts`: route configs sit in the entry chunk, and a barrel import there drags the whole feature into the sign-in page (measured 413 → 184 kB of preloaded JS).
 - Notification links may carry a query string (`?onglet=`): the drawer opens them with `navigate({ href })`.

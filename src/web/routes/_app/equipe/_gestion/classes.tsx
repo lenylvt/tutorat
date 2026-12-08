@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ClassesPage, classesSearchSchema } from "@/web/features/catalog";
+import { ClassesPage } from "@/web/features/catalog";
+import { classesSearchSchema } from "@/web/features/catalog/classes-search";
 
 export const Route = createFileRoute("/_app/equipe/_gestion/classes")({
   validateSearch: classesSearchSchema,

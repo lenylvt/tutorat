@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ProgrammesPage, programmesSearchSchema } from "@/web/features/catalog";
+import { ProgrammesPage } from "@/web/features/catalog";
+import { programmesSearchSchema } from "@/web/features/catalog/programmes-search";
 
 export const Route = createFileRoute("/_app/equipe/_gestion/programmes")({
   validateSearch: programmesSearchSchema,
