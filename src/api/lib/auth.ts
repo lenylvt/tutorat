@@ -40,6 +40,9 @@ export function createAuth({ env, db, baseURL, collector }: AuthOptions) {
   return betterAuth({
     baseURL,
     basePath: "/api/auth",
+    // Codes and links are sent by /api/session/magic-link only. Over HTTP these two would issue a
+    // fresh code without mailing it, silently replacing the one a student just received.
+    disabledPaths: ["/sign-in/magic-link", "/email-otp/send-verification-otp"],
     secret: env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(db, {
       provider: "sqlite",
