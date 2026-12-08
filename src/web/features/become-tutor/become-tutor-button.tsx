@@ -1,4 +1,4 @@
-import { GraduationCapIcon } from "lucide-react";
+import { GraduationCapIcon } from "@/web/lib/icons";
 
 import { Button } from "@/web/lib/ui/button";
 import { Spinner } from "@/web/lib/ui/spinner";

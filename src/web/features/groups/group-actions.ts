@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
-import { toastError } from "@/web/lib/toast-error";
+import { toastError, toastSuccess, toastUndo } from "@/web/lib/toast-error";
 
 import { groupQuery } from "./group-queries";
 
@@ -54,11 +54,31 @@ export function useAddGroupFiles(groupId: string) {
   return add;
 }
 
+export function useReopenGroup(groupId: string) {
+  const queryClient = useQueryClient();
+
+  const reopen = useMutation({
+    mutationFn: async () => call(api.api.groups[":id"].reopen.$post({ param: { id: groupId } })),
+    onSuccess: () => toastSuccess("Groupe rouvert"),
+    onError: (error) => toastError(error, () => reopen.mutate()),
+    onSettled: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["groups"] });
+
+      await queryClient.invalidateQueries({ queryKey: ["lessons"] });
+    },
+  });
+
+  return reopen;
+}
+
+/** Closing leaves the group's list at once, so the toast is the way back. */
 export function useArchiveGroup(groupId: string) {
   const queryClient = useQueryClient();
+  const reopen = useReopenGroup(groupId);
 
   return useMutation({
     mutationFn: async () => call(api.api.groups[":id"].archive.$post({ param: { id: groupId } })),
+    onSuccess: () => toastUndo("Groupe fermé", () => reopen.mutate()),
     onError: (error) => toastError(error),
     onSettled: async () => {
       await queryClient.invalidateQueries({ queryKey: ["groups"] });

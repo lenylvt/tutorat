@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarOffIcon, ChevronLeftIcon, ChevronRightIcon, DoorOpenIcon } from "lucide-react";
+import { CalendarOffIcon, ChevronLeftIcon, ChevronRightIcon, DoorOpenIcon } from "@/web/lib/icons";
 import { useState } from "react";
 
 import { addDays } from "@/shared/calendar/iso-date";

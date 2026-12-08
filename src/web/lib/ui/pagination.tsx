@@ -2,7 +2,7 @@
 
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "@/web/lib/icons";
 import type * as React from "react";
 import { cn } from "@/web/lib/cn";
 import { type Button, buttonVariants } from "@/web/lib/ui/button";

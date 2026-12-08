@@ -43,7 +43,7 @@ const TUTOR_STATUS_OPTIONS = [
   { value: "none", label: "Pas tuteur" },
 ] as const;
 
-/** Change class, role or tutor status, suspend, or notify every selected person at once. */
+/** Change class, role or tutor status, suspend or reactivate, or notify every selected person at once. */
 export function BulkActions({ userIds, onDone }: { userIds: Array<string>; onDone: () => void }) {
   const viewer = useViewer();
   const school = useSchool();
@@ -56,6 +56,7 @@ export function BulkActions({ userIds, onDone }: { userIds: Array<string>; onDon
     { value: "addRole", label: "Ajouter un rôle" } as const,
     { value: "removeRole", label: "Retirer un rôle" } as const,
     { value: "suspend", label: "Suspendre" } as const,
+    { value: "unsuspend", label: "Réactiver (lever les suspensions)" } as const,
     { value: "notify", label: "Envoyer une notification" } as const,
   ];
 
@@ -96,6 +97,10 @@ export function BulkActions({ userIds, onDone }: { userIds: Array<string>; onDon
 
     if (kind === "setTutorStatus") {
       return { type: kind, tutorStatus };
+    }
+
+    if (kind === "unsuspend") {
+      return { type: kind };
     }
 
     return kind === "suspend" ? { type: kind, suspension } : { type: kind, title, body };

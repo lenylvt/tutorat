@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarXIcon } from "lucide-react";
+import { CalendarXIcon } from "@/web/lib/icons";
 
 import { EmptyState, ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 

@@ -1,7 +1,7 @@
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { XIcon } from "lucide-react";
+import { XIcon } from "@/web/lib/icons";
 import { useState } from "react";
 import type { z } from "zod";
 

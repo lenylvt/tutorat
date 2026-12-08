@@ -7,7 +7,7 @@ import {
   InfoIcon,
   LoaderCircleIcon,
   TriangleAlertIcon,
-} from "lucide-react";
+} from "@/web/lib/icons";
 import type React from "react";
 import { cn } from "@/web/lib/cn";
 import { buttonVariants } from "@/web/lib/ui/button";

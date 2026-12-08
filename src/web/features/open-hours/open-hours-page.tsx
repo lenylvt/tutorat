@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { HourglassIcon, PlusIcon, PresentationIcon } from "lucide-react";
+import { HourglassIcon, PlusIcon, PresentationIcon } from "@/web/lib/icons";
 import type { ReactNode } from "react";
 
 import { OPEN_HOURS_NAME } from "@/shared/open-hours-name";

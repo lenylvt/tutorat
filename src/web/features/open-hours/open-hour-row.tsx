@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon } from "@/web/lib/icons";
 
 import { lessonWhen } from "@/web/features/lessons";
 import { useSchool } from "@/web/features/session";

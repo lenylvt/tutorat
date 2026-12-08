@@ -34,6 +34,7 @@ import { linkFiles, linkedFiles } from "../files/file-links";
 import { loadLessonCards } from "../lessons/lesson-cards";
 import { generateGroupLessons } from "./generate-lessons";
 import { inviteStudents, loadEditableGroup, replaceGroupDetails } from "./group-editing";
+import { closeGroup, reopenGroup } from "./group-closing";
 
 export const groupRoutes = new Hono<AppEnv>()
   .get("/mine", async (c) => {
@@ -186,24 +187,29 @@ export const groupRoutes = new Hono<AppEnv>()
 
     const group = await loadEditableGroup(db, c.req.param("id"), viewer);
 
-    const today = parisDate(new Date());
-
-    await db.update(groups).set({ archivedAt: new Date() }).where(eq(groups.id, group.id));
-
-    await db
-      .update(lessons)
-      .set({ status: "cancelled" })
-      .where(
-        and(
-          eq(lessons.groupId, group.id),
-          gte(lessons.date, today),
-          eq(lessons.status, "scheduled"),
-        ),
-      );
+    await closeGroup(db, group.id);
 
     if (group.tutorId !== viewer.id) {
       await audit(db, viewer.id, {
         action: "group.archive",
+        targetType: "group",
+        targetId: group.id,
+      });
+    }
+
+    return c.body(null, 204);
+  })
+  .post("/:id/reopen", async (c) => {
+    const viewer = requireViewer(c);
+    const db = c.get("db");
+
+    const group = await loadEditableGroup(db, c.req.param("id"), viewer);
+
+    await reopenGroup(db, group);
+
+    if (group.tutorId !== viewer.id) {
+      await audit(db, viewer.id, {
+        action: "group.reopen",
         targetType: "group",
         targetId: group.id,
       });

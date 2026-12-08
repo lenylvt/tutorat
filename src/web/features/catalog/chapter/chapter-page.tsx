@@ -1,4 +1,4 @@
-import { XIcon } from "lucide-react";
+import { XIcon } from "@/web/lib/icons";
 import { useQuery } from "@tanstack/react-query";
 
 import { LEVEL_LABELS, TRACK_LABELS } from "@/shared/levels";

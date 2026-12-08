@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { CalendarPlusIcon, MessagesSquareIcon, UndoIcon } from "lucide-react";
+import { CalendarPlusIcon, MessagesSquareIcon, UndoIcon } from "@/web/lib/icons";
 import { useState } from "react";
 
 import { OPEN_HOURS_NAME } from "@/shared/open-hours-name";

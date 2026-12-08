@@ -1,4 +1,4 @@
-import { ClockAlertIcon } from "lucide-react";
+import { ClockAlertIcon } from "@/web/lib/icons";
 
 import { useSendMessage } from "@/web/features/messages";
 import { toastSuccess } from "@/web/lib/toast-error";

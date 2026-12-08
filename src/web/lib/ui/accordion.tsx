@@ -1,7 +1,7 @@
 "use client";
 
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
-import { ChevronDownIcon } from "lucide-react";
+import { ChevronDownIcon } from "@/web/lib/icons";
 import type React from "react";
 import { cn } from "@/web/lib/cn";
 

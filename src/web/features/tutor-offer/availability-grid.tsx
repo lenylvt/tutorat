@@ -1,4 +1,4 @@
-import { CopyIcon } from "lucide-react";
+import { CopyIcon } from "@/web/lib/icons";
 import { useState } from "react";
 import type { z } from "zod";
 

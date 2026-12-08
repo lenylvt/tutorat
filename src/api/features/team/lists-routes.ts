@@ -173,4 +173,15 @@ export const teamListRoutes = new Hono<AppEnv>()
     await audit(db, viewer.id, { action: "report.resolve", targetType: "report", targetId: id });
 
     return c.body(null, 204);
+  })
+  .post("/reports/:id/reopen", async (c) => {
+    const viewer = requireTeam(c);
+    const db = c.get("db");
+    const id = c.req.param("id");
+
+    await db.update(reports).set({ status: "open", resolvedById: null }).where(eq(reports.id, id));
+
+    await audit(db, viewer.id, { action: "report.reopen", targetType: "report", targetId: id });
+
+    return c.body(null, 204);
   });

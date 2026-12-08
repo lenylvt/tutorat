@@ -1,4 +1,4 @@
-import { BellRingIcon } from "lucide-react";
+import { BellRingIcon } from "@/web/lib/icons";
 
 import { Button } from "@/web/lib/ui/button";
 import { Spinner } from "@/web/lib/ui/spinner";

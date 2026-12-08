@@ -45,13 +45,8 @@ export function TeamConversationsPanel({
 
   return (
     <Panel>
-      <div className="flex flex-wrap gap-3">
-        <SearchInput
-          className="max-w-sm"
-          label="Titre ou message"
-          onChange={setText}
-          value={text}
-        />
+      <div className="flex flex-wrap items-center gap-2">
+        <SearchInput label="Titre ou message" onChange={setText} value={text} />
         {!isSupportInbox && onTypeChange && (
           <Segmented
             className="grow"

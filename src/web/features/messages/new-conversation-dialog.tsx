@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { PlusIcon } from "lucide-react";
+import { PlusIcon } from "@/web/lib/icons";
 import { useState } from "react";
 
 import { api } from "@/web/lib/api";

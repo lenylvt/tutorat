@@ -1,4 +1,3 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 
 import { api } from "@/web/lib/api";
@@ -6,25 +5,41 @@ import { call } from "@/web/lib/api-call";
 import { auditLabel } from "@/web/lib/audit-labels";
 import { formatDateTime, formatShortDay } from "@/web/lib/format";
 import { Section } from "@/web/lib/screen/section";
-import { toastError } from "@/web/lib/toast-error";
+import { toastSuccess } from "@/web/lib/toast-error";
+import { useOptimisticMutation } from "@/web/lib/use-optimistic-mutation";
 import { Badge } from "@/web/lib/ui/badge";
 import { Button } from "@/web/lib/ui/button";
 
+import { personQuery } from "./people-queries";
 import type { PersonFile } from "./people-queries";
 import { Nothing } from "./nothing";
 
 function Suspensions({ file }: { file: PersonFile }) {
-  const queryClient = useQueryClient();
-
-  const lift = useMutation({
+  const lift = useOptimisticMutation({
+    queryKey: personQuery(file.person.id).queryKey,
     mutationFn: async (suspensionId: string) =>
       call(
         api.api.team.people[":id"].suspensions[":suspensionId"].lift.$post({
           param: { id: file.person.id, suspensionId },
         }),
       ),
-    onError: (error) => toastError(error),
-    onSettled: async () => queryClient.invalidateQueries({ queryKey: ["team", "people"] }),
+    apply: (current, suspensionId) => {
+      const suspensions = current.suspensions.map((row) =>
+        row.suspension.id === suspensionId
+          ? { ...row, suspension: { ...row.suspension, liftedAt: new Date().toISOString() } }
+          : row,
+      );
+
+      const isStillSuspended = suspensions.some(({ suspension }) => !suspension.liftedAt);
+
+      return {
+        ...current,
+        suspensions,
+        person: isStillSuspended ? current.person : { ...current.person, suspension: null },
+      };
+    },
+    invalidate: [["team", "people"]],
+    onSuccess: () => toastSuccess("Suspension levée"),
   });
 
   return (

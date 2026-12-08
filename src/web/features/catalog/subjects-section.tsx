@@ -1,4 +1,4 @@
-import { PencilIcon } from "lucide-react";
+import { PencilIcon } from "@/web/lib/icons";
 
 import { TRACK_LABELS } from "@/shared/levels";
 import { cn } from "@/web/lib/cn";

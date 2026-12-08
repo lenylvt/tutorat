@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { HourglassIcon } from "lucide-react";
+import { HourglassIcon } from "@/web/lib/icons";
 import { useState } from "react";
 
 import { AvailabilityGrid, ChapterPicker } from "@/web/features/tutor-offer";

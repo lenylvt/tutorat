@@ -1,4 +1,4 @@
-import { ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon } from "@/web/lib/icons";
 
 import { LEVEL_LABELS } from "@/shared/levels";
 import { Section } from "@/web/lib/screen/section";

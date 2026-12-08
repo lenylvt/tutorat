@@ -1,5 +1,6 @@
-import { SearchIcon } from "lucide-react";
+import { SearchIcon } from "@/web/lib/icons";
 
+import { cn } from "@/web/lib/cn";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/web/lib/ui/input-group";
 
 type SearchInputProps = {
@@ -9,10 +10,13 @@ type SearchInputProps = {
   className?: string;
 };
 
-/** The filter box above a list: filters as you type. */
+/**
+ * The filter box above a list: filters as you type. Full width on a phone; from sm one fixed width,
+ * so the filters of the same row sit beside it.
+ */
 export function SearchInput({ value, onChange, label, className }: SearchInputProps) {
   return (
-    <InputGroup className={className}>
+    <InputGroup className={cn("w-full sm:w-72", className)}>
       <InputGroupAddon>
         <SearchIcon aria-hidden="true" />
       </InputGroupAddon>

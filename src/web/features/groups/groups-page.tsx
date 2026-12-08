@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ChevronRightIcon, PlusIcon, UsersRoundIcon } from "lucide-react";
+import { ChevronRightIcon, PlusIcon, UsersRoundIcon } from "@/web/lib/icons";
 
 import { canTutor } from "@/shared/roles";
 import { useViewer } from "@/web/features/session";

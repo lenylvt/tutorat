@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { BookOpenIcon, PlusIcon } from "lucide-react";
+import { BookOpenIcon, PlusIcon } from "@/web/lib/icons";
 
 import { LEVEL_LABELS } from "@/shared/levels";
 import { canAdminister } from "@/shared/roles";

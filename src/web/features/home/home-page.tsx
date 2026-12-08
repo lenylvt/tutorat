@@ -7,7 +7,7 @@ import {
   HourglassIcon,
   InboxIcon,
   LockIcon,
-} from "lucide-react";
+} from "@/web/lib/icons";
 
 import { OPEN_HOURS_NAME } from "@/shared/open-hours-name";
 import { canTutor, isTeam } from "@/shared/roles";

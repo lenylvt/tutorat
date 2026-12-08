@@ -1,4 +1,4 @@
-import { CalendarIcon, LifeBuoyIcon, UserIcon, UsersRoundIcon } from "lucide-react";
+import { CalendarIcon, LifeBuoyIcon, UserIcon, UsersRoundIcon } from "@/web/lib/icons";
 
 import { cn } from "@/web/lib/cn";
 

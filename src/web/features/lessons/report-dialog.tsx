@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { FlagIcon } from "lucide-react";
+import { FlagIcon } from "@/web/lib/icons";
 import { useState } from "react";
 
 import { reportSchema } from "@/shared/reports";

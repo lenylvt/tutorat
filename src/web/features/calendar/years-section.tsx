@@ -1,4 +1,4 @@
-import { CalendarIcon, PencilIcon } from "lucide-react";
+import { CalendarIcon, PencilIcon } from "@/web/lib/icons";
 
 import { formatCountOf, formatShortDay } from "@/web/lib/format";
 import { DeleteButton } from "@/web/lib/controls/delete-button";

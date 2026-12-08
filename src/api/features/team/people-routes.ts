@@ -20,7 +20,7 @@ import { validate } from "../../lib/validate";
 import { disconnectLive, publishLive } from "../live/publish-live";
 import { notify } from "../notifications/notify";
 import { replaceAvailabilities, replaceTutorChapters } from "../tutor/tutor-offer";
-import { replaceRoles, suspendPerson } from "./apply-suspension";
+import { liftSuspensions, replaceRoles, suspendPerson } from "./apply-suspension";
 import { loadPeopleDirectory } from "./people-directory";
 import { loadPersonFile } from "./person-file";
 
@@ -99,6 +99,13 @@ export const teamPeopleRoutes = new Hono<AppEnv>()
     await suspendPerson(c.get("db"), viewer.id, c.req.param("id"), c.req.valid("json"));
 
     return c.body(null, 201);
+  })
+  .post("/:id/suspensions/lift", async (c) => {
+    const viewer = requireTeam(c);
+
+    await liftSuspensions(c.get("db"), viewer.id, [c.req.param("id")]);
+
+    return c.body(null, 204);
   })
   .post("/:id/suspensions/:suspensionId/lift", async (c) => {
     const viewer = requireTeam(c);
@@ -225,6 +232,12 @@ export const teamPeopleRoutes = new Hono<AppEnv>()
       for (const userId of userIds) {
         await suspendPerson(db, viewer.id, userId, action.suspension);
       }
+
+      return c.json({ affected: userIds.length });
+    }
+
+    if (action.type === "unsuspend") {
+      await liftSuspensions(db, viewer.id, userIds);
 
       return c.json({ affected: userIds.length });
     }

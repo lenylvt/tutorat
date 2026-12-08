@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CalendarOffIcon, XIcon } from "lucide-react";
+import { CalendarOffIcon, XIcon } from "@/web/lib/icons";
 import { useState } from "react";
 
 import { addDays, dayOfWeek } from "@/shared/calendar/iso-date";

@@ -1,4 +1,4 @@
-import { InfoIcon } from "lucide-react";
+import { InfoIcon } from "@/web/lib/icons";
 
 import { Button } from "@/web/lib/ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "@/web/lib/ui/popover";

@@ -1,4 +1,4 @@
-import { ArrowUpIcon, CameraIcon, XIcon } from "lucide-react";
+import { ArrowUpIcon, CameraIcon, XIcon } from "@/web/lib/icons";
 import { useRef, useState } from "react";
 
 import { FilePicker, useUploads } from "@/web/features/files";

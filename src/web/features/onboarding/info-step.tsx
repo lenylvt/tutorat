@@ -1,4 +1,4 @@
-import { EyeIcon, HandHelpingIcon, ShieldCheckIcon } from "lucide-react";
+import { EyeIcon, HandHelpingIcon, ShieldCheckIcon } from "@/web/lib/icons";
 
 import { Button } from "@/web/lib/ui/button";
 import { CardPanel } from "@/web/lib/ui/card";

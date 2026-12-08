@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { PaperclipIcon } from "lucide-react";
+import { PaperclipIcon } from "@/web/lib/icons";
 import { useState } from "react";
 
 import { LoadingRows } from "@/web/lib/screen/status-views";

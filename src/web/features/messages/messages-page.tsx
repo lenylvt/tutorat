@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { MessagesSquareIcon } from "lucide-react";
+import { MessagesSquareIcon } from "@/web/lib/icons";
 import { useState } from "react";
 
 import { useSession, useViewer } from "@/web/features/session";
@@ -37,12 +37,7 @@ export function MessagesPage() {
     <Page actions={features.directChats && <NewConversationDialog />} title="Messages">
       {features.directChats && <ChatRequestsSection />}
       {all.length > 5 && (
-        <SearchInput
-          className="lg:max-w-sm"
-          label="Chercher une conversation"
-          onChange={setText}
-          value={text}
-        />
+        <SearchInput label="Chercher une conversation" onChange={setText} value={text} />
       )}
       {conversations.isPending && <LoadingRows count={5} />}
       {conversations.isError && (

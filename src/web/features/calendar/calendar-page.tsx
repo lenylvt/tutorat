@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarIcon, PlusIcon } from "lucide-react";
+import { CalendarIcon, PlusIcon } from "@/web/lib/icons";
 
 import { canAdminister } from "@/shared/roles";
 import { useViewer } from "@/web/features/session";

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { XIcon } from "lucide-react";
+import { XIcon } from "@/web/lib/icons";
 import { useState } from "react";
 
 import { FilePicker } from "@/web/features/files";

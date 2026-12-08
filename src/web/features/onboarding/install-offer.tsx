@@ -1,4 +1,4 @@
-import { DownloadIcon } from "lucide-react";
+import { DownloadIcon } from "@/web/lib/icons";
 import { useState } from "react";
 
 import { Button } from "@/web/lib/ui/button";

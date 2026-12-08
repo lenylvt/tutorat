@@ -1,4 +1,4 @@
-import { LinkIcon } from "lucide-react";
+import { LinkIcon } from "@/web/lib/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 

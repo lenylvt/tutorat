@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { DoorOpenIcon, PlusIcon } from "lucide-react";
+import { DoorOpenIcon, PlusIcon } from "@/web/lib/icons";
 import { useMemo } from "react";
 
 import { canAdminister } from "@/shared/roles";
@@ -117,7 +117,6 @@ export function RoomsPage({ search, onSearchChange }: RoomsPageProps) {
           />
           <div className="flex flex-wrap items-center gap-2">
             <SearchInput
-              className="w-full sm:w-72"
               label="Nom de la salle"
               onChange={(q) => onSearchChange({ ...search, q: q === "" ? undefined : q })}
               value={search.q ?? ""}

@@ -1,5 +1,5 @@
 import { useMatch } from "@tanstack/react-router";
-import { MenuIcon } from "lucide-react";
+import { MenuIcon } from "@/web/lib/icons";
 import { useState } from "react";
 
 import { Button } from "@/web/lib/ui/button";

@@ -1,4 +1,4 @@
-import { XIcon } from "lucide-react";
+import { XIcon } from "@/web/lib/icons";
 
 import { FilePicker } from "@/web/features/files";
 import { Button } from "@/web/lib/ui/button";

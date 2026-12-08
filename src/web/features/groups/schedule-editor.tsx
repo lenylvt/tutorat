@@ -1,4 +1,4 @@
-import { PlusIcon, XIcon } from "lucide-react";
+import { PlusIcon, XIcon } from "@/web/lib/icons";
 import type { z } from "zod";
 
 import { formatClock } from "@/shared/calendar/format-day";

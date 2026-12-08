@@ -37,7 +37,6 @@ export function PeopleFilterBar({ filters, onChange }: PeopleFilterBarProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <SearchInput
-        className="w-full sm:w-72"
         label="Nom, e-mail, classe"
         onChange={(q) => onChange({ q: q === "" ? undefined : q })}
         value={filters.q ?? ""}

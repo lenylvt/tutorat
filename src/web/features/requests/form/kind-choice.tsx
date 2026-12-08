@@ -1,5 +1,5 @@
-import { CalendarIcon, MessageCircleQuestionIcon } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { CalendarIcon, MessageCircleQuestionIcon } from "@/web/lib/icons";
+import type { IconComponent } from "@/web/lib/icons";
 
 import type { RequestKind } from "@/shared/requests";
 import { Radio, RadioGroup } from "@/web/lib/ui/radio-group";
@@ -20,7 +20,7 @@ const KINDS = [
   },
 ] satisfies ReadonlyArray<{
   value: RequestKind;
-  icon: LucideIcon;
+  icon: IconComponent;
   title: string;
   description: string;
 }>;

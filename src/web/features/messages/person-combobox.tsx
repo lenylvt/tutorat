@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { SearchIcon } from "lucide-react";
+import { SearchIcon } from "@/web/lib/icons";
 import { useDeferredValue, useState } from "react";
 
 import { api } from "@/web/lib/api";

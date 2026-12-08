@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { PencilIcon } from "lucide-react";
+import { PencilIcon } from "@/web/lib/icons";
 
 import { TRACK_LABELS } from "@/shared/levels";
 import type { School } from "@/web/features/session";

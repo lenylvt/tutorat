@@ -1,4 +1,4 @@
-import { CalendarIcon, MessageCircleQuestionIcon } from "lucide-react";
+import { CalendarIcon, MessageCircleQuestionIcon } from "@/web/lib/icons";
 
 import type { RequestKind } from "@/shared/requests";
 

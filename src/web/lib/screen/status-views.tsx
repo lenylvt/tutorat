@@ -1,5 +1,5 @@
-import { RotateCcwIcon } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { RotateCcwIcon } from "@/web/lib/icons";
+import type { IconComponent } from "@/web/lib/icons";
 import type { ReactNode } from "react";
 
 import { errorMessage } from "@/web/lib/api-call";
@@ -48,7 +48,12 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry: () => 
   );
 }
 
-type EmptyStateProps = { icon: LucideIcon; title: string; description: string; action?: ReactNode };
+type EmptyStateProps = {
+  icon: IconComponent;
+  title: string;
+  description: string;
+  action?: ReactNode;
+};
 
 /** Says what to do next, and offers the action when there is one. */
 export function EmptyState({ icon: Icon, title, description, action }: EmptyStateProps) {

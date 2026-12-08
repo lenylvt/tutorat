@@ -4,15 +4,15 @@ import {
   MonitorSmartphoneIcon,
   ShareIcon,
   SquarePlusIcon,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+} from "@/web/lib/icons";
+import type { IconComponent } from "@/web/lib/icons";
 import { useState } from "react";
 
 import { Segmented } from "@/web/lib/controls/segmented";
 
 import { detectInstallPlatform } from "./install-platform";
 
-type GuideStep = { icon: LucideIcon; title: string; detail: string };
+type GuideStep = { icon: IconComponent; title: string; detail: string };
 
 const GUIDES = {
   ios: [

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { BellIcon, BellOffIcon } from "lucide-react";
+import { BellIcon, BellOffIcon } from "@/web/lib/icons";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 

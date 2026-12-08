@@ -88,13 +88,8 @@ export function TeamLessonsPanel({
       }
       heading={`Semaine du ${formatShortDay(monday)}`}
     >
-      <div className="flex flex-wrap gap-3">
-        <SearchInput
-          className="max-w-sm"
-          label="Matière, tuteur, élève, salle"
-          onChange={onTextChange}
-          value={text}
-        />
+      <div className="flex flex-wrap items-center gap-2">
+        <SearchInput label="Matière, tuteur, élève, salle" onChange={onTextChange} value={text} />
         <Segmented
           className="grow"
           label="Statut"

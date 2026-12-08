@@ -1,4 +1,4 @@
-import { BellRingIcon } from "lucide-react";
+import { BellRingIcon } from "@/web/lib/icons";
 import { useState } from "react";
 
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/web/lib/ui/alert";

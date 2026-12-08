@@ -1,4 +1,4 @@
-import { FileIcon, FileTextIcon, ImageIcon, VideoIcon } from "lucide-react";
+import { FileIcon, FileTextIcon, ImageIcon, VideoIcon } from "@/web/lib/icons";
 import type { ReactNode } from "react";
 
 import { fileUrl } from "./files-query";

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { EyeIcon, LogOutIcon, ShieldAlertIcon } from "lucide-react";
+import { EyeIcon, LogOutIcon, ShieldAlertIcon, ShieldCheckIcon } from "@/web/lib/icons";
 import { useState } from "react";
 
 import { suspensionSchema } from "@/shared/team/people";
@@ -9,6 +9,7 @@ import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
 import { authClient } from "@/web/lib/auth-client";
 import { toastError, toastSuccess } from "@/web/lib/toast-error";
+import { useOptimisticMutation } from "@/web/lib/use-optimistic-mutation";
 import { Button } from "@/web/lib/ui/button";
 import {
   Dialog,
@@ -22,6 +23,7 @@ import {
   DialogTrigger,
 } from "@/web/lib/ui/dialog";
 
+import { personQuery } from "./people-queries";
 import type { PersonFile } from "./people-queries";
 import { EMPTY_SUSPENSION } from "./suspension";
 import { SuspensionFields } from "./suspension-fields";
@@ -100,6 +102,35 @@ function SuspendDialog({ person }: { person: PersonFile["person"] }) {
   );
 }
 
+/** Lifting is undone by suspending again, so it acts at once, without a dialog. */
+function ReactivateButton({ person }: { person: PersonFile["person"] }) {
+  const reactivate = useOptimisticMutation({
+    queryKey: personQuery(person.id).queryKey,
+    mutationFn: async () =>
+      call(api.api.team.people[":id"].suspensions.lift.$post({ param: { id: person.id } })),
+    apply: (file) => {
+      const liftedAt = new Date().toISOString();
+
+      return {
+        ...file,
+        person: { ...file.person, suspension: null },
+        suspensions: file.suspensions.map((row) =>
+          row.suspension.liftedAt ? row : { ...row, suspension: { ...row.suspension, liftedAt } },
+        ),
+      };
+    },
+    invalidate: [["team", "people"]],
+    onSuccess: () => toastSuccess(`${person.name} peut de nouveau utiliser l’app`),
+  });
+
+  return (
+    <Button onClick={() => reactivate.mutate()} variant="outline">
+      <ShieldCheckIcon aria-hidden="true" />
+      {person.suspension?.kind === "blocked" ? "Débloquer" : "Lever la suspension"}
+    </Button>
+  );
+}
+
 /** "Voir comme" (admin only), sign out, then suspend last, the heaviest. */
 export function PersonActions({ person }: { person: PersonFile["person"] }) {
   const viewer = useViewer();
@@ -146,7 +177,7 @@ export function PersonActions({ person }: { person: PersonFile["person"] }) {
           Voir comme
         </Button>
       )}
-      <SuspendDialog person={person} />
+      {person.suspension ? <ReactivateButton person={person} /> : <SuspendDialog person={person} />}
     </div>
   );
 }

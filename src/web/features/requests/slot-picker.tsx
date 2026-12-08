@@ -1,4 +1,4 @@
-import { UsersRoundIcon } from "lucide-react";
+import { UsersRoundIcon } from "@/web/lib/icons";
 
 import { formatShortDay, formatTimeRange } from "@/web/lib/format";
 import { Toggle } from "@/web/lib/ui/toggle";

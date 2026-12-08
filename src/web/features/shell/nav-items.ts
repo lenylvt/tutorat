@@ -21,8 +21,8 @@ import {
   SettingsIcon,
   UsersIcon,
   UsersRoundIcon,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+} from "@/web/lib/icons";
+import type { IconComponent } from "@/web/lib/icons";
 import type { LinkProps } from "@tanstack/react-router";
 
 import { OPEN_HOURS_NAME } from "@/shared/open-hours-name";
@@ -30,7 +30,7 @@ import type { Role } from "@/shared/roles";
 import { canAdminister, canTutor, isTeam } from "@/shared/roles";
 import type { Features } from "@/shared/settings";
 
-export type NavItem = { to: NonNullable<LinkProps["to"]>; label: string; icon: LucideIcon };
+export type NavItem = { to: NonNullable<LinkProps["to"]>; label: string; icon: IconComponent };
 
 export type NavGroup = { label: string | null; items: Array<NavItem> };
 

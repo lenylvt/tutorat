@@ -28,6 +28,7 @@ export const bulkActionSchema = z.object({
     z.object({ type: z.literal("removeRole"), role: z.enum(ROLES) }),
     z.object({ type: z.literal("setTutorStatus"), tutorStatus: z.enum(TUTOR_STATUSES) }),
     z.object({ type: z.literal("suspend"), suspension: suspensionSchema }),
+    z.object({ type: z.literal("unsuspend") }),
     z.object({
       type: z.literal("notify"),
       title: z.string().trim().min(1).max(120),

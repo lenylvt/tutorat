@@ -1,5 +1,5 @@
 import { useCanGoBack, useRouter, useRouterState } from "@tanstack/react-router";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon } from "@/web/lib/icons";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/web/lib/ui/button";

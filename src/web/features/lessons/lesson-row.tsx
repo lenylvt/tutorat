@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon } from "@/web/lib/icons";
 
 import { OPEN_HOURS_NAME } from "@/shared/open-hours-name";
 import { useViewer } from "@/web/features/session";

@@ -54,13 +54,8 @@ export function TeamRequestsPanel({ status, onStatusChange }: TeamRequestsPanelP
 
   return (
     <Panel>
-      <div className="flex flex-wrap gap-3">
-        <SearchInput
-          className="max-w-sm"
-          label="Élève, classe, chapitre"
-          onChange={setText}
-          value={text}
-        />
+      <div className="flex flex-wrap items-center gap-2">
+        <SearchInput label="Élève, classe, chapitre" onChange={setText} value={text} />
         <Segmented
           className="grow"
           label="Statut"

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarPlusIcon, CopyIcon } from "lucide-react";
+import { CalendarPlusIcon, CopyIcon } from "@/web/lib/icons";
 
 import { ActionRow } from "@/web/lib/screen/action-row";
 import { Section } from "@/web/lib/screen/section";

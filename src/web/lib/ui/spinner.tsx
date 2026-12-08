@@ -1,4 +1,4 @@
-import { Loader2Icon } from "lucide-react";
+import { Loader2Icon } from "@/web/lib/icons";
 import type React from "react";
 import { cn } from "@/web/lib/cn";
 

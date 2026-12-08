@@ -1,7 +1,7 @@
 import { useForm, useStore } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRightIcon, BookXIcon, SendIcon } from "lucide-react";
+import { ArrowRightIcon, BookXIcon, SendIcon } from "@/web/lib/icons";
 import { useEffect, useState } from "react";
 
 import { createRequestSchema } from "@/shared/requests";

@@ -1,7 +1,7 @@
 "use client";
 
 import { type DateLib, DayPicker } from "@daypicker/react";
-import { ChevronLeftIcon, ChevronRightIcon, ChevronsUpDownIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, ChevronsUpDownIcon } from "@/web/lib/icons";
 import type * as React from "react";
 import { cn } from "@/web/lib/cn";
 

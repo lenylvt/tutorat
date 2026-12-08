@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { ScrollTextIcon } from "lucide-react";
+import { ScrollTextIcon } from "@/web/lib/icons";
 import { useState } from "react";
 
 import { ChapterLink, GroupLink, LessonLink, PersonLink, RoomLink } from "@/web/features/links";
@@ -83,12 +83,7 @@ export function JournalPanel() {
 
   return (
     <Panel>
-      <SearchInput
-        className="max-w-sm"
-        label="Action ou personne"
-        onChange={setText}
-        value={text}
-      />
+      <SearchInput label="Action ou personne" onChange={setText} value={text} />
       {journal.isPending && <LoadingRows count={8} />}
       {journal.isError && (
         <ErrorState error={journal.error} onRetry={() => void journal.refetch()} />

@@ -53,7 +53,6 @@ export function ProgrammeLevelView({
     <>
       <div className="flex flex-wrap items-center gap-2">
         <SearchInput
-          className="w-full sm:w-72"
           label="Titre du chapitre"
           onChange={(q) => onSearchChange({ ...search, q: q === "" ? undefined : q })}
           value={text}

@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { ChevronDownIcon, LogOutIcon, UndoIcon, UserIcon } from "lucide-react";
+import { ChevronDownIcon, LogOutIcon, UndoIcon, UserIcon } from "@/web/lib/icons";
 
 import { useSession, useViewer } from "@/web/features/session";
 import { authClient } from "@/web/lib/auth-client";

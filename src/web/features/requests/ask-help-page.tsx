@@ -1,4 +1,4 @@
-import { ShieldAlertIcon } from "lucide-react";
+import { ShieldAlertIcon } from "@/web/lib/icons";
 
 import { useViewer } from "@/web/features/session";
 import { Page } from "@/web/lib/screen/page";

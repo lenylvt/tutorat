@@ -1,4 +1,4 @@
-import { GripVerticalIcon } from "lucide-react";
+import { GripVerticalIcon } from "@/web/lib/icons";
 import { Reorder, useDragControls } from "motion/react";
 import { useState } from "react";
 import type { ReactNode } from "react";

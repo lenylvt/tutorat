@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { PlusIcon } from "lucide-react";
+import { PlusIcon } from "@/web/lib/icons";
 import { useMemo } from "react";
 
 import { LEVEL_LABELS } from "@/shared/levels";
@@ -96,7 +96,6 @@ export function ClassesPage({ search, onSearchChange }: ClassesPageProps) {
       ) : (
         <>
           <SearchInput
-            className="w-full sm:w-72"
             label="Nom ou code de la classe"
             onChange={(q) => onSearchChange({ ...search, q: q === "" ? undefined : q })}
             value={search.q ?? ""}

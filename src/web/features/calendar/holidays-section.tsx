@@ -1,4 +1,4 @@
-import { PencilIcon, Trash2Icon } from "lucide-react";
+import { PencilIcon, Trash2Icon } from "@/web/lib/icons";
 import { useState } from "react";
 
 import { formatShortDay } from "@/web/lib/format";

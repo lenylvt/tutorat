@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog as CommandDialogPrimitive } from "@base-ui/react/dialog";
-import { SearchIcon } from "lucide-react";
+import { SearchIcon } from "@/web/lib/icons";
 import type * as React from "react";
 import { cn } from "@/web/lib/cn";
 import {

@@ -144,4 +144,16 @@ export const teamDashboardRoutes = new Hono<AppEnv>()
       .where(and(inList(alerts.id, c.req.valid("json").ids), isNull(alerts.resolvedAt)));
 
     return c.body(null, 204);
+  })
+  // The undo of the toast after "resolve": the same alerts come back.
+  .post("/alerts/reopen", validate("json", resolveAlertsSchema), async (c) => {
+    requireTeam(c);
+
+    await c
+      .get("db")
+      .update(alerts)
+      .set({ resolvedAt: null })
+      .where(inList(alerts.id, c.req.valid("json").ids));
+
+    return c.body(null, 204);
   });

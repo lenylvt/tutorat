@@ -23,12 +23,7 @@ export function TeamGroupsPanel() {
 
   return (
     <Panel>
-      <SearchInput
-        className="max-w-sm"
-        label="Groupe, tuteur, matière"
-        onChange={setText}
-        value={text}
-      />
+      <SearchInput label="Groupe, tuteur, matière" onChange={setText} value={text} />
       {groups.isPending && <LoadingRows count={5} />}
       {groups.isError && <ErrorState error={groups.error} onRetry={() => void groups.refetch()} />}
       {groups.data && (

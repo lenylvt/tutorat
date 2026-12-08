@@ -46,7 +46,8 @@ function PersonContent({
   onTabChange: (tab: PersonTab) => void;
 }) {
   const { person } = file;
-  const openSuspensions = file.suspensions.filter(({ suspension }) => !suspension.liftedAt).length;
+  // The suspension in force, not every row never lifted: an ended one no longer stops anyone.
+  const isSuspended = person.suspension !== null;
 
   return (
     <>
@@ -57,14 +58,18 @@ function PersonContent({
           </Badge>
         ))}
         {person.tutorStatus === "pending" && <Badge variant="info">Tuteur à valider</Badge>}
-        {openSuspensions > 0 && <Badge variant="warning">Suspendu</Badge>}
+        {person.suspension && (
+          <Badge variant="warning">
+            {person.suspension.kind === "blocked" ? "Bloqué" : "Suspendu"}
+          </Badge>
+        )}
       </div>
       <PageTabs
         onChange={onTabChange}
         tabs={PERSON_TABS.map((value) => ({
           value,
           label: TAB_LABELS[value],
-          count: value === "suivi" ? openSuspensions + file.reports.length : undefined,
+          count: value === "suivi" ? (isSuspended ? 1 : 0) + file.reports.length : undefined,
         }))}
         value={tab}
       />

@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import type { z } from "zod";
 
 import { suspensions, userRoles, users } from "../../../shared/db/schema";
@@ -6,6 +6,7 @@ import type { Role } from "../../../shared/roles";
 import type { suspensionSchema } from "../../../shared/team/people";
 import { audit } from "../../lib/audit";
 import type { Db } from "../../lib/db";
+import { inList } from "../../lib/in-list";
 
 /** Rewrites a person's roles; the Better Auth "admin" role follows ours so impersonation stays admin-only. */
 export async function replaceRoles(db: Db, userId: string, roles: ReadonlyArray<Role>) {
@@ -51,4 +52,19 @@ export async function suspendPerson(
   });
 
   return created;
+}
+
+/** Lifts every suspension or block still open for these people, so each can use the app again. */
+export async function liftSuspensions(db: Db, actorId: string, userIds: ReadonlyArray<string>) {
+  const lifted = await db
+    .update(suspensions)
+    .set({ liftedAt: new Date() })
+    .where(and(inList(suspensions.userId, userIds), isNull(suspensions.liftedAt)))
+    .returning({ userId: suspensions.userId });
+
+  for (const userId of new Set(lifted.map((row) => row.userId))) {
+    await audit(db, actorId, { action: "user.unsuspend", targetType: "user", targetId: userId });
+  }
+
+  return lifted.length;
 }

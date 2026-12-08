@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon } from "@/web/lib/icons";
 
 import { formatCountOf } from "@/web/lib/format";
 import { Badge } from "@/web/lib/ui/badge";

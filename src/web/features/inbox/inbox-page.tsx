@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { HourglassIcon, InboxIcon } from "lucide-react";
+import { HourglassIcon, InboxIcon } from "@/web/lib/icons";
 import type { ReactNode } from "react";
 
 import { useViewer } from "@/web/features/session";

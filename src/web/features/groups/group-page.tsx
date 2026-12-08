@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { MessagesSquareIcon, PencilIcon } from "lucide-react";
+import { MessagesSquareIcon, PencilIcon } from "@/web/lib/icons";
 import { useState } from "react";
 
 import { FilePicker, FileRow } from "@/web/features/files";
@@ -8,6 +8,7 @@ import { LessonRow } from "@/web/features/lessons";
 import { PersonLink } from "@/web/features/links";
 import { useSchool } from "@/web/features/session";
 import { ActionRow } from "@/web/lib/screen/action-row";
+import { toastUndo } from "@/web/lib/toast-error";
 import { Page } from "@/web/lib/screen/page";
 import { todayInParis } from "@/web/lib/today";
 import { Section } from "@/web/lib/screen/section";
@@ -25,7 +26,12 @@ import {
 import { Badge } from "@/web/lib/ui/badge";
 import { Button } from "@/web/lib/ui/button";
 
-import { useAddGroupFiles, useArchiveGroup, useRespondToGroup } from "./group-actions";
+import {
+  useAddGroupFiles,
+  useArchiveGroup,
+  useReopenGroup,
+  useRespondToGroup,
+} from "./group-actions";
 import { GroupForm } from "./group-form";
 import { groupQuery } from "./group-queries";
 import type { GroupDetail } from "./group-queries";
@@ -48,6 +54,42 @@ function Invitation({ group }: { group: GroupDetail }) {
         </Button>
       </div>
     </Section>
+  );
+}
+
+/** A student's answer stays open: one who joined can leave, one who declined can still join. */
+function Membership({ group }: { group: GroupDetail }) {
+  const respond = useRespondToGroup(group.id);
+
+  if (group.myStatus === "accepted") {
+    return (
+      <Button
+        onClick={() =>
+          respond.mutate(false, {
+            onSuccess: () => toastUndo("Vous avez quitté le groupe", () => respond.mutate(true)),
+          })
+        }
+        variant="ghost"
+      >
+        Quitter le groupe
+      </Button>
+    );
+  }
+
+  return (
+    <Button onClick={() => respond.mutate(true)} variant="outline">
+      Rejoindre le groupe
+    </Button>
+  );
+}
+
+function ReopenGroup({ group }: { group: GroupDetail }) {
+  const reopen = useReopenGroup(group.id);
+
+  return (
+    <Button disabled={reopen.isPending} onClick={() => reopen.mutate()} variant="outline">
+      Rouvrir le groupe
+    </Button>
   );
 }
 
@@ -168,6 +210,11 @@ function GroupContent({ group }: { group: GroupDetail }) {
                 Modifier
               </Button>
             )}
+            {group.canEdit && group.archivedAt && <ReopenGroup group={group} />}
+            {!group.archivedAt &&
+              (group.myStatus === "accepted" || group.myStatus === "declined") && (
+                <Membership group={group} />
+              )}
           </ActionRow>
         </div>
       </Section>

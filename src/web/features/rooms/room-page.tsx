@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { PencilIcon } from "lucide-react";
+import { PencilIcon } from "@/web/lib/icons";
 
 import { canAdminister } from "@/shared/roles";
 import { LessonRow } from "@/web/features/lessons";
