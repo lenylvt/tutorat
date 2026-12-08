@@ -21,6 +21,7 @@ import { Button } from "@/web/lib/ui/button";
 import { CancelDialog } from "./cancel-dialog";
 import { lessonQuery } from "./lesson-queries";
 import type { LessonDetail } from "./lesson-queries";
+import { LateMenu } from "./late-menu";
 import { lessonWhen } from "./lesson-when";
 import { PublishContent } from "./publish-content";
 import { ReportDialog } from "./report-dialog";
@@ -184,6 +185,9 @@ function Actions({ lesson }: { lesson: LessonDetail }) {
           <MessagesSquareIcon aria-hidden="true" />
           Ouvrir le chat
         </Button>
+      )}
+      {isUpcoming && isAttending && lesson.conversationId && lesson.date === todayInParis() && (
+        <LateMenu conversationId={lesson.conversationId} />
       )}
       {isUpcoming && isAttending && lesson.startsAt !== null && (
         <Button onClick={() => downloadLessonIcs(lesson, viewer.id)} variant="outline">
