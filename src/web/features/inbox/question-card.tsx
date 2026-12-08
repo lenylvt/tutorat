@@ -1,7 +1,7 @@
-import { MessageCircleIcon } from "lucide-react";
+import { MessageCircleIcon } from "@/web/lib/icons";
 
 import { FileRow } from "@/web/features/files";
-import { formatAgo } from "@/web/lib/format";
+import { formatAgo, formatDateTime } from "@/web/lib/format";
 import { Badge } from "@/web/lib/ui/badge";
 import { Button } from "@/web/lib/ui/button";
 import { Card, CardPanel } from "@/web/lib/ui/card";
@@ -29,6 +29,8 @@ export function QuestionCard({ question }: { question: InboxQuestion }) {
         </div>
         <p className="text-muted-foreground text-sm">
           {question.subjectName} · {question.chapterTitle}
+          {question.exclusiveUntil &&
+            ` · réservée pour vous jusqu’au ${formatDateTime(question.exclusiveUntil)}`}
         </p>
         <blockquote className="whitespace-pre-wrap rounded-xl bg-muted px-4 py-3">
           {question.question}

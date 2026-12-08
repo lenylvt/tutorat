@@ -21,6 +21,19 @@ import { linkedFiles } from "../files/file-links";
 import { isVisibleTo } from "./request-visibility";
 import { inList } from "../../lib/in-list";
 
+// When a request chosen for this tutor goes out to everyone; null once it has, or for others.
+function reservedUntil(
+  request: { targetTutorId: string | null; exclusiveUntil: Date | null },
+  tutorId: string,
+  now: Date,
+) {
+  return request.targetTutorId === tutorId &&
+    request.exclusiveUntil !== null &&
+    request.exclusiveUntil > now
+    ? request.exclusiveUntil
+    : null;
+}
+
 /**
  * The tutor's inbox. Questions come one by one, oldest first, the ones asked of this tutor on top.
  * Lesson requests make one card per chapter and slot, holding every request that fits it,
@@ -97,6 +110,7 @@ export async function buildInbox(db: Db, calendar: SchoolCalendarData, viewer: V
       files: filesOf(row.request.id),
       askedAt: row.request.createdAt,
       isForMe: row.request.targetTutorId === viewer.id,
+      exclusiveUntil: reservedUntil(row.request, viewer.id, now),
     }))
     .toSorted(
       (a, b) => Number(b.isForMe) - Number(a.isForMe) || a.askedAt.getTime() - b.askedAt.getTime(),
@@ -171,7 +185,9 @@ export async function buildInbox(db: Db, calendar: SchoolCalendarData, viewer: V
         classCode: string | null;
         message: string | null;
         files: ReturnType<typeof filesOf>;
+        askedAt: Date;
         isForMe: boolean;
+        exclusiveUntil: Date | null;
       }>;
     }
   >();
@@ -218,7 +234,9 @@ export async function buildInbox(db: Db, calendar: SchoolCalendarData, viewer: V
       classCode: row.classCode,
       message: row.request.message,
       files: filesOf(row.request.id),
+      askedAt: row.request.createdAt,
       isForMe: row.request.targetTutorId === viewer.id,
+      exclusiveUntil: reservedUntil(row.request, viewer.id, now),
     });
 
     cards.set(key, card);

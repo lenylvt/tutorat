@@ -1,5 +1,5 @@
 import { FileRow } from "@/web/features/files";
-import { formatShortDay, formatTimeRange } from "@/web/lib/format";
+import { formatAgo, formatDateTime, formatShortDay, formatTimeRange } from "@/web/lib/format";
 import { Badge } from "@/web/lib/ui/badge";
 import { Button } from "@/web/lib/ui/button";
 import { Card, CardPanel } from "@/web/lib/ui/card";
@@ -44,6 +44,11 @@ export function LessonRequestCard({ card }: { card: InboxCard }) {
                 >
                   Pas pour moi
                 </Button>
+              </span>
+              <span className="text-muted-foreground text-sm">
+                Demandé {formatAgo(request.askedAt)}
+                {request.exclusiveUntil &&
+                  ` · réservée pour vous jusqu’au ${formatDateTime(request.exclusiveUntil)}`}
               </span>
               {request.message && (
                 <p className="whitespace-pre-wrap text-muted-foreground text-sm">
