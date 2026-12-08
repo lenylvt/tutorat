@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { CalendarPlusIcon, MessagesSquareIcon } from "lucide-react";
+import { CalendarPlusIcon, MessagesSquareIcon, UndoIcon } from "lucide-react";
 import { useState } from "react";
 
 import { OPEN_HOURS_NAME } from "@/shared/open-hours-name";
@@ -9,6 +9,7 @@ import { FileRow } from "@/web/features/files";
 import { ChapterLink, GroupLink, PersonLink, RoomLink } from "@/web/features/links";
 import { useSession, useViewer } from "@/web/features/session";
 import { formatCountOf, formatDateTime } from "@/web/lib/format";
+import { toastUndo } from "@/web/lib/toast-error";
 import { todayInParis } from "@/web/lib/today";
 import { ActionRow } from "@/web/lib/screen/action-row";
 import { Page } from "@/web/lib/screen/page";
@@ -25,6 +26,7 @@ import { PublishContent } from "./publish-content";
 import { ReportDialog } from "./report-dialog";
 import { TeamHistory } from "./team-history";
 import { useCancelLesson } from "./use-cancel-lesson";
+import { useRejoinLesson } from "./use-rejoin-lesson";
 
 function Summary({ lesson }: { lesson: LessonDetail }) {
   return (
@@ -101,6 +103,7 @@ function Actions({ lesson }: { lesson: LessonDetail }) {
   const viewer = useViewer();
   const { features } = useSession();
   const cancel = useCancelLesson(lesson.id);
+  const rejoin = useRejoinLesson(lesson.id);
   const mySeat = lesson.students.find((student) => student.id === viewer.id);
   // The page's time of opening is enough to tell whether the lesson is over.
   const [openedAt] = useState(() => Date.now());
@@ -119,6 +122,24 @@ function Actions({ lesson }: { lesson: LessonDetail }) {
 
   const isAttending = lesson.myRole === "tutor" || (mySeat !== undefined && !mySeat.isCancelled);
 
+  const canRejoin = isUpcoming && lesson.myRole === "student" && mySeat?.isCancelled === true;
+
+  // The last student leaving cancels a tutor's lesson: then there is nothing to come back to.
+  const isLastStudent =
+    !lesson.groupId &&
+    !lesson.openHour &&
+    lesson.students.every((student) => student.isCancelled || student.id === viewer.id);
+
+  function cancelSeatOrLesson(note: string) {
+    cancel.mutate(note, {
+      onSuccess: () => {
+        if (!isWhole && !isLastStudent) {
+          toastUndo("Votre place est libérée", () => rejoin.mutate());
+        }
+      },
+    });
+  }
+
   return (
     <ActionRow
       danger={
@@ -131,7 +152,7 @@ function Actions({ lesson }: { lesson: LessonDetail }) {
                   ? "Les élèves sont prévenus et leur demande est proposée aux autres tuteurs."
                   : "Le tuteur est prévenu. Vous pourrez redemander de l’aide quand vous voulez."
               }
-              onConfirm={(note) => cancel.mutate(note)}
+              onConfirm={cancelSeatOrLesson}
               title={isWhole ? "Annuler la séance ?" : "Annuler votre venue ?"}
               triggerLabel={isWhole ? "Annuler la séance" : "Je ne viendrai pas"}
             />
@@ -142,6 +163,12 @@ function Actions({ lesson }: { lesson: LessonDetail }) {
         </>
       }
     >
+      {canRejoin && (
+        <Button disabled={rejoin.isPending} onClick={() => rejoin.mutate()}>
+          <UndoIcon aria-hidden="true" />
+          Finalement je viens
+        </Button>
+      )}
       {lesson.conversationId && (
         <Button
           render={
