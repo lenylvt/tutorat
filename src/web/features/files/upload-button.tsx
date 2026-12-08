@@ -1,17 +1,11 @@
-import { useQueryClient } from "@tanstack/react-query";
 import { UploadIcon } from "lucide-react";
-import { useRef, useState } from "react";
-import { pendingId } from "@/web/lib/pending-id";
+import { useRef } from "react";
 
-import { toastError } from "@/web/lib/toast-error";
 import { Button } from "@/web/lib/ui/button";
 import { Progress } from "@/web/lib/ui/progress";
 
-import { libraryQuery } from "./files-query";
-import { uploadFile } from "./upload-file";
 import type { UploadedFile } from "./upload-file";
-
-type Upload = { key: string; name: string; ratio: number };
+import { useUploads } from "./use-uploads";
 
 type UploadButtonProps = {
   subjectId?: string | null;
@@ -27,43 +21,8 @@ export function UploadButton({
   accept,
   onUploaded,
 }: UploadButtonProps) {
-  const queryClient = useQueryClient();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [uploads, setUploads] = useState<Array<Upload>>([]);
-
-  async function send(picked: Array<File>) {
-    const started = picked.map((file) => ({ key: pendingId(), name: file.name, ratio: 0 }));
-
-    setUploads((current) => [...current, ...started]);
-
-    const results = await Promise.all(
-      picked.map(async (file, index) => {
-        const key = started[index]?.key;
-
-        try {
-          return await uploadFile(file, subjectId, (ratio) =>
-            setUploads((current) =>
-              current.map((upload) => (upload.key === key ? { ...upload, ratio } : upload)),
-            ),
-          );
-        } catch (error) {
-          toastError(error, () => void send([file]));
-
-          return null;
-        } finally {
-          setUploads((current) => current.filter((upload) => upload.key !== key));
-        }
-      }),
-    );
-
-    const uploaded = results.filter((result) => result !== null);
-
-    if (uploaded.length > 0) {
-      onUploaded?.(uploaded);
-
-      await queryClient.invalidateQueries(libraryQuery);
-    }
-  }
+  const { uploads, send } = useUploads(subjectId, (uploaded) => onUploaded?.(uploaded));
 
   return (
     <div className="flex flex-col gap-2">
