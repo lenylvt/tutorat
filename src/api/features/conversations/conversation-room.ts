@@ -33,8 +33,4 @@ export class ConversationRoom extends DurableObject<Env> {
       socket.send("pong");
     }
   }
-
-  override webSocketClose(socket: WebSocket, code: number) {
-    socket.close(code, "closed");
-  }
 }
