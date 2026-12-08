@@ -32,6 +32,21 @@ export class LiveChannel extends DurableObject<Env> {
     return new Response(null, { status: 101, webSocket: client });
   }
 
+  /** Ends every socket of this person: their sessions are gone, and their apps sign out. */
+  disconnect() {
+    const payload = JSON.stringify({ signedOut: true } satisfies LiveEvent);
+
+    for (const socket of this.ctx.getWebSockets()) {
+      try {
+        socket.send(payload);
+
+        socket.close(1000, "signed-out");
+      } catch (error) {
+        console.warn("Live socket close failed.", error);
+      }
+    }
+  }
+
   /** Sends the event to every socket of this person; nobody connected means nothing to do. */
   publish(event: LiveEvent) {
     const payload = JSON.stringify(event);

@@ -17,7 +17,7 @@ import { audit } from "../../lib/audit";
 import { inBackground } from "../../lib/in-background";
 import { requireAdministrator, requireTeam } from "../../lib/require-team";
 import { validate } from "../../lib/validate";
-import { publishLive } from "../live/publish-live";
+import { disconnectLive, publishLive } from "../live/publish-live";
 import { notify } from "../notifications/notify";
 import { replaceAvailabilities, replaceTutorChapters } from "../tutor/tutor-offer";
 import { replaceRoles, suspendPerson } from "./apply-suspension";
@@ -170,6 +170,8 @@ export const teamPeopleRoutes = new Hono<AppEnv>()
 
     await db.delete(sessions).where(eq(sessions.userId, c.req.param("id")));
 
+    inBackground(c, disconnectLive(c.env, [c.req.param("id")]));
+
     await audit(db, viewer.id, {
       action: "user.sign_out",
       targetType: "user",
@@ -182,7 +184,18 @@ export const teamPeopleRoutes = new Hono<AppEnv>()
     const viewer = requireAdministrator(c);
     const db = c.get("db");
 
-    await db.delete(sessions).where(ne(sessions.userId, viewer.id));
+    const signedOut = await db
+      .delete(sessions)
+      .where(ne(sessions.userId, viewer.id))
+      .returning({ userId: sessions.userId });
+
+    inBackground(
+      c,
+      disconnectLive(
+        c.env,
+        signedOut.map((session) => session.userId),
+      ),
+    );
 
     await audit(db, viewer.id, { action: "everyone.sign_out", targetType: "user" });
 

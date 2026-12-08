@@ -1,7 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { LIVE_TOPICS, liveEventSchema } from "@/shared/live";
+import { authClient } from "@/web/lib/auth-client";
 import { openLiveSocket } from "@/web/lib/open-live-socket";
 
 function parseLiveEvent(text: string) {
@@ -20,11 +22,31 @@ function parseLiveEvent(text: string) {
  */
 export function useLiveUpdates() {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   useEffect(() => {
-    return openLiveSocket("/api/live", {
+    // The team signed this person out: drop the cookies this device still holds and leave.
+    async function leave() {
+      await authClient.signOut().catch(() => undefined);
+
+      queryClient.clear();
+
+      await navigate({ to: "/connexion", replace: true });
+    }
+
+    const close = openLiveSocket("/api/live", {
       onMessage: (text) => {
-        for (const topic of parseLiveEvent(text)?.topics ?? []) {
+        const event = parseLiveEvent(text);
+
+        if (event !== null && "signedOut" in event) {
+          close();
+
+          void leave();
+
+          return;
+        }
+
+        for (const topic of event?.topics ?? []) {
           void queryClient.invalidateQueries({ queryKey: [topic] });
         }
       },
@@ -35,5 +57,7 @@ export function useLiveUpdates() {
         }
       },
     });
-  }, [queryClient]);
+
+    return close;
+  }, [navigate, queryClient]);
 }

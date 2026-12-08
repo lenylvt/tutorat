@@ -20,3 +20,18 @@ export async function publishLive(
     }
   }
 }
+
+/** Closes the open apps of people the team just signed out, so none keeps running on its socket. */
+export async function disconnectLive(env: Env, userIds: Iterable<string>) {
+  const results = await Promise.allSettled(
+    [...new Set(userIds)].map(async (userId) =>
+      env.LIVE.get(env.LIVE.idFromName(userId)).disconnect(),
+    ),
+  );
+
+  for (const result of results) {
+    if (result.status === "rejected") {
+      console.error(result.reason);
+    }
+  }
+}

@@ -21,6 +21,11 @@ export const liveTopicSchema = z.enum(LIVE_TOPICS);
 
 export type LiveTopic = z.infer<typeof liveTopicSchema>;
 
-export const liveEventSchema = z.object({ topics: z.array(liveTopicSchema) });
+// `signedOut` travels as a message, not as a close code: proxies between the app and the Worker
+// (Vite's in dev) may swallow the code of a close the server starts.
+export const liveEventSchema = z.union([
+  z.object({ topics: z.array(liveTopicSchema) }),
+  z.object({ signedOut: z.literal(true) }),
+]);
 
 export type LiveEvent = z.infer<typeof liveEventSchema>;
