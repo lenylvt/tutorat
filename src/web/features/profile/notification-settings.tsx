@@ -32,7 +32,13 @@ function eventsFor(roles: ReadonlyArray<Role>) {
       return canTutor(roles);
     }
 
-    if (event === "open_hour") {
+    // What only a student receives: their requests, their lessons' notes, Open Hours.
+    if (
+      event === "open_hour" ||
+      event === "lesson_content" ||
+      event === "request_accepted" ||
+      event === "request_waiting"
+    ) {
       return roles.includes("student");
     }
 
