@@ -16,7 +16,8 @@ async function showLatest() {
   await self.registration.showNotification(latest?.title ?? "Tutorat", {
     body: latest?.body ?? "Vous avez une nouvelle notification.",
     icon: "/icons/icon-192.png",
-    badge: "/icons/icon-192.png",
+    // Android draws the badge from its alpha alone: the full icon would show as a blank square.
+    badge: "/icons/badge-96.png",
     tag: latest?.id ?? "tutorat",
     data: { link: latest?.link ?? "/accueil" },
   });
