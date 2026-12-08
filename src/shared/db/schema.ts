@@ -307,6 +307,7 @@ export const requests = sqliteTable(
   (table) => [
     index("requests_status_idx").on(table.status),
     index("requests_student_idx").on(table.studentId),
+    index("requests_lesson_idx").on(table.lessonId),
   ],
 );
 
@@ -415,7 +416,10 @@ export const groupMembers = sqliteTable(
       .references(() => users.id, { onDelete: "cascade" }),
     status: text("status", { enum: INVITE_STATUSES }).notNull().default("invited"),
   },
-  (table) => [primaryKey({ columns: [table.groupId, table.studentId] })],
+  (table) => [
+    primaryKey({ columns: [table.groupId, table.studentId] }),
+    index("group_members_student_idx").on(table.studentId),
+  ],
 );
 
 export const groupSchedules = sqliteTable("group_schedules", {
@@ -456,6 +460,7 @@ export const lessons = sqliteTable(
   (table) => [
     index("lessons_date_idx").on(table.date, table.periodNumber),
     index("lessons_tutor_idx").on(table.tutorId),
+    index("lessons_group_idx").on(table.groupId),
   ],
 );
 
@@ -513,30 +518,42 @@ export const lessonContents = sqliteTable("lesson_contents", {
   createdAt: createdAt(),
 });
 
-export const cancellations = sqliteTable("cancellations", {
-  id: id(),
-  lessonId: text("lesson_id").references(() => lessons.id, { onDelete: "cascade" }),
-  requestId: text("request_id").references(() => requests.id, { onDelete: "cascade" }),
-  userId: text("user_id")
-    .notNull()
-    .references(() => users.id),
-  note: text("note"),
-  createdAt: createdAt(),
-});
+export const cancellations = sqliteTable(
+  "cancellations",
+  {
+    id: id(),
+    lessonId: text("lesson_id").references(() => lessons.id, { onDelete: "cascade" }),
+    requestId: text("request_id").references(() => requests.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    note: text("note"),
+    createdAt: createdAt(),
+  },
+  (table) => [index("cancellations_lesson_idx").on(table.lessonId)],
+);
 
 // ── Chat ──
 
-export const conversations = sqliteTable("conversations", {
-  id: id(),
-  type: text("type", { enum: CONVERSATION_TYPES }).notNull(),
-  lessonId: text("lesson_id").references(() => lessons.id, { onDelete: "cascade" }),
-  groupId: text("group_id").references(() => groups.id, { onDelete: "cascade" }),
-  // Support: the user the thread is about.
-  ownerId: text("owner_id").references(() => users.id, { onDelete: "cascade" }),
-  lastMessageAt: integer("last_message_at", { mode: "timestamp_ms" }),
-  archivedAt: integer("archived_at", { mode: "timestamp_ms" }),
-  createdAt: createdAt(),
-});
+export const conversations = sqliteTable(
+  "conversations",
+  {
+    id: id(),
+    type: text("type", { enum: CONVERSATION_TYPES }).notNull(),
+    lessonId: text("lesson_id").references(() => lessons.id, { onDelete: "cascade" }),
+    groupId: text("group_id").references(() => groups.id, { onDelete: "cascade" }),
+    // Support: the user the thread is about.
+    ownerId: text("owner_id").references(() => users.id, { onDelete: "cascade" }),
+    lastMessageAt: integer("last_message_at", { mode: "timestamp_ms" }),
+    archivedAt: integer("archived_at", { mode: "timestamp_ms" }),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index("conversations_lesson_idx").on(table.lessonId),
+    index("conversations_group_idx").on(table.groupId),
+    index("conversations_owner_idx").on(table.ownerId),
+  ],
+);
 
 export const conversationMembers = sqliteTable(
   "conversation_members",
