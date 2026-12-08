@@ -7,6 +7,11 @@ import type { Role } from "../../../shared/roles";
 import type { Db } from "../../lib/db";
 import { notify } from "../notifications/notify";
 
+// Rows per insert, so the bound parameters stay under D1's limit of 100: a group takes up to 100
+// chapters (two parameters a row) and 40 students (three).
+const CHAPTER_ROWS = 50;
+const MEMBER_ROWS = 30;
+
 export async function replaceGroupDetails(
   db: Db,
   groupId: string,
@@ -17,8 +22,12 @@ export async function replaceGroupDetails(
 
   await db.delete(groupSchedules).where(eq(groupSchedules.groupId, groupId));
 
-  if (chapterIds.length > 0) {
-    await db.insert(groupChapters).values(chapterIds.map((chapterId) => ({ groupId, chapterId })));
+  for (let start = 0; start < chapterIds.length; start += CHAPTER_ROWS) {
+    await db
+      .insert(groupChapters)
+      .values(
+        chapterIds.slice(start, start + CHAPTER_ROWS).map((chapterId) => ({ groupId, chapterId })),
+      );
   }
 
   if (schedules.length > 0) {
@@ -42,7 +51,13 @@ export async function inviteStudents(
     return [];
   }
 
-  await db.insert(groupMembers).values(invited.map((studentId) => ({ groupId, studentId })));
+  for (let start = 0; start < invited.length; start += MEMBER_ROWS) {
+    await db
+      .insert(groupMembers)
+      .values(
+        invited.slice(start, start + MEMBER_ROWS).map((studentId) => ({ groupId, studentId })),
+      );
+  }
 
   return [
     async () => {

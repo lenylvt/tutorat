@@ -15,6 +15,8 @@ import { availableRooms } from "../../lib/schedule/room-availability";
 import { loadSchoolCalendar } from "../../lib/schedule/school-calendar";
 
 const HORIZON_DAYS = 28;
+// Seats per insert: each binds three parameters, and D1 refuses more than 100 in a statement.
+const SEAT_ROWS = 30;
 
 /**
  * Keeps four rolling weeks of lessons for every active group (or one group), outside holidays.
@@ -104,16 +106,19 @@ export async function generateGroupLessons(db: Db, onlyGroupId?: string) {
           }
         }
 
-        if (lesson && lesson.status === "scheduled" && members.length > 0) {
-          await db
-            .insert(lessonStudents)
-            .values(
-              members.map((member) => ({
-                lessonId: lesson?.id ?? "",
-                studentId: member.studentId,
-              })),
-            )
-            .onConflictDoNothing();
+        if (lesson && lesson.status === "scheduled") {
+          const lessonId = lesson.id;
+
+          for (let start = 0; start < members.length; start += SEAT_ROWS) {
+            await db
+              .insert(lessonStudents)
+              .values(
+                members
+                  .slice(start, start + SEAT_ROWS)
+                  .map((member) => ({ lessonId, studentId: member.studentId })),
+              )
+              .onConflictDoNothing();
+          }
         }
       }
     }
