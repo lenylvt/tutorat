@@ -10,6 +10,8 @@ type OptimisticOptions<Data, Input, Output> = {
   apply: (current: Data, input: Input) => Data;
   /** Every query the server's answer may change, refreshed once it settles. */
   invalidate: ReadonlyArray<QueryKey>;
+  /** What the server's answer adds to the guess, such as a summary to show. */
+  onSuccess?: (output: Output) => void;
 };
 
 /** Writes the expected result into the cache, rolls back with a retry toast on failure, then refetches. */
@@ -18,6 +20,7 @@ export function useOptimisticMutation<Data, Input, Output>({
   mutationFn,
   apply,
   invalidate,
+  onSuccess,
 }: OptimisticOptions<Data, Input, Output>) {
   const queryClient = useQueryClient();
 
@@ -34,6 +37,7 @@ export function useOptimisticMutation<Data, Input, Output>({
 
       return { previous };
     },
+    onSuccess: (output) => onSuccess?.(output),
     onError: (error, input, context) => {
       queryClient.setQueryData(queryKey, context?.previous);
 

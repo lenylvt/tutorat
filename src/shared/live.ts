@@ -5,6 +5,7 @@ import { z } from "zod";
  * re-reads those queries, so the API stays the single source of what the data looks like.
  */
 export const LIVE_TOPICS = [
+  "session",
   "notifications",
   "requests",
   "lessons",

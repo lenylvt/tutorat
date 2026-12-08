@@ -6,9 +6,11 @@ import { auditLog, featureFlags, settings, users } from "../../../shared/db/sche
 import { featuresSchema, settingsSchema } from "../../../shared/settings";
 import type { AppEnv } from "../../lib/app-env";
 import { audit } from "../../lib/audit";
+import { inBackground } from "../../lib/in-background";
 import { requireAdmin, requireAdministrator } from "../../lib/require-team";
 import { getFeatures, getSettings } from "../../lib/settings";
 import { validate } from "../../lib/validate";
+import { applyFeatureRoles } from "./apply-feature-roles";
 
 const journalQuerySchema = z.object({ before: z.coerce.number().int().optional() });
 
@@ -52,14 +54,21 @@ export const teamSettingsRoutes = new Hono<AppEnv>()
         .onConflictDoUpdate({ target: featureFlags.key, set: { isEnabled } });
     }
 
-    await audit(db, viewer.id, {
-      action: "features.update",
-      targetType: "features",
+    const { summary, afterResponse } = await applyFeatureRoles(c.env, db, viewer.id, {
       before,
       after: next,
     });
 
-    return c.body(null, 204);
+    await audit(db, viewer.id, {
+      action: "features.update",
+      targetType: "features",
+      before,
+      after: { ...next, ...summary },
+    });
+
+    inBackground(c, afterResponse());
+
+    return c.json(summary);
   })
   .get("/journal", validate("query", journalQuerySchema), async (c) => {
     requireAdmin(c);
