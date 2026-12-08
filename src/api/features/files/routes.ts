@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 
@@ -13,6 +13,7 @@ import {
 } from "../../../shared/db/schema";
 import { newFileSchema } from "../../../shared/files";
 import type { AppEnv } from "../../lib/app-env";
+import { inBatches } from "../../lib/in-batches";
 import { validate } from "../../lib/validate";
 import { requireActive, requireViewer } from "../../lib/viewer";
 import { canReadFile } from "./file-access";
@@ -57,42 +58,44 @@ export const fileRoutes = new Hono<AppEnv>()
 
     const targetIds = [...new Set([...myLessons, ...myGroups].map((row) => row.id))];
 
-    const links = targetIds.length
-      ? await db
-          .select()
-          .from(fileLinks)
-          .where(inArray(fileLinks.targetId, targetIds.slice(0, 90)))
-      : [];
+    const links = await inBatches(targetIds, async (slice) =>
+      db.select().from(fileLinks).where(inArray(fileLinks.targetId, slice)),
+    );
 
-    const fileIds = [...new Set(links.map((link) => link.fileId))];
+    const sharedIds = [...new Set(links.map((link) => link.fileId))];
 
-    const rows = await db
-      .select({ file: files, subjectName: subjects.name })
+    const libraryFile = { file: files, subjectName: subjects.name };
+    const isListed = and(isNull(files.deletedAt), eq(files.isUploaded, true));
+
+    const owned = await db
+      .select(libraryFile)
       .from(files)
       .leftJoin(subjects, eq(subjects.id, files.subjectId))
-      .where(
-        and(
-          isNull(files.deletedAt),
-          eq(files.isUploaded, true),
-          fileIds.length
-            ? or(eq(files.ownerId, viewer.id), inArray(files.id, fileIds.slice(0, 90)))
-            : eq(files.ownerId, viewer.id),
-        ),
-      )
-      .orderBy(desc(files.createdAt))
-      .limit(300);
+      .where(and(isListed, eq(files.ownerId, viewer.id)));
+
+    const shared = await inBatches(sharedIds, async (slice) =>
+      db
+        .select(libraryFile)
+        .from(files)
+        .leftJoin(subjects, eq(subjects.id, files.subjectId))
+        .where(and(isListed, inArray(files.id, slice))),
+    );
+
+    const rows = [...new Map([...owned, ...shared].map((row) => [row.file.id, row])).values()]
+      .toSorted((a, b) => b.file.createdAt.getTime() - a.file.createdAt.getTime())
+      .slice(0, 300);
 
     const lessonIds = links
       .filter((link) => link.targetType === "lesson")
       .map((link) => link.targetId);
 
-    const lessonRows = lessonIds.length
-      ? await db
-          .select({ id: lessons.id, date: lessons.date, subjectName: subjects.name })
-          .from(lessons)
-          .innerJoin(subjects, eq(subjects.id, lessons.subjectId))
-          .where(inArray(lessons.id, lessonIds.slice(0, 90)))
-      : [];
+    const lessonRows = await inBatches(lessonIds, async (slice) =>
+      db
+        .select({ id: lessons.id, date: lessons.date, subjectName: subjects.name })
+        .from(lessons)
+        .innerJoin(subjects, eq(subjects.id, lessons.subjectId))
+        .where(inArray(lessons.id, slice)),
+    );
 
     return c.json(
       rows.map(({ file, subjectName }) => {
