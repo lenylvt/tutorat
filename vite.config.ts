@@ -59,6 +59,9 @@ export default defineConfig({
       "src/web/lib/composer-*.ts",
       "src/web/lib/hooks/use-composer-editor.ts",
       "src/web/lib/hooks/use-media-query.ts",
+      // Exported icon set and the userscript that exports it: generated, not hand-written code.
+      "src/web/lib/icons.tsx",
+      "docs/icones/export.user.js",
     ],
     rules: {
       ...cloudflareLint.rules,
