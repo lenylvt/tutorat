@@ -75,6 +75,9 @@ function Summary({ lesson }: { lesson: LessonDetail }) {
           "À venir"
         )}
         {lesson.isRoomPending && <Badge variant="info">Salle en attente</Badge>}
+        {lesson.roomDirections && (
+          <span className="basis-full text-muted-foreground">{lesson.roomDirections}</span>
+        )}
       </dd>
       <dt className="text-muted-foreground">Tuteur</dt>
       <dd>

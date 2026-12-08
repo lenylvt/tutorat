@@ -11,6 +11,7 @@ type AgendaLesson = {
   chapterTitle: string | null;
   groupName: string | null;
   roomName: string | null;
+  roomDirections: string | null;
   isRoomPending: boolean;
   openHour: object | null;
   tutor: { id: string; name: string | null };
@@ -46,7 +47,11 @@ export function lessonIcsEvent(lesson: AgendaLesson, viewerId: string, appUrl: s
     startsAt: new Date(lesson.startsAt),
     endsAt: new Date(lesson.endsAt),
     summary: `${lesson.openHour ? OPEN_HOURS_NAME : "Tutorat"} · ${lesson.subjectName}`,
-    location: lesson.roomName ?? (lesson.isRoomPending ? "Salle à confirmer" : null),
+    location: lesson.roomName
+      ? [lesson.roomName, lesson.roomDirections].filter(Boolean).join(" · ")
+      : lesson.isRoomPending
+        ? "Salle à confirmer"
+        : null,
     description:
       [topic, peopleLine(lesson, viewerId)].filter((line) => line !== null).join("\n") || null,
     url: `${appUrl}/seances/${lesson.id}`,

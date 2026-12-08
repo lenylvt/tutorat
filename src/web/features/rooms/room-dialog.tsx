@@ -23,6 +23,7 @@ import type { RoomDraft } from "./room-queries";
 const EMPTY_ROOM = {
   name: "",
   capacity: 30,
+  directions: "",
   isOpenToAll: true,
   isDefault: false,
   active: true,
@@ -109,6 +110,16 @@ export function RoomDialog({
                 />
               </Field>
             </div>
+            <Field>
+              <FieldLabel>Où la trouver</FieldLabel>
+              <Input
+                maxLength={120}
+                onChange={(event) => setDraft({ ...draft, directions: event.target.value })}
+                placeholder="Bâtiment B, 2e étage"
+                value={draft.directions}
+              />
+              <FieldDescription>Les élèves le voient sur la page de leur séance.</FieldDescription>
+            </Field>
             {error && (
               <p className="text-destructive-foreground text-xs" role="alert">
                 {error}

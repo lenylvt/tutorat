@@ -45,6 +45,7 @@ export function RoomPage({ roomId, tab = "creneaux", onTabChange }: RoomPageProp
               initial={{
                 name: room.name,
                 capacity: room.capacity,
+                directions: room.directions,
                 isOpenToAll: room.isOpenToAll,
                 isDefault: room.isDefault,
                 active: room.active,
@@ -66,6 +67,7 @@ export function RoomPage({ roomId, tab = "creneaux", onTabChange }: RoomPageProp
                   id: room.id,
                   name: room.name,
                   capacity: room.capacity,
+                  directions: room.directions,
                   isOpenToAll: room.isOpenToAll,
                   isDefault: room.isDefault,
                   active: !room.active,

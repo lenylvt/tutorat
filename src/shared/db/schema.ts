@@ -341,6 +341,8 @@ export const rooms = sqliteTable("rooms", {
   id: id(),
   name: text("name").notNull(),
   capacity: integer("capacity").notNull(),
+  /** Where to find it, for students new to the building: "Bâtiment B, 2e étage". */
+  directions: text("directions").notNull().default(""),
   isDefault: integer("is_default", { mode: "boolean" }).notNull().default(false),
   // false = only the tutors listed in room_access.
   isOpenToAll: integer("is_open_to_all", { mode: "boolean" }).notNull().default(true),
