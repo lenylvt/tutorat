@@ -1,3 +1,5 @@
+import { UsersRoundIcon } from "lucide-react";
+
 import { formatShortDay, formatTimeRange } from "@/web/lib/format";
 import { Toggle } from "@/web/lib/ui/toggle";
 
@@ -17,8 +19,9 @@ const timeFormat = new Intl.DateTimeFormat("fr-FR", {
 });
 
 /**
- * Open slots by day, each a toggle showing its start time: four weeks of periods fit on a phone
- * screen, where one checkbox row per period made a list too long to scan.
+ * Open slots by day, each a toggle showing its start time and how many tutors are free: four
+ * weeks of periods fit on a phone screen, where one checkbox row per period made a list too long
+ * to scan.
  */
 export function SlotPicker({ slots, selected, onChange }: SlotPickerProps) {
   const days = [...new Set(slots.map((slot) => slot.date))];
@@ -65,10 +68,13 @@ export function SlotPicker({ slots, selected, onChange }: SlotPickerProps) {
                     key={key}
                     onPressedChange={(isOn) => toggle(key, isOn)}
                     pressed={selected.has(key)}
-                    title={tutors}
                     variant="outline"
                   >
                     {timeFormat.format(new Date(slot.startsAt))}
+                    <span className="flex items-center gap-0.5 font-normal text-muted-foreground text-xs in-data-pressed:text-primary-foreground">
+                      <UsersRoundIcon aria-hidden="true" className="size-3" />
+                      {slot.tutorCount}
+                    </span>
                   </Toggle>
                 );
               })}
