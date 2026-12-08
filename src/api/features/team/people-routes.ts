@@ -238,10 +238,15 @@ export const teamPeopleRoutes = new Hono<AppEnv>()
       }
 
       if (action.type === "addRole") {
-        await db
-          .insert(userRoles)
-          .values(batch.map((userId) => ({ userId, role: action.role })))
-          .onConflictDoNothing();
+        // Two parameters a row: half a batch stays under D1's 100.
+        for (const half of [batch.slice(0, 40), batch.slice(40)]) {
+          if (half.length > 0) {
+            await db
+              .insert(userRoles)
+              .values(half.map((userId) => ({ userId, role: action.role })))
+              .onConflictDoNothing();
+          }
+        }
       }
 
       if (action.type === "removeRole") {
