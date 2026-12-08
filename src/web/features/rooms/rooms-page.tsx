@@ -7,7 +7,6 @@ import { useViewer } from "@/web/features/session";
 import { ChoiceSelect } from "@/web/lib/controls/choice-select";
 import { SearchInput } from "@/web/lib/controls/search-input";
 import { matchesText } from "@/web/lib/matches-text";
-import { KeyFigures } from "@/web/lib/screen/key-figures";
 import { Page } from "@/web/lib/screen/page";
 import { PageTabs } from "@/web/lib/screen/page-tabs";
 import { Section } from "@/web/lib/screen/section";
@@ -116,23 +115,6 @@ export function RoomsPage({ search, onSearchChange }: RoomsPageProps) {
       )}
       {rooms.data && all.length > 0 && (
         <>
-          <KeyFigures
-            figures={[
-              { label: "Salles ouvertes", value: open.length },
-              {
-                label: "Places",
-                value: open.reduce((total, room) => total + room.capacity, 0),
-              },
-              {
-                label: "Avec créneaux",
-                value: open.filter((room) => (openingCounts.get(room.id) ?? 0) > 0).length,
-              },
-              {
-                label: "Tuteurs choisis",
-                value: open.filter((room) => !room.isOpenToAll).length,
-              },
-            ]}
-          />
           <PageTabs
             onChange={(onglet) => onSearchChange({ ...search, onglet })}
             tabs={[

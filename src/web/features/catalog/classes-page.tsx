@@ -8,7 +8,6 @@ import { peopleQuery } from "@/web/features/people";
 import { useSchool, useViewer } from "@/web/features/session";
 import { SearchInput } from "@/web/lib/controls/search-input";
 import { matchesText } from "@/web/lib/matches-text";
-import { KeyFigures } from "@/web/lib/screen/key-figures";
 import { Page } from "@/web/lib/screen/page";
 import { PageTabs } from "@/web/lib/screen/page-tabs";
 import { Button } from "@/web/lib/ui/button";
@@ -48,11 +47,6 @@ export function ClassesPage({ search, onSearchChange }: ClassesPageProps) {
     return counts;
   }, [people.data]);
 
-  const students =
-    people.data?.filter((person) => person.level !== null && person.level !== "alumni") ?? [];
-
-  const withoutClass = students.filter((person) => person.classId === null).length;
-
   const shown = school.classes.filter(
     (schoolClass) =>
       schoolClass.level === level &&
@@ -91,20 +85,6 @@ export function ClassesPage({ search, onSearchChange }: ClassesPageProps) {
       description="Les classes que les élèves choisissent à l’inscription."
       title="Classes"
     >
-      <KeyFigures
-        figures={[
-          {
-            label: "Classes proposées",
-            value: school.classes.filter((schoolClass) => schoolClass.active).length,
-          },
-          { label: "Élèves", value: students.length },
-          { label: "Élèves sans classe", value: withoutClass },
-          {
-            label: "Classes masquées",
-            value: school.classes.filter((schoolClass) => !schoolClass.active).length,
-          },
-        ]}
-      />
       <PageTabs onChange={(onglet) => onSearchChange({ onglet })} tabs={tabs} value={tab} />
       {tab === "acces" ? (
         <AllowlistSection canEdit={canEdit} />

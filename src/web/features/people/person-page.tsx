@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { LEVEL_LABELS, TRACK_LABELS, hasTrack } from "@/shared/levels";
 import { ROLE_LABELS } from "@/shared/roles";
 import { useViewer } from "@/web/features/session";
-import { KeyFigures } from "@/web/lib/screen/key-figures";
 import { Page } from "@/web/lib/screen/page";
 import { Section } from "@/web/lib/screen/section";
 import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
@@ -38,20 +37,6 @@ function schoolLine(person: PersonFile["person"]) {
   return parts.filter(Boolean).join(" · ");
 }
 
-/** The four numbers the team checks first, before opening a tab. */
-function Summary({ file }: { file: PersonFile }) {
-  return (
-    <KeyFigures
-      figures={[
-        { label: "Séances", value: file.lessons.length },
-        { label: "Demandes", value: file.requests.length },
-        { label: "Groupes", value: file.groups.length },
-        { label: "Heures de dispo", value: file.availabilities.length },
-      ]}
-    />
-  );
-}
-
 function PersonContent({
   file,
   tab,
@@ -77,7 +62,6 @@ function PersonContent({
         {person.tutorStatus === "pending" && <Badge variant="info">Tuteur à valider</Badge>}
         {openSuspensions > 0 && <Badge variant="warning">Suspendu</Badge>}
       </div>
-      <Summary file={file} />
       <Tabs
         onValueChange={(next) => {
           const nextTab = PERSON_TABS.find((candidate) => candidate === next);

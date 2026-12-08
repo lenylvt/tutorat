@@ -1,53 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
 import { CalendarIcon, PlusIcon } from "lucide-react";
 
-import { weekOf } from "@/shared/calendar/school-week";
 import { canAdminister } from "@/shared/roles";
 import { useViewer } from "@/web/features/session";
-import { formatShortDay } from "@/web/lib/format";
-import { KeyFigures } from "@/web/lib/screen/key-figures";
 import { Page } from "@/web/lib/screen/page";
 import { PageTabs } from "@/web/lib/screen/page-tabs";
 import { EmptyState, ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
-import { todayInParis } from "@/web/lib/today";
 import { Button } from "@/web/lib/ui/button";
 
 import { BellScheduleSection } from "./bell-schedule-section";
 import { teamCalendarQuery, useCalendarMutations } from "./calendar-queries";
-import type { TeamCalendar } from "./calendar-queries";
 import type { CalendarTab } from "./calendar-search";
 import { HolidaysSection } from "./holidays-section";
 import { YearDialog } from "./year-dialog";
 import { YearsSection } from "./years-section";
-
-/** What the team checks first: the year, this week, the next break and the day's hours. */
-function CalendarFigures({ calendar }: { calendar: TeamCalendar }) {
-  const today = todayInParis();
-  const year = calendar.years.find((candidate) => candidate.isCurrent);
-  const holidays = calendar.holidays.filter((holiday) => holiday.schoolYearId === year?.id);
-  const week = year ? weekOf(today, { ...year, holidays }) : null;
-
-  const nextHoliday = holidays
-    .filter((holiday) => holiday.endsOn >= today)
-    .toSorted((left, right) => left.startsOn.localeCompare(right.startsOn))[0];
-
-  return (
-    <KeyFigures
-      figures={[
-        { label: "Année en cours", value: year?.label ?? "Aucune" },
-        { label: "Cette semaine", value: week ? `Semaine ${week}` : "Pas de cours" },
-        {
-          label: "Prochaines vacances",
-          value: nextHoliday ? formatShortDay(nextHoliday.startsOn) : "Aucune",
-        },
-        {
-          label: "Heures de cours par jour",
-          value: new Set(calendar.periods.map((period) => period.number)).size,
-        },
-      ]}
-    />
-  );
-}
 
 type CalendarPageProps = {
   tab: CalendarTab | undefined;
@@ -90,7 +56,6 @@ export function CalendarPage({ tab = "annees", onTabChange }: CalendarPageProps)
       )}
       {data && (
         <>
-          <CalendarFigures calendar={data} />
           <PageTabs
             onChange={onTabChange}
             tabs={[

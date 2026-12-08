@@ -14,7 +14,7 @@ Web (`src/web/features/`): `auth` (magic link), `onboarding`, `session` (viewer,
 
 API (`src/api/features/`): one folder per domain; every CMS endpoint lives under `team/` (`/api/team/...`), except rooms (`/api/rooms`) and lesson placement (`/api/lessons/:id/placement`). `scheduler/` runs on the 15-minute cron.
 
-`src/web/lib/`: `screen/` (Page, PageTabs, Panel, KeyFigures, Section, status views, VirtualRows), `controls/` (ChoiceSelect, Segmented, SearchInput, SortableList), `use-optimistic-mutation.ts`, API client.
+`src/web/lib/`: `screen/` (Page, PageTabs, Panel, Section, status views, VirtualRows), `controls/` (ChoiceSelect, Segmented, SearchInput, SortableList), `use-optimistic-mutation.ts`, API client.
 
 ## Domain terms
 

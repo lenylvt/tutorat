@@ -6,7 +6,6 @@ import { canAdminister } from "@/shared/roles";
 import { LessonRow } from "@/web/features/lessons";
 import { useViewer } from "@/web/features/session";
 import { DeleteButton } from "@/web/lib/controls/delete-button";
-import { KeyFigures } from "@/web/lib/screen/key-figures";
 import { Page } from "@/web/lib/screen/page";
 import { PageTabs } from "@/web/lib/screen/page-tabs";
 import { Section } from "@/web/lib/screen/section";
@@ -104,17 +103,6 @@ export function RoomPage({ roomId, tab = "creneaux", onTabChange }: RoomPageProp
               {!room.active && <Badge variant="secondary">Fermée</Badge>}
             </div>
           )}
-          <KeyFigures
-            figures={[
-              { label: "Places", value: room.capacity },
-              { label: "Créneaux ouverts", value: file.data.openings.length },
-              {
-                label: "Tuteurs autorisés",
-                value: room.isOpenToAll ? "Tous" : file.data.access.length,
-              },
-              { label: "Séances à venir", value: file.data.lessons.length },
-            ]}
-          />
           <PageTabs
             onChange={onTabChange}
             tabs={[

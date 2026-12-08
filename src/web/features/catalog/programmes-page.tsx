@@ -7,7 +7,6 @@ import { useViewer } from "@/web/features/session";
 import { ChoiceSelect } from "@/web/lib/controls/choice-select";
 import { SearchInput } from "@/web/lib/controls/search-input";
 import { matchesText } from "@/web/lib/matches-text";
-import { KeyFigures } from "@/web/lib/screen/key-figures";
 import { Page } from "@/web/lib/screen/page";
 import { PageTabs } from "@/web/lib/screen/page-tabs";
 import { EmptyState, ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
@@ -130,8 +129,6 @@ export function ProgrammesPage({ search, onSearchChange }: ProgrammesPageProps) 
     { value: "matieres", label: "Matières", count: data?.subjects.length },
   ];
 
-  const activeChapters = data?.chapters.filter((chapter) => chapter.active) ?? [];
-
   return (
     <Page
       actions={
@@ -159,23 +156,6 @@ export function ProgrammesPage({ search, onSearchChange }: ProgrammesPageProps) 
       )}
       {data && (
         <>
-          <KeyFigures
-            figures={[
-              {
-                label: "Matières proposées",
-                value: data.subjects.filter((subject) => subject.active).length,
-              },
-              { label: "Chapitres proposés", value: activeChapters.length },
-              {
-                label: "Chapitres sans tuteur",
-                value: activeChapters.filter((chapter) => chapter.tutorCount === 0).length,
-              },
-              {
-                label: "Demandes",
-                value: data.chapters.reduce((total, chapter) => total + chapter.requestCount, 0),
-              },
-            ]}
-          />
           <PageTabs onChange={(onglet) => onSearchChange({ onglet })} tabs={tabs} value={tab} />
           {data.subjects.length === 0 ? (
             <EmptyState

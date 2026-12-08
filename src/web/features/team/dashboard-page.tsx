@@ -3,9 +3,7 @@ import { Link } from "@tanstack/react-router";
 
 import { LessonRow } from "@/web/features/lessons";
 import { ChapterLink, PersonLink } from "@/web/features/links";
-import { useSession } from "@/web/features/session";
 import { formatAgo, formatCount } from "@/web/lib/format";
-import { KeyFigures } from "@/web/lib/screen/key-figures";
 import { Page } from "@/web/lib/screen/page";
 import { PageTabs } from "@/web/lib/screen/page-tabs";
 import { Section } from "@/web/lib/screen/section";
@@ -126,7 +124,6 @@ type TeamDashboardPageProps = {
 
 /** The day's work: the key figures, then what to handle, the week's lessons and the trends. */
 export function TeamDashboardPage({ tab = "a-traiter", onTabChange }: TeamDashboardPageProps) {
-  const { features } = useSession();
   const dashboard = useQuery(dashboardQuery);
   const data = dashboard.data;
 
@@ -138,16 +135,6 @@ export function TeamDashboardPage({ tab = "a-traiter", onTabChange }: TeamDashbo
       )}
       {data && (
         <>
-          <KeyFigures
-            figures={[
-              { label: "Alertes", value: data.alerts.length },
-              { label: "Demandes sans tuteur", value: data.unanswered.length },
-              { label: "Séances cette semaine", value: data.weekLessons.length },
-              ...(features.reports
-                ? [{ label: "Signalements ouverts", value: data.openReports }]
-                : [{ label: "Tuteurs actifs", value: data.topTutors.length }]),
-            ]}
-          />
           <PageTabs
             onChange={onTabChange}
             tabs={[
