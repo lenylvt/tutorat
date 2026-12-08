@@ -11,6 +11,7 @@ import {
   rooms,
 } from "../../../shared/db/schema";
 import type { Db } from "../../lib/db";
+import { inList } from "../../lib/in-list";
 import { availableRooms } from "../../lib/schedule/room-availability";
 import { loadSchoolCalendar } from "../../lib/schedule/school-calendar";
 
@@ -55,6 +56,21 @@ export async function generateGroupLessons(db: Db, onlyGroupId?: string) {
       .select()
       .from(lessons)
       .where(and(eq(lessons.groupId, group.id), gte(lessons.date, today)));
+
+    // This runs every 15 minutes: only members not yet seated are inserted.
+    const seated = new Set(
+      (
+        await db
+          .select({ lessonId: lessonStudents.lessonId, studentId: lessonStudents.studentId })
+          .from(lessonStudents)
+          .where(
+            inList(
+              lessonStudents.lessonId,
+              existing.map((lesson) => lesson.id),
+            ),
+          )
+      ).map((seat) => `${seat.lessonId}:${seat.studentId}`),
+    );
 
     for (let date = today; date <= until; date = addDays(date, 1)) {
       const week = calendar.weekOf(date);
@@ -109,11 +125,15 @@ export async function generateGroupLessons(db: Db, onlyGroupId?: string) {
         if (lesson && lesson.status === "scheduled") {
           const lessonId = lesson.id;
 
-          for (let start = 0; start < members.length; start += SEAT_ROWS) {
+          const unseated = members.filter(
+            (member) => !seated.has(`${lessonId}:${member.studentId}`),
+          );
+
+          for (let start = 0; start < unseated.length; start += SEAT_ROWS) {
             await db
               .insert(lessonStudents)
               .values(
-                members
+                unseated
                   .slice(start, start + SEAT_ROWS)
                   .map((member) => ({ lessonId, studentId: member.studentId })),
               )
