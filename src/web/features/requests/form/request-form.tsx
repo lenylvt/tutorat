@@ -11,12 +11,12 @@ import { EmptyState } from "@/web/lib/screen/status-views";
 import { todayInParis } from "@/web/lib/today";
 import { Button } from "@/web/lib/ui/button";
 
-import type { StepSlug } from "./ask-help-search";
+import type { StepSlug } from "../ask-help-search";
 import { KindChoice } from "./kind-choice";
 import { MessageStep } from "./message-step";
 import { clearRequestDraft, loadRequestDraft, saveRequestDraft } from "./request-draft";
-import { openSlotsQuery } from "./request-queries";
-import { parseSlotKeys, slotKey } from "./slot-keys";
+import { openSlotsQuery } from "../request-queries";
+import { parseSlotKeys, slotKey } from "../slot-keys";
 import { SlotsField } from "./slots-field";
 import { STEPS, STEP_COPY } from "./request-steps";
 import type { StepKey } from "./request-steps";

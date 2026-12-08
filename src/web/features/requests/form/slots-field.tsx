@@ -3,8 +3,8 @@ import { CalendarXIcon } from "lucide-react";
 
 import { EmptyState, ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 
-import { openSlotsQuery } from "./request-queries";
-import { SlotPicker } from "./slot-picker";
+import { openSlotsQuery } from "../request-queries";
+import { SlotPicker } from "../slot-picker";
 
 type SlotsFieldProps = {
   chapterId: string;

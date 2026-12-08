@@ -4,7 +4,7 @@ import { useSession } from "@/web/features/session";
 import { ChoiceCombobox } from "@/web/lib/controls/choice-combobox";
 import { Field, FieldDescription, FieldLabel } from "@/web/lib/ui/field";
 
-import { chapterTutorsQuery } from "./request-queries";
+import { chapterTutorsQuery } from "../request-queries";
 
 const ANY_TUTOR = "any";
 

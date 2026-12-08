@@ -8,8 +8,8 @@ import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
 import { toastError, toastSuccess } from "@/web/lib/toast-error";
 
-import { myRequestsQuery } from "./request-queries";
-import type { MyRequest } from "./request-queries";
+import { myRequestsQuery } from "../request-queries";
+import type { MyRequest } from "../request-queries";
 
 export type NewRequest = z.infer<typeof createRequestSchema>;
 

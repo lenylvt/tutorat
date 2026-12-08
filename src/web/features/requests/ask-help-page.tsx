@@ -5,7 +5,7 @@ import { Page } from "@/web/lib/screen/page";
 import { EmptyState } from "@/web/lib/screen/status-views";
 
 import type { StepSlug } from "./ask-help-search";
-import { RequestForm } from "./request-form";
+import { RequestForm } from "./form/request-form";
 
 type AskHelpPageProps = {
   step: StepSlug | undefined;

@@ -1,6 +1,6 @@
 import type { RequestKind } from "@/shared/requests";
 
-import type { StepSlug } from "./ask-help-search";
+import type { StepSlug } from "../ask-help-search";
 
 /** What each step of the request form asks, in the words the student reads. */
 export const STEP_COPY = {
