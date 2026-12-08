@@ -7,11 +7,26 @@ import {
   userRoles,
   users,
 } from "../../../shared/db/schema";
+import type { LiveTopic } from "../../../shared/live";
 import type { NotificationEvent } from "../../../shared/notification-events";
 import type { Db } from "../../lib/db";
 import { sendMail } from "../../lib/mail";
 import { renderMail } from "../../lib/render-mail";
 import { sendPush } from "../../lib/web-push";
+import { publishLive } from "../live/publish-live";
+
+// Besides the bell, what each event changes on the recipient's screens.
+const EVENT_TOPICS = {
+  request_new: ["requests"],
+  request_accepted: ["requests", "lessons"],
+  lesson_changed: ["lessons", "requests"],
+  reminder: ["lessons"],
+  group_invite: ["groups", "lessons"],
+  chat_request: ["chat-requests", "conversations"],
+  message: ["conversations"],
+  team_alert: ["team"],
+  team_broadcast: [],
+} satisfies Record<NotificationEvent, ReadonlyArray<LiveTopic>>;
 
 type NotificationContent = { title: string; body: string; link?: string };
 
@@ -98,6 +113,9 @@ export async function notify(
       })),
     );
   }
+
+  // Open apps update first: push and mail only matter to people who are not looking.
+  await publishLive(env, recipients, ["notifications", ...EVENT_TOPICS[event]]);
 
   const results = await Promise.allSettled(
     recipients.map(async (userId) => deliver(env, db, userId, event, content)),

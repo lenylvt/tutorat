@@ -24,6 +24,8 @@ import { loadTutorAvailability } from "../../lib/schedule/tutor-availability";
 import type { Viewer } from "../../lib/viewer";
 import { addConversationMembers, createConversation } from "../conversations/create-conversation";
 import { notify, teamRecipients } from "../notifications/notify";
+import { publishLive } from "../live/publish-live";
+import { publishRequestChange } from "./publish-request-change";
 import { isVisibleTo } from "./request-visibility";
 
 type Acceptance = z.infer<typeof acceptRequestsSchema>;
@@ -285,6 +287,10 @@ export async function acceptRequests(
   return {
     lessonId,
     afterResponse: async () => {
+      await publishRequestChange(env, db, { chapterId: chapter.id, studentIds: [] });
+
+      await publishLive(env, [viewer.id], ["lessons"]);
+
       await notify(
         env,
         db,

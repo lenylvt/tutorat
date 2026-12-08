@@ -11,7 +11,6 @@ async function fetchInbox() {
 export const inboxQuery = queryOptions({
   queryKey: ["requests", "inbox"],
   queryFn: fetchInbox,
-  refetchInterval: 60_000,
 });
 
 export type InboxCard = Awaited<ReturnType<typeof fetchInbox>>[number];

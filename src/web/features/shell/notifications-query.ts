@@ -6,7 +6,6 @@ import { call } from "@/web/lib/api-call";
 export const notificationsQuery = queryOptions({
   queryKey: ["notifications"],
   queryFn: async () => call(api.api.me.notifications.$get()),
-  refetchInterval: 60_000,
 });
 
 /** Marks everything read as the drawer opens; the dot goes at once. */

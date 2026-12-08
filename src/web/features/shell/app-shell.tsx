@@ -1,6 +1,7 @@
 import { Outlet } from "@tanstack/react-router";
 import { EyeIcon, ShieldAlertIcon } from "lucide-react";
 
+import { useLiveUpdates } from "@/web/features/live";
 import { useSession, useViewer } from "@/web/features/session";
 import { Alert, AlertDescription, AlertTitle } from "@/web/lib/ui/alert";
 
@@ -46,6 +47,8 @@ function Banners() {
  * rounded top corners. Phones navigate from the round button at the bottom; PCs from a fixed sidebar.
  */
 export function AppShell() {
+  useLiveUpdates();
+
   return (
     <div className="flex min-h-dvh bg-muted-solid">
       <ChromeColor />

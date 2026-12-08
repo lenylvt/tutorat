@@ -11,6 +11,7 @@ import { conversationRoutes } from "./features/conversations/routes";
 import { fileRoutes } from "./features/files/routes";
 import { groupRoutes } from "./features/groups/routes";
 import { lessonRoutes } from "./features/lessons/routes";
+import { liveRoutes } from "./features/live/routes";
 import { meRoutes } from "./features/me/routes";
 import { peopleRoutes } from "./features/people/routes";
 import { reportRoutes } from "./features/reports/routes";
@@ -53,6 +54,7 @@ app.on(["GET", "POST"], "/api/auth/*", async (c) => authFor(c).handler(c.req.raw
 const routes = app
   .route("/api/session", sessionRoutes)
   .route("/api/me", meRoutes)
+  .route("/api/live", liveRoutes)
   .route("/api/school", schoolRoutes)
   .route("/api/tutor", tutorRoutes)
   .route("/api/requests", requestRoutes)
@@ -79,6 +81,10 @@ app.onError((error, c) => {
 export type AppType = typeof routes;
 
 export { ConversationRoom } from "./features/conversations/conversation-room";
+
+export { LiveChannel } from "./features/live/live-channel";
+
+export { BookingDesk } from "./features/requests/booking-desk";
 
 export default {
   fetch: app.fetch,

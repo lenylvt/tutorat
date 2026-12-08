@@ -11,6 +11,7 @@ import type { messageSchema } from "../../../shared/conversations";
 import type { Db } from "../../lib/db";
 import type { Viewer } from "../../lib/viewer";
 import { linkFiles, linkedFiles } from "../files/file-links";
+import { publishLive } from "../live/publish-live";
 import { notify, teamRecipients } from "../notifications/notify";
 
 type NewMessage = z.infer<typeof messageSchema>;
@@ -103,6 +104,13 @@ export async function postMessage(
         .select({ userId: conversationMembers.userId })
         .from(conversationMembers)
         .where(eq(conversationMembers.conversationId, conversation.id));
+
+      // Everyone's conversation list moves this thread up, read or not.
+      await publishLive(
+        env,
+        members.map((member) => member.userId),
+        ["conversations"],
+      );
 
       const isOwnerWritingToTeam =
         conversation.type === "support" && conversation.ownerId === viewer.id;

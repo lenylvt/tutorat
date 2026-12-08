@@ -4,6 +4,8 @@ import { HTTPException } from "hono/http-exception";
 
 import { parisDate } from "../../../shared/calendar/paris-time";
 import { formatDay } from "../../../shared/calendar/format-day";
+import { formatPeriod } from "../../../shared/calendar/format-period";
+import { dayOfWeek } from "../../../shared/calendar/iso-date";
 import {
   cancellations,
   conversations,
@@ -28,8 +30,8 @@ import { loadSchoolCalendar } from "../../lib/schedule/school-calendar";
 import { validate } from "../../lib/validate";
 import { requireActive, requireViewer } from "../../lib/viewer";
 import { linkFiles, linkedFiles } from "../files/file-links";
+import { publishLive } from "../live/publish-live";
 import { notify } from "../notifications/notify";
-import { cancelLesson } from "./cancel-lesson";
 import { loadLessonCards } from "./lesson-cards";
 
 export const lessonRoutes = new Hono<AppEnv>()
@@ -153,13 +155,14 @@ export const lessonRoutes = new Hono<AppEnv>()
     const viewer = requireViewer(c);
     const db = c.get("db");
 
-    const afterResponse = await cancelLesson(
-      c.env,
-      db,
-      viewer,
-      c.req.param("id"),
-      c.req.valid("json").note,
-    );
+    // Through the booking desk, so a tutor cannot add a student to a lesson being cancelled.
+    const desk = c.env.BOOKING.get(c.env.BOOKING.idFromName("school"));
+
+    const outcome = await desk.cancelLesson(viewer, c.req.param("id"), c.req.valid("json").note);
+
+    if (!outcome.isDone) {
+      throw new HTTPException(outcome.status, { message: outcome.message });
+    }
 
     if (isTeam(viewer.roles)) {
       await audit(db, viewer.id, {
@@ -169,7 +172,8 @@ export const lessonRoutes = new Hono<AppEnv>()
       });
     }
 
-    inBackground(c, afterResponse());
+    // The canceller's other devices too: notify only reaches the people affected.
+    inBackground(c, publishLive(c.env, [viewer.id], ["lessons", "requests"]));
 
     return c.body(null, 204);
   })
@@ -213,9 +217,9 @@ export const lessonRoutes = new Hono<AppEnv>()
       throw new HTTPException(404, { message: "Séance ou salle introuvable." });
     }
 
-    if (placement.periodNumber !== lesson.periodNumber) {
-      const calendar = await loadSchoolCalendar(db);
+    const calendar = await loadSchoolCalendar(db);
 
+    if (placement.periodNumber !== lesson.periodNumber) {
       const sameDay = await db
         .select({ periodNumber: lessons.periodNumber, periodCount: lessons.periodCount })
         .from(lessons)
@@ -271,7 +275,7 @@ export const lessonRoutes = new Hono<AppEnv>()
         "lesson_changed",
         {
           title: "Séance déplacée",
-          body: `${formatDay(lesson.date)} : ${room.name}, créneau ${placement.periodNumber}.`,
+          body: `${formatDay(lesson.date)}, ${formatPeriod(calendar.periods, placement.periodNumber, dayOfWeek(lesson.date))} : ${room.name}.`,
           link: `/seances/${id}`,
         },
       ),

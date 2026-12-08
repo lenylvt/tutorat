@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { BellIcon, BellOffIcon } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { cn } from "@/web/lib/cn";
 import { formatAgo, formatCount } from "@/web/lib/format";
@@ -26,6 +26,19 @@ export function NotificationsDrawer() {
 
   const unreadCount =
     notifications.data?.filter((notification) => notification.readAt === null).length ?? 0;
+
+  // The installed app shows the count on its home-screen icon too.
+  useEffect(() => {
+    if (!("setAppBadge" in navigator)) {
+      return;
+    }
+
+    const update = unreadCount > 0 ? navigator.setAppBadge(unreadCount) : navigator.clearAppBadge();
+
+    update.catch((error: unknown) => {
+      console.warn("App badge unavailable.", error);
+    });
+  }, [unreadCount]);
 
   const label =
     unreadCount > 0 ? `Notifications, ${formatCount(unreadCount)} non lues` : "Notifications";

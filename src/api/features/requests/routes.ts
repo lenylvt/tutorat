@@ -29,10 +29,11 @@ import { loadSchoolCalendar } from "../../lib/schedule/school-calendar";
 import { getSettings } from "../../lib/settings";
 import { validate } from "../../lib/validate";
 import { requireActive, requireRole, requireViewer } from "../../lib/viewer";
-import { acceptRequests } from "./accept";
 import { createRequest } from "./create";
 import { buildInbox } from "./inbox";
 import { notifyMatchingTutors } from "./notify-tutors";
+import { publishLive } from "../live/publish-live";
+import { publishRequestChange } from "./publish-request-change";
 import { findOpenSlots, isRequestableSlot } from "./open-slots";
 
 const chapterQuerySchema = z.object({ chapterId: z.string().min(1) });
@@ -153,11 +154,16 @@ export const requestRoutes = new Hono<AppEnv>()
       .where(
         and(eq(requests.id, id), eq(requests.studentId, viewer.id), eq(requests.status, "open")),
       )
-      .returning({ id: requests.id });
+      .returning({ id: requests.id, chapterId: requests.chapterId });
 
     if (!updated) {
       throw new HTTPException(409, { message: "Cette demande n’est plus en attente." });
     }
+
+    inBackground(
+      c,
+      publishRequestChange(c.env, db, { chapterId: updated.chapterId, studentIds: [viewer.id] }),
+    );
 
     const { note } = c.req.valid("json");
 
@@ -234,19 +240,16 @@ export const requestRoutes = new Hono<AppEnv>()
 
     requireRole(c, "tutor");
 
-    const db = c.get("db");
+    // Through the school's single booking desk, so concurrent acceptances never double-book.
+    const desk = c.env.BOOKING.get(c.env.BOOKING.idFromName("school"));
 
-    const result = await acceptRequests(
-      c.env,
-      db,
-      await loadSchoolCalendar(db),
-      viewer,
-      c.req.valid("json"),
-    );
+    const outcome = await desk.accept(viewer, c.req.valid("json"));
 
-    inBackground(c, result.afterResponse());
+    if (!outcome.isDone) {
+      throw new HTTPException(outcome.status, { message: outcome.message });
+    }
 
-    return c.json({ lessonId: result.lessonId }, 201);
+    return c.json({ lessonId: outcome.lessonId }, 201);
   })
   .post("/:id/decline", async (c) => {
     const viewer = requireRole(c, "tutor");
@@ -256,6 +259,8 @@ export const requestRoutes = new Hono<AppEnv>()
       .insert(requestOffers)
       .values({ requestId: c.req.param("id"), tutorId: viewer.id, status: "declined" })
       .onConflictDoNothing();
+
+    inBackground(c, publishLive(c.env, [viewer.id], ["requests"]));
 
     return c.body(null, 204);
   });

@@ -26,11 +26,20 @@
   "vars": { "APP_URL": "https://tutorat.lenylvt.cc", "MAIL_FROM": "tutorat@lenylvt.cc" },
   "routes": [{ "pattern": "tutorat.lenylvt.cc", "custom_domain": true }],
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "tutorat-files" }],
-  // One Durable Object per conversation fans chat messages out over WebSockets.
+  // CONVERSATIONS: one per conversation, fans chat messages out over WebSockets.
+  // LIVE: one per person, tells their open apps what changed (notifications, requests, lessons).
+  // BOOKING: one for the school, runs request acceptances one at a time so rooms never double-book.
   "durable_objects": {
-    "bindings": [{ "name": "CONVERSATIONS", "class_name": "ConversationRoom" }],
+    "bindings": [
+      { "name": "CONVERSATIONS", "class_name": "ConversationRoom" },
+      { "name": "LIVE", "class_name": "LiveChannel" },
+      { "name": "BOOKING", "class_name": "BookingDesk" },
+    ],
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ConversationRoom"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["ConversationRoom"] },
+    { "tag": "v2", "new_sqlite_classes": ["LiveChannel", "BookingDesk"] },
+  ],
   // Reminders, unanswered-request alerts and the rolling group lessons.
   "triggers": { "crons": ["*/15 * * * *"] },
 }
