@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Trash2Icon } from "lucide-react";
 
-import { FileRow } from "@/web/features/files";
+import { FileRow, FileThumbnail, isPreviewable } from "@/web/features/files";
 import { cn } from "@/web/lib/cn";
 import { Button } from "@/web/lib/ui/button";
 
@@ -74,11 +74,15 @@ export function MessageBubble({ message, isMine, onDelete }: MessageBubbleProps)
               </p>
             )}
             <MessageLink message={message} />
-            {message.files.map((file) => (
-              <div className="rounded-xl bg-background px-2.5 text-foreground" key={file.id}>
-                <FileRow file={file} />
-              </div>
-            ))}
+            {message.files.map((file) =>
+              isPreviewable(file.contentType) ? (
+                <FileThumbnail file={file} key={file.id} />
+              ) : (
+                <div className="rounded-xl bg-background px-2.5 text-foreground" key={file.id}>
+                  <FileRow file={file} />
+                </div>
+              ),
+            )}
           </>
         )}
       </div>
