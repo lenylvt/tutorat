@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { LEVEL_LABELS } from "@/shared/levels";
 import { ROLE_LABELS } from "@/shared/roles";
+import { AgendaSection } from "@/web/features/agenda";
 import { InstallOffer, isRunningInstalled } from "@/web/features/onboarding";
 import {
   BecomeTutorButton,
@@ -58,6 +59,7 @@ export function ProfilePage() {
         </Section>
       )}
       <NotificationSettings />
+      <AgendaSection />
       {!isInstalled && (
         <Section title="Installer l’app">
           <InstallOffer />
