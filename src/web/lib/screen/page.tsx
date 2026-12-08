@@ -19,7 +19,7 @@ export function Page({ title, description, hint, actions, children }: PageProps)
 
   return (
     // Every screen uses the whole width on PC, so no page looks narrower than the next.
-    <div className="flex w-full flex-col gap-5 px-4 pt-5 pb-28 lg:px-8 lg:pb-10">
+    <div className="flex w-full flex-col gap-5 px-4 pt-5 pb-28 lg:px-8 lg:pb-10 print:p-0">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-1">
@@ -28,7 +28,7 @@ export function Page({ title, description, hint, actions, children }: PageProps)
           </div>
           {description && <p className="mt-1 text-muted-foreground">{description}</p>}
         </div>
-        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+        {actions && <div className="flex flex-wrap gap-2 print:hidden">{actions}</div>}
       </div>
       {children}
     </div>
