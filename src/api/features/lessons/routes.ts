@@ -185,6 +185,21 @@ export const lessonRoutes = new Hono<AppEnv>()
 
     return c.body(null, 204);
   })
+  // "Finalement je viens": a student takes back the seat they cancelled.
+  .post("/:id/rejoin", async (c) => {
+    const viewer = requireActive(c);
+    const desk = c.env.BOOKING.get(c.env.BOOKING.idFromName("school"));
+
+    const outcome = await desk.rejoinLesson(viewer, c.req.param("id"));
+
+    if (!outcome.isDone) {
+      throw new HTTPException(outcome.status, { message: outcome.message });
+    }
+
+    inBackground(c, publishLive(c.env, [viewer.id], ["lessons", "requests", "conversations"]));
+
+    return c.body(null, 204);
+  })
   .post("/:id/contents", validate("json", lessonContentSchema), async (c) => {
     const viewer = requireActive(c);
     const db = c.get("db");

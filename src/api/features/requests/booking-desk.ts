@@ -8,14 +8,15 @@ import { getDb } from "../../lib/db";
 import { loadSchoolCalendar } from "../../lib/schedule/school-calendar";
 import type { Viewer } from "../../lib/viewer";
 import { cancelLesson } from "../lessons/cancel-lesson";
+import { rejoinLesson } from "../lessons/rejoin-lesson";
 import { acceptRequests } from "./accept";
 import { answerQuestion } from "./answer-question";
 
 type Refusal = { isDone: false; status: ContentfulStatusCode; message: string };
 
 /**
- * One for the whole school: acceptances, answered questions and cancellations run here one
- * after the other. Each
+ * One for the whole school: acceptances, answered questions, cancellations and returns run here
+ * one after the other. Each
  * checks the tutor's time, the room's seats and the lesson's state before it writes, so two
  * people acting at the same second could otherwise both fill the last seats of a room, both take
  * the same request, or add a student to a lesson being cancelled.
@@ -69,6 +70,24 @@ export class BookingDesk extends DurableObject<Env> {
   }
 
   // HTTP errors become plain results: an exception thrown over RPC loses its status.
+  async rejoinLesson(viewer: Viewer, lessonId: string) {
+    return this.inTurn(async () => {
+      const db = getDb(this.env.DB);
+
+      const afterResponse = await rejoinLesson(
+        this.env,
+        db,
+        await loadSchoolCalendar(db),
+        viewer,
+        lessonId,
+      );
+
+      this.afterTurn(afterResponse());
+
+      return { isDone: true } as const;
+    });
+  }
+
   private async inTurn<Done>(task: () => Promise<Done>) {
     const turn = this.queue.then(async () => {
       try {
