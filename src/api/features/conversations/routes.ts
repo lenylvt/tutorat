@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 
@@ -97,8 +97,10 @@ export const conversationRoutes = new Hono<AppEnv>()
       .from(messages)
       .innerJoin(users, eq(users.id, messages.authorId))
       .where(eq(messages.conversationId, access.conversation.id))
-      .orderBy(asc(messages.createdAt))
-      .limit(300);
+      // The newest 300, read back oldest first: a long thread must still show its latest messages.
+      .orderBy(desc(messages.createdAt))
+      .limit(300)
+      .then((newestFirst) => newestFirst.toReversed());
 
     const attachments = await linkedFiles(
       db,
