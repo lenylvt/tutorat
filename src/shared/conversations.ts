@@ -25,11 +25,13 @@ export const chatRequestSchema = z.object({
 export const chatRequestResponseSchema = z.object({ isAccepted: z.boolean() });
 
 /**
- * What a conversation's WebSocket carries: a new message, to re-read the thread; a member who
- * just read it, so a direct chat's "Vu" follows; someone writing, relayed by the room alone.
+ * What a conversation's WebSocket carries: a new message or reaction, to re-read the thread; a
+ * member who just read it, so a direct chat's "Vu" follows; someone writing, relayed by the room
+ * alone.
  */
 export const roomEventSchema = z.union([
   z.object({ type: z.literal("message") }),
+  z.object({ type: z.literal("reaction") }),
   z.object({ type: z.literal("read"), readerId: z.string() }),
   z.object({ type: z.literal("typing"), userId: z.string(), name: z.string() }),
 ]);

@@ -37,6 +37,7 @@ export function usePendingMessages(conversationId: string) {
       deletedAt: null,
       createdAt: new Date(state.submittedAt).toISOString(),
       files: [],
+      reactions: [],
     };
 
     return [{ message, isWaitingForNetwork: state.isPaused || state.failureCount > 0 }];

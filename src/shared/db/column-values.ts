@@ -18,3 +18,5 @@ export const SUSPENSION_KINDS = ["suspended", "blocked"] as const;
 export const REPORT_STATUSES = ["open", "resolved"] as const;
 // Who an Open Hour is shown to: each kind listed narrows it; a kind left empty lets everyone in.
 export const OPEN_HOUR_AUDIENCE_KINDS = ["level", "track", "class", "chapter"] as const;
+// A few fixed reactions rather than any emoji: they read at a glance and need no picker.
+export const MESSAGE_REACTIONS = ["like", "love", "laugh", "wow"] as const;

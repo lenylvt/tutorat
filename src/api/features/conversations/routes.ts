@@ -1,9 +1,11 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
+import { z } from "zod";
 
 import { conversationMembers, conversations, messages, users } from "../../../shared/db/schema";
 import { directChatSchema, messageSchema } from "../../../shared/conversations";
+import { reactionSchema } from "../../../shared/reactions";
 import { isTeam } from "../../../shared/roles";
 import type { AppEnv } from "../../lib/app-env";
 import { audit } from "../../lib/audit";
@@ -19,7 +21,18 @@ import { createConversation } from "./create-conversation";
 import { findOrCreateDirect, haveMet } from "./direct-conversations";
 import { postMessage } from "./post-message";
 import { recentConversationIds } from "./recent-conversation-ids";
+import { loadReactions, setReaction } from "./reactions";
 import { relayToRoom } from "./relay-to-room";
+
+const reactionParamSchema = z.object({
+  id: z.string().min(1),
+  messageId: z.string().min(1),
+  reaction: reactionSchema,
+});
+
+function target(param: z.infer<typeof reactionParamSchema>) {
+  return { conversationId: param.id, messageId: param.messageId, reaction: param.reaction };
+}
 
 export const conversationRoutes = new Hono<AppEnv>()
   .get("/", async (c) => {
@@ -102,6 +115,12 @@ export const conversationRoutes = new Hono<AppEnv>()
       rows.map((row) => row.message.id),
     );
 
+    const reactionsOf = await loadReactions(
+      db,
+      rows.map((row) => row.message.id),
+      viewer.id,
+    );
+
     // Read before this visit marks everything read: the thread opens at what was new.
     const people = await db
       .select({ id: users.id, name: users.name, lastReadAt: conversationMembers.lastReadAt })
@@ -155,6 +174,7 @@ export const conversationRoutes = new Hono<AppEnv>()
         body: message.deletedAt ? "" : message.body,
         authorName,
         files: message.deletedAt ? [] : attachments.filter((file) => file.targetId === message.id),
+        reactions: message.deletedAt ? [] : reactionsOf(message.id),
       })),
     });
   })
@@ -208,6 +228,40 @@ export const conversationRoutes = new Hono<AppEnv>()
 
     return c.body(null, 204);
   })
+  .put(
+    "/:id/messages/:messageId/reactions/:reaction",
+    validate("param", reactionParamSchema),
+    async (c) => {
+      const relay = await setReaction(
+        c.env,
+        c.get("db"),
+        requireActive(c),
+        target(c.req.valid("param")),
+        true,
+      );
+
+      inBackground(c, relay());
+
+      return c.body(null, 204);
+    },
+  )
+  .delete(
+    "/:id/messages/:messageId/reactions/:reaction",
+    validate("param", reactionParamSchema),
+    async (c) => {
+      const relay = await setReaction(
+        c.env,
+        c.get("db"),
+        requireActive(c),
+        target(c.req.valid("param")),
+        false,
+      );
+
+      inBackground(c, relay());
+
+      return c.body(null, 204);
+    },
+  )
   .get("/:id/live", async (c) => {
     const viewer = requireViewer(c);
 

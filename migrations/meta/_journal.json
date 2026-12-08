@@ -57,6 +57,13 @@
       "when": 1796752695259,
       "tag": "0007_numerous_wendell_rand",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1796754769765,
+      "tag": "0008_fuzzy_nuke",
+      "breakpoints": true
     }
   ]
 }

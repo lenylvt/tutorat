@@ -24,6 +24,7 @@ import {
   SUSPENSION_KINDS,
   REPORT_STATUSES,
   OPEN_HOUR_AUDIENCE_KINDS,
+  MESSAGE_REACTIONS,
 } from "./column-values";
 
 const id = () =>
@@ -573,6 +574,21 @@ export const messages = sqliteTable(
     createdAt: createdAt(),
   },
   (table) => [index("messages_conversation_idx").on(table.conversationId, table.createdAt)],
+);
+
+export const messageReactions = sqliteTable(
+  "message_reactions",
+  {
+    messageId: text("message_id")
+      .notNull()
+      .references(() => messages.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    reaction: text("reaction", { enum: MESSAGE_REACTIONS }).notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [primaryKey({ columns: [table.messageId, table.userId, table.reaction] })],
 );
 
 export const chatRequests = sqliteTable("chat_requests", {

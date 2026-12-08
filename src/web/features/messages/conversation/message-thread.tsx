@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Ref } from "react";
 
+import type { Reaction } from "@/shared/reactions";
 import { useViewer } from "@/web/features/session";
 import { cn } from "@/web/lib/cn";
 import { Badge } from "@/web/lib/ui/badge";
@@ -15,6 +16,8 @@ type MessageThreadProps = {
   /** Messages of this person that cannot leave until the network is back. */
   waitingIds?: ReadonlySet<string>;
   onDelete?: (messageId: string) => void;
+  /** Absent when the reader may not write here, so may not react either. */
+  onReact?: (messageId: string, reaction: Reaction, isOn: boolean) => void;
   /** Where the "Nouveaux messages" line goes, and the refs the thread follows by. */
   firstUnreadId: string | null;
   unreadRef: Ref<HTMLDivElement>;
@@ -34,6 +37,7 @@ export function MessageThread({
   conversation,
   waitingIds,
   onDelete,
+  onReact,
   firstUnreadId,
   unreadRef,
   endRef,
@@ -111,6 +115,11 @@ export function MessageThread({
                         key={message.id}
                         message={message}
                         onDelete={onDelete ? () => onDelete(message.id) : undefined}
+                        onReact={
+                          onReact && !isMine
+                            ? (reaction, isOn) => onReact(message.id, reaction, isOn)
+                            : undefined
+                        }
                       />
                     ))}
                   </div>

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDownIcon } from "lucide-react";
+import { ArrowDownIcon } from "@/web/lib/icons";
 
 import { useViewer } from "@/web/features/session";
 import { formatCountOf } from "@/web/lib/format";
@@ -14,6 +14,7 @@ import type { Conversation } from "../message-queries";
 import { MessageThread } from "./message-thread";
 import { useDeleteMessage } from "./use-delete-message";
 import { usePendingMessages } from "./use-pending-messages";
+import { useReactToMessage } from "./use-react-to-message";
 import { useLiveConversation } from "./use-live-conversation";
 import { typingLabel } from "./typing-label";
 import { useThreadFollow } from "./use-thread-follow";
@@ -28,6 +29,7 @@ function ConversationBody({
 }) {
   const viewer = useViewer();
   const remove = useDeleteMessage(conversationId);
+  const react = useReactToMessage(conversationId);
   const pending = usePendingMessages(conversationId);
   const messages = [...conversation.messages, ...pending.map((sent) => sent.message)];
   const follow = useThreadFollow(messages, viewer.id, conversation.readUpTo);
@@ -42,6 +44,11 @@ function ConversationBody({
         endRef={follow.observeEnd}
         firstUnreadId={follow.firstUnreadId}
         onDelete={conversation.canDelete ? (messageId) => remove.mutate(messageId) : undefined}
+        onReact={
+          conversation.canWrite
+            ? (messageId, reaction, isOn) => react.mutate({ messageId, reaction, isOn })
+            : undefined
+        }
         unreadRef={follow.unreadRef}
         waitingIds={
           new Set(pending.filter((sent) => sent.isWaitingForNetwork).map((sent) => sent.message.id))
