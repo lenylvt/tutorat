@@ -9,6 +9,7 @@ import { AlertGroup } from "./alert-group";
 import type { AlertKind } from "./alert-kind";
 import { AlertRow } from "./alert-row";
 import type { Dashboard } from "./dashboard-query";
+import { RoomPendingSection } from "./room-pending-section";
 
 function groupByKind(alerts: Dashboard["alerts"]) {
   const groups = new Map<AlertKind, Dashboard["alerts"]>();
@@ -20,10 +21,11 @@ function groupByKind(alerts: Dashboard["alerts"]) {
   return [...groups];
 }
 
-/** What the team must handle: the open alerts and the requests still without a tutor. */
+/** What the team must handle: lessons to place, the open alerts and the requests still without a tutor. */
 export function DashboardToDo({ overview }: { overview: Dashboard }) {
   return (
     <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+      {overview.roomPending.length > 0 && <RoomPendingSection lessons={overview.roomPending} />}
       <Section isFlush title="Alertes">
         {overview.alerts.length === 0 && (
           <p className="px-4 py-3 text-muted-foreground">Rien à traiter.</p>

@@ -34,7 +34,8 @@ export const teamDashboardRoutes = new Hono<AppEnv>()
 
     const settings = await getSettings(db);
 
-    const monday = mondayOf(parisDate(new Date()));
+    const today = parisDate(new Date());
+    const monday = mondayOf(today);
     const monthAgo = new Date(Date.now() - 30 * 86_400_000);
 
     const weekIds = await db
@@ -97,11 +98,32 @@ export const teamDashboardRoutes = new Hono<AppEnv>()
       .orderBy(desc(count()))
       .limit(8);
 
+    // Group lessons whose room was taken: they sit in the default room until someone places them.
+    const roomPendingIds = await db
+      .select({ id: lessons.id })
+      .from(lessons)
+      .where(
+        and(
+          gte(lessons.date, today),
+          eq(lessons.isRoomPending, true),
+          eq(lessons.status, "scheduled"),
+        ),
+      )
+      .orderBy(lessons.date, lessons.periodNumber)
+      .limit(20);
+
+    const calendar = await loadSchoolCalendar(db);
+
     return c.json({
       weekLessons: await loadLessonCards(
         db,
-        await loadSchoolCalendar(db),
+        calendar,
         weekIds.map((row) => row.id),
+      ),
+      roomPending: await loadLessonCards(
+        db,
+        calendar,
+        roomPendingIds.map((row) => row.id),
       ),
       unanswered,
       alerts: await loadOpenAlerts(db),

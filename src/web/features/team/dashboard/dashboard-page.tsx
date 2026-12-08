@@ -34,7 +34,8 @@ export function TeamDashboardPage({ tab = "a-traiter", onTabChange }: TeamDashbo
               {
                 value: "a-traiter",
                 label: "À traiter",
-                count: overview.alerts.length + overview.unanswered.length,
+                count:
+                  overview.roomPending.length + overview.alerts.length + overview.unanswered.length,
               },
               { value: "semaine", label: "Cette semaine" },
               { value: "tendances", label: "Tendances" },
