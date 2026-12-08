@@ -24,3 +24,21 @@ export function errorMessage(error: unknown) {
     ? plain.data.message
     : "Une erreur est survenue.";
 }
+
+const statusSchema = z.object({ statusCode: z.number().int() });
+
+/**
+ * Whether doing the same call again can work: yes after a network failure, a server error or a
+ * rate limit; no when the server refused the call itself (invalid, forbidden, changed meanwhile).
+ */
+export function isRetryable(error: unknown) {
+  const response = statusSchema.safeParse(error);
+
+  if (!response.success) {
+    return true;
+  }
+
+  const { statusCode } = response.data;
+
+  return statusCode >= 500 || statusCode === 408 || statusCode === 429;
+}
