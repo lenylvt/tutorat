@@ -1,6 +1,6 @@
 import { LEVEL_LABELS } from "@/shared/levels";
 import { ROLE_LABELS } from "@/shared/roles";
-import { InstallGuide } from "@/web/features/onboarding";
+import { InstallOffer } from "@/web/features/onboarding";
 import {
   BecomeTutorButton,
   StopTutoringButton,
@@ -56,7 +56,7 @@ export function ProfilePage() {
       )}
       <NotificationSettings />
       <Section title="Installer l’app">
-        <InstallGuide />
+        <InstallOffer />
       </Section>
     </Page>
   );

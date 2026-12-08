@@ -1,5 +1,4 @@
 import { useNavigate } from "@tanstack/react-router";
-import { DownloadIcon } from "lucide-react";
 import { useState } from "react";
 
 import { EnablePushButton } from "@/web/features/push";
@@ -8,9 +7,8 @@ import { Button } from "@/web/lib/ui/button";
 import { CardPanel } from "@/web/lib/ui/card";
 import { Spinner } from "@/web/lib/ui/spinner";
 
-import { InstallGuide } from "./install-guide";
+import { InstallOffer } from "./install-offer";
 import { isRunningInstalled } from "./install-platform";
-import { useInstallPrompt } from "./install-prompt";
 import { useFinishOnboarding } from "./onboarding-mutations";
 
 /** Last step: install the app; tutors cannot skip it when the staff made it required. */
@@ -20,8 +18,6 @@ export function InstallStep() {
   const navigate = useNavigate();
   const finish = useFinishOnboarding();
   const [isInstalled] = useState(isRunningInstalled);
-  const [isAccepted, setIsAccepted] = useState(false);
-  const installPrompt = useInstallPrompt();
   const isRequired = settings.isInstallRequiredForTutors && viewer.roles.includes("tutor");
 
   function done(isSkippingInstall: boolean) {
@@ -45,20 +41,7 @@ export function InstallStep() {
 
   return (
     <CardPanel className="flex flex-col gap-4">
-      {installPrompt.canInstall ? (
-        <Button
-          onClick={() => void installPrompt.install().then(setIsAccepted)}
-          size="lg"
-          variant="outline"
-        >
-          <DownloadIcon aria-hidden="true" />
-          Installer l’app
-        </Button>
-      ) : isAccepted ? (
-        <p>L’app s’installe sur l’écran d’accueil.</p>
-      ) : (
-        <InstallGuide />
-      )}
+      <InstallOffer />
       <p className="text-muted-foreground text-sm">
         Ouvrez ensuite l’app depuis l’écran d’accueil : elle demande de vous reconnecter avec un
         code envoyé par e-mail.

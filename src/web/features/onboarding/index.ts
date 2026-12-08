@@ -1,3 +1,3 @@
-export { InstallGuide } from "./install-guide";
+export { InstallOffer } from "./install-offer";
 
 export { OnboardingPage } from "./onboarding-page";
