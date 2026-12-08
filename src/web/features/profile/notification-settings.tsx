@@ -10,7 +10,7 @@ import { useViewer } from "@/web/features/session";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
 import { Section } from "@/web/lib/screen/section";
-import { LoadingRows } from "@/web/lib/screen/status-views";
+import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 import { toastError } from "@/web/lib/toast-error";
 import { Switch } from "@/web/lib/ui/switch";
 
@@ -84,9 +84,11 @@ export function NotificationSettings() {
     >
       <div className="flex flex-col gap-4">
         <EnablePushButton />
-        {saved.isPending ? (
-          <LoadingRows count={4} />
-        ) : (
+        {saved.isPending && <LoadingRows count={4} />}
+        {/* Without the saved choices the switches would show the defaults, and one change would
+            save them over every event. */}
+        {saved.isError && <ErrorState error={saved.error} onRetry={() => void saved.refetch()} />}
+        {saved.isSuccess && (
           <table className="w-full">
             <thead>
               <tr className="text-muted-foreground text-sm">
