@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { RepeatIcon } from "lucide-react";
+import { RepeatIcon } from "@/web/lib/icons";
 
 import { useSession } from "@/web/features/session";
 import { ChoiceCombobox } from "@/web/lib/controls/choice-combobox";
@@ -67,7 +67,7 @@ export function TutorField({ chapterId, value, onChange }: TutorFieldProps) {
       <FieldDescription>
         {value === null
           ? "Tous les tuteurs libres reçoivent la demande."
-          : `Ce tuteur a la demande pour lui seul pendant ${settings.exclusivityHours} h, puis elle part à tous.`}
+          : `La demande lui est réservée pendant ${settings.exclusivityHours} h, puis elle part à tous les tuteurs.`}
       </FieldDescription>
     </Field>
   );

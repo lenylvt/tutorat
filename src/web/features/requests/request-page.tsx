@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowRightIcon, MessageCircleIcon, SearchXIcon } from "lucide-react";
+import { ArrowRightIcon, MessageCircleIcon, SearchXIcon } from "@/web/lib/icons";
 import { useState } from "react";
 
 import { dayOfWeek } from "@/shared/calendar/iso-date";
@@ -158,7 +158,7 @@ function RequestDetail({ request }: { request: MyRequest }) {
                     request.exclusiveUntil &&
                     new Date(request.exclusiveUntil).getTime() > openedAt && (
                       <span className="block text-muted-foreground text-sm">
-                        Pour lui seul jusqu’au {formatDateTime(request.exclusiveUntil)}, puis pour
+                        Réservée jusqu’au {formatDateTime(request.exclusiveUntil)}, puis ouverte à
                         tous les tuteurs.
                       </span>
                     )}
