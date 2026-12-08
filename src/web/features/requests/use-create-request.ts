@@ -6,7 +6,7 @@ import type { createRequestSchema } from "@/shared/requests";
 import { useSchool } from "@/web/features/session";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
-import { toastError } from "@/web/lib/toast-error";
+import { toastError, toastSuccess } from "@/web/lib/toast-error";
 
 import { myRequestsQuery } from "./request-queries";
 import type { MyRequest } from "./request-queries";
@@ -57,6 +57,14 @@ export function useCreateRequest() {
       ]);
 
       return { previous };
+    },
+    onSuccess: (_created, request) => {
+      toastSuccess(
+        "Demande envoyée",
+        request.targetTutorId
+          ? "Le tuteur choisi est prévenu. Vous serez averti dès qu’il accepte."
+          : "Les tuteurs libres sont prévenus. Vous serez averti dès que l’un d’eux accepte.",
+      );
     },
     onError: (error, request, context) => {
       queryClient.setQueryData(myRequestsQuery.queryKey, context?.previous);

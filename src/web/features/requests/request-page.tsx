@@ -7,7 +7,7 @@ import { dayOfWeek } from "@/shared/calendar/iso-date";
 import { formatPeriod } from "@/shared/calendar/format-period";
 import { CancelDialog } from "@/web/features/lessons";
 import { useSchool } from "@/web/features/session";
-import { formatShortDay } from "@/web/lib/format";
+import { formatDateTime, formatShortDay } from "@/web/lib/format";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
 import { Page } from "@/web/lib/screen/page";
@@ -20,7 +20,7 @@ import { Spinner } from "@/web/lib/ui/spinner";
 
 import { myRequestsQuery, openSlotsQuery } from "./request-queries";
 import type { MyRequest } from "./request-queries";
-import { requestStatus } from "./request-status";
+import { isExpired, requestStatus } from "./request-status";
 import { parseSlotKeys, slotKey } from "./slot-keys";
 import { SlotPicker } from "./slot-picker";
 
@@ -77,6 +77,8 @@ function RequestDetail({ request }: { request: MyRequest }) {
   const school = useSchool();
   const queryClient = useQueryClient();
   const status = requestStatus(request);
+  // The page's time of opening is enough to tell whether the exclusivity still runs.
+  const [openedAt] = useState(() => Date.now());
 
   const cancel = useMutation({
     mutationFn: async (note: string) =>
@@ -109,11 +111,26 @@ function RequestDetail({ request }: { request: MyRequest }) {
           <Badge className="self-start" variant={status.variant}>
             {status.label}
           </Badge>
+          {isExpired(request) && (
+            <p className="text-muted-foreground">
+              Tous ses créneaux sont passés. Ajoutez-en de nouveaux pour la relancer.
+            </p>
+          )}
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
             {request.targetTutorName && (
               <>
                 <dt className="text-muted-foreground">Tuteur demandé</dt>
-                <dd>{request.targetTutorName}</dd>
+                <dd>
+                  {request.targetTutorName}
+                  {request.status === "open" &&
+                    request.exclusiveUntil &&
+                    new Date(request.exclusiveUntil).getTime() > openedAt && (
+                      <span className="block text-muted-foreground text-sm">
+                        Pour lui seul jusqu’au {formatDateTime(request.exclusiveUntil)}, puis pour
+                        tous les tuteurs.
+                      </span>
+                    )}
+                </dd>
               </>
             )}
             {request.message && (
@@ -123,13 +140,15 @@ function RequestDetail({ request }: { request: MyRequest }) {
               </>
             )}
             <dt className="text-muted-foreground">Créneaux</dt>
-            <dd className="tabular-nums">
-              {request.slots
-                .map(
-                  (slot) =>
-                    `${formatShortDay(slot.date)}, ${formatPeriod(school.periods, slot.periodNumber, dayOfWeek(slot.date))}`,
-                )
-                .join(", ")}
+            <dd>
+              <ul className="flex flex-col gap-1 tabular-nums">
+                {request.slots.map((slot) => (
+                  <li key={slotKey(slot)}>
+                    {formatShortDay(slot.date)},{" "}
+                    {formatPeriod(school.periods, slot.periodNumber, dayOfWeek(slot.date))}
+                  </li>
+                ))}
+              </ul>
             </dd>
           </dl>
           <div className="flex flex-wrap gap-2">

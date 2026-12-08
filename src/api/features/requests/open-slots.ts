@@ -14,7 +14,7 @@ export function earliestStart(minDelayHours: number) {
   return new Date(Date.now() + minDelayHours * 3_600_000);
 }
 
-/** Slots in the next four weeks where at least one tutor of the chapter is free, with how many. */
+/** Slots in the next four weeks where at least one tutor of the chapter is free, with who. */
 export async function findOpenSlots(db: Db, calendar: SchoolCalendarData, search: SlotSearch) {
   const tutors = (await eligibleTutors(db, search.chapterId)).filter(
     (tutor) => tutor.id !== search.studentId,
@@ -26,7 +26,9 @@ export async function findOpenSlots(db: Db, calendar: SchoolCalendarData, search
 
   const availability = await loadTutorAvailability(db, calendar, from, to);
 
-  const slots: Array<Slot & { startsAt: Date; endsAt: Date; tutorCount: number }> = [];
+  const slots: Array<
+    Slot & { startsAt: Date; endsAt: Date; tutorCount: number; tutorIds: Array<string> }
+  > = [];
 
   for (let date = from; date <= to; date = addDays(date, 1)) {
     if (!calendar.weekOf(date)) {
@@ -36,10 +38,14 @@ export async function findOpenSlots(db: Db, calendar: SchoolCalendarData, search
     for (const period of calendar.periodsOn(date)) {
       const slot = { date, periodNumber: period.number };
       const times = calendar.timesOf(slot);
-      const tutorCount = tutors.filter((tutor) => availability.isFree(tutor.id, slot)).length;
 
-      if (times && times.startsAt >= earliest && tutorCount > 0) {
-        slots.push({ ...slot, ...times, tutorCount });
+      // The ids let the form keep only the slots of the tutor the student asks by name.
+      const tutorIds = tutors
+        .filter((tutor) => availability.isFree(tutor.id, slot))
+        .map((tutor) => tutor.id);
+
+      if (times && times.startsAt >= earliest && tutorIds.length > 0) {
+        slots.push({ ...slot, ...times, tutorCount: tutorIds.length, tutorIds });
       }
     }
   }

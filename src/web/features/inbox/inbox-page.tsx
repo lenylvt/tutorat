@@ -36,16 +36,15 @@ function RequestCard({ card }: { card: InboxCard }) {
                 {request.isForMe && <Badge variant="success">Vous a choisi</Badge>}
               </span>
               {request.message && <p className="whitespace-pre-wrap text-sm">{request.message}</p>}
-              {card.requests.length === 1 && (
-                <Button
-                  className="self-start"
-                  onClick={() => decline.mutate(request.id)}
-                  size="sm"
-                  variant="ghost"
-                >
-                  Pas pour moi
-                </Button>
-              )}
+              <Button
+                aria-label={`Refuser la demande de ${request.studentName}`}
+                className="self-start"
+                onClick={() => decline.mutate(request.id)}
+                size="sm"
+                variant="ghost"
+              >
+                Pas pour moi
+              </Button>
             </li>
           ))}
         </ul>

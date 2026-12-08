@@ -1,65 +1,34 @@
 import { useForm } from "@tanstack/react-form";
-import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
-import { CalendarXIcon } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { BookXIcon, SendIcon } from "lucide-react";
 import { useState } from "react";
 
 import { createRequestSchema } from "@/shared/requests";
-import { useSchool, useSession, useViewer } from "@/web/features/session";
+import { useSchool, useViewer } from "@/web/features/session";
 import { ChoiceSelect } from "@/web/lib/controls/choice-select";
-import { EmptyState, ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
+import { EmptyState } from "@/web/lib/screen/status-views";
 import { Button } from "@/web/lib/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/web/lib/ui/field";
 import { Label } from "@/web/lib/ui/label";
 import { Textarea } from "@/web/lib/ui/textarea";
 
-import { chapterTutorsQuery, openSlotsQuery } from "./request-queries";
-import { parseSlotKeys } from "./slot-keys";
-import { SlotPicker } from "./slot-picker";
+import { openSlotsQuery } from "./request-queries";
+import { parseSlotKeys, slotKey } from "./slot-keys";
+import { SlotsField } from "./slots-field";
+import { TutorField } from "./tutor-field";
 import { useCreateRequest } from "./use-create-request";
 import type { NewRequest } from "./use-create-request";
 
-const ANY_TUTOR = "any";
-
-function SlotsField({
-  chapterId,
-  selected,
-  onChange,
-}: {
-  chapterId: string;
-  selected: ReadonlySet<string>;
-  onChange: (next: Set<string>) => void;
-}) {
-  const slots = useQuery(openSlotsQuery(chapterId));
-
-  if (chapterId === "") {
-    return <p className="text-muted-foreground">Choisissez d’abord un chapitre.</p>;
-  }
-
-  if (slots.isPending) {
-    return <LoadingRows count={3} />;
-  }
-
-  if (slots.isError) {
-    return <ErrorState error={slots.error} onRetry={() => void slots.refetch()} />;
-  }
-
-  return slots.data.length === 0 ? (
-    <EmptyState
-      description="Aucun tuteur n’est libre sur ce chapitre dans les quatre semaines. Écrivez à l’équipe dans le chat support."
-      icon={CalendarXIcon}
-      title="Pas de créneau libre"
-    />
-  ) : (
-    <SlotPicker onChange={onChange} selected={selected} slots={slots.data} />
-  );
-}
-
-/** Subject, chapter, an optional message, then one or more slots, and a tutor if the student wants one. */
+/**
+ * Subject and chapter, a tutor if the student wants one, then the slots that tutor (or any) is
+ * free on, and an optional message. The tutor comes before the slots because it narrows them.
+ */
 export function RequestForm() {
   const viewer = useViewer();
   const school = useSchool();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const create = useCreateRequest();
   const [subjectId, setSubjectId] = useState<string | null>(null);
   const [slotKeys, setSlotKeys] = useState<ReadonlySet<string>>(new Set());
@@ -94,6 +63,48 @@ export function RequestForm() {
     },
   });
 
+  function selectSlots(next: ReadonlySet<string>) {
+    setSlotKeys(next);
+
+    form.setFieldValue("slots", parseSlotKeys(next));
+  }
+
+  function resetChoice() {
+    form.setFieldValue("targetTutorId", null);
+
+    selectSlots(new Set());
+  }
+
+  // Slots the newly chosen tutor is not free on would go to nobody: they are unticked.
+  function chooseTutor(tutorId: string | null) {
+    form.setFieldValue("targetTutorId", tutorId);
+
+    if (tutorId === null) {
+      return;
+    }
+
+    const slots = queryClient.getQueryData(
+      openSlotsQuery(form.getFieldValue("chapterId")).queryKey,
+    );
+
+    const free = new Set(
+      slots?.filter((slot) => slot.tutorIds.includes(tutorId)).map(slotKey) ?? [],
+    );
+
+    selectSlots(new Set([...slotKeys].filter((key) => free.has(key))));
+  }
+
+  if (subjectOptions.length === 0) {
+    return (
+      <EmptyState
+        action={<Button render={<Link to="/messages" />}>Écrire à l’équipe</Button>}
+        description="Aucun chapitre n’est ouvert pour votre classe pour l’instant. L’équipe peut en ajouter."
+        icon={BookXIcon}
+        title="Pas encore de chapitre"
+      />
+    );
+  }
+
   return (
     <form
       className="flex flex-col gap-5"
@@ -113,9 +124,7 @@ export function RequestForm() {
 
             form.setFieldValue("chapterId", "");
 
-            form.setFieldValue("targetTutorId", null);
-
-            setSlotKeys(new Set());
+            resetChoice();
           }}
           options={subjectOptions}
           placeholder="Choisir une matière"
@@ -135,9 +144,7 @@ export function RequestForm() {
                 onChange={(chapterId) => {
                   field.handleChange(chapterId);
 
-                  form.setFieldValue("targetTutorId", null);
-
-                  setSlotKeys(new Set());
+                  resetChoice();
                 }}
                 options={myChapters
                   .filter((chapter) => chapter.subjectId === subjectId)
@@ -152,6 +159,43 @@ export function RequestForm() {
           );
         }}
       </form.Field>
+      <form.Subscribe
+        selector={(state) => ({
+          chapterId: state.values.chapterId,
+          tutorId: state.values.targetTutorId,
+        })}
+      >
+        {({ chapterId, tutorId }) => (
+          <>
+            <TutorField chapterId={chapterId} onChange={chooseTutor} value={tutorId} />
+            <form.Field name="slots">
+              {(field) => {
+                const message = field.state.meta.errors[0]?.message;
+
+                return (
+                  <div className="flex flex-col gap-2">
+                    <Label render={<p />}>Créneaux possibles</Label>
+                    <p className="text-muted-foreground text-sm">
+                      Cochez-en plusieurs : un tuteur acceptera plus vite.
+                    </p>
+                    <SlotsField
+                      chapterId={chapterId}
+                      onChange={selectSlots}
+                      selected={slotKeys}
+                      tutorId={tutorId}
+                    />
+                    {message && (
+                      <p className="text-destructive-foreground text-sm" role="alert">
+                        {message}
+                      </p>
+                    )}
+                  </div>
+                );
+              }}
+            </form.Field>
+          </>
+        )}
+      </form.Subscribe>
       <form.Field name="message">
         {(field) => (
           <Field>
@@ -159,92 +203,19 @@ export function RequestForm() {
             <Textarea
               maxLength={1000}
               onChange={(event) => field.handleChange(event.target.value)}
-              placeholder="Ce qui bloque, l’exercice…"
+              placeholder="Ce qui bloque, l’exercice, la date du contrôle…"
               value={field.state.value}
             />
+            <FieldDescription>Le tuteur le lit avant d’accepter.</FieldDescription>
           </Field>
         )}
       </form.Field>
-      <form.Subscribe selector={(state) => state.values.chapterId}>
-        {(chapterId) => (
-          <>
-            <form.Field name="slots">
-              {(field) => {
-                const message = field.state.meta.errors[0]?.message;
-
-                return (
-                  <div className="flex flex-col gap-2">
-                    <Label>Créneaux possibles</Label>
-                    <p className="text-muted-foreground text-sm">
-                      Cochez-en plusieurs : vous aurez plus de chances.
-                    </p>
-                    <SlotsField
-                      chapterId={chapterId}
-                      onChange={(next) => {
-                        setSlotKeys(next);
-
-                        field.handleChange(parseSlotKeys(next));
-                      }}
-                      selected={slotKeys}
-                    />
-                    {message && <p className="text-destructive-foreground text-sm">{message}</p>}
-                  </div>
-                );
-              }}
-            </form.Field>
-            <TutorField
-              chapterId={chapterId}
-              onChange={(tutorId) => form.setFieldValue("targetTutorId", tutorId)}
-            />
-          </>
-        )}
-      </form.Subscribe>
       <Button size="lg" type="submit">
-        Envoyer la demande
+        <SendIcon aria-hidden="true" />
+        {slotKeys.size > 1
+          ? `Envoyer la demande · ${slotKeys.size} créneaux`
+          : "Envoyer la demande"}
       </Button>
     </form>
-  );
-}
-
-function TutorField({
-  chapterId,
-  onChange,
-}: {
-  chapterId: string;
-  onChange: (tutorId: string | null) => void;
-}) {
-  const { settings } = useSession();
-  const tutors = useQuery(chapterTutorsQuery(chapterId));
-  const [value, setValue] = useState(ANY_TUTOR);
-
-  if (chapterId === "" || !tutors.data || tutors.data.length === 0) {
-    return null;
-  }
-
-  return (
-    <Field>
-      <FieldLabel>Tuteur (facultatif)</FieldLabel>
-      <ChoiceSelect
-        ariaLabel="Tuteur"
-        onChange={(next) => {
-          setValue(next);
-
-          onChange(next === ANY_TUTOR ? null : next);
-        }}
-        options={[
-          { value: ANY_TUTOR, label: "N’importe quel tuteur" },
-          ...tutors.data.map((tutor) => ({
-            value: tutor.id,
-            label: tutor.hasMet ? `${tutor.name} · déjà vu` : tutor.name,
-          })),
-        ]}
-        placeholder="N’importe quel tuteur"
-        value={value}
-      />
-      <FieldDescription>
-        Le tuteur choisi a la demande pour lui seul pendant {settings.exclusivityHours} h, puis elle
-        part à tous.
-      </FieldDescription>
-    </Field>
   );
 }

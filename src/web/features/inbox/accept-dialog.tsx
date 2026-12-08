@@ -123,7 +123,11 @@ export function AcceptDialog({ card }: { card: InboxCard }) {
             }
             render={<Button />}
           >
-            {selected.size === 0 ? "Cochez un élève" : "Confirmer"}
+            {selected.size === 0
+              ? "Cochez un élève"
+              : card.lessonId
+                ? "Ajouter à la séance"
+                : "Prévoir la séance"}
           </DialogClose>
         </DialogFooter>
       </DialogPopup>
