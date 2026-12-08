@@ -3,7 +3,7 @@ import { useMutationState } from "@tanstack/react-query";
 import { messageSchema } from "@/shared/conversations";
 import { useViewer } from "@/web/features/session";
 
-import type { ChatMessage } from "./message-queries";
+import type { ChatMessage } from "../message-queries";
 import { sendMessageKey } from "./use-send-message";
 
 /**

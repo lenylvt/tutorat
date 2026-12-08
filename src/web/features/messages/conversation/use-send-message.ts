@@ -6,7 +6,7 @@ import { api } from "@/web/lib/api";
 import { call, isNetworkFailure } from "@/web/lib/api-call";
 import { toastError } from "@/web/lib/toast-error";
 
-import { conversationQuery, conversationsQuery } from "./message-queries";
+import { conversationQuery, conversationsQuery } from "../message-queries";
 
 type NewMessage = z.infer<typeof messageSchema>;
 

@@ -1,5 +1,5 @@
-import type { ChatMessage } from "./message-queries";
-import { dayOf } from "./message-time";
+import type { ChatMessage } from "../message-queries";
+import { dayOf } from "../message-time";
 
 /** Messages from one person sent close together read as one block, like any messaging app. */
 const RUN_GAP_MS = 5 * 60_000;

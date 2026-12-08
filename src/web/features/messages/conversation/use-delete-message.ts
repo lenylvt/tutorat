@@ -2,7 +2,7 @@ import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
 import { useOptimisticMutation } from "@/web/lib/use-optimistic-mutation";
 
-import { conversationQuery } from "./message-queries";
+import { conversationQuery } from "../message-queries";
 
 /** The team removes a message: it shows as deleted at once, and comes back if refused. */
 export function useDeleteMessage(conversationId: string) {

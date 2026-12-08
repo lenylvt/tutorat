@@ -5,7 +5,7 @@ import { FileAttachment } from "@/web/features/files";
 import { cn } from "@/web/lib/cn";
 import { Button } from "@/web/lib/ui/button";
 
-import type { ChatMessage } from "../message-queries";
+import type { ChatMessage } from "../../message-queries";
 import { splitLinks } from "./split-links";
 
 const LINK_CLASS = "font-medium underline underline-offset-4";

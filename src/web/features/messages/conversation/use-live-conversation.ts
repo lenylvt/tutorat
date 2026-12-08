@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { openLiveSocket } from "@/web/lib/open-live-socket";
 
-import { conversationQuery } from "./message-queries";
+import { conversationQuery } from "../message-queries";
 
 const liveEventSchema = z.object({ type: z.literal("message") });
 

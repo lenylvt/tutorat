@@ -5,7 +5,7 @@ import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 
 import { ConversationHeader } from "./conversation-header";
 import { MessageComposer } from "./message-composer";
-import { conversationQuery } from "./message-queries";
+import { conversationQuery } from "../message-queries";
 import { MessageThread } from "./message-thread";
 import { useDeleteMessage } from "./use-delete-message";
 import { usePendingMessages } from "./use-pending-messages";

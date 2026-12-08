@@ -3,8 +3,8 @@ import { ArrowLeftIcon, CalendarIcon, UsersRoundIcon } from "lucide-react";
 
 import { Button } from "@/web/lib/ui/button";
 
-import { ConversationIcon } from "./conversation-icon";
-import type { Conversation } from "./message-queries";
+import { ConversationIcon } from "../conversation-icon";
+import type { Conversation } from "../message-queries";
 
 /** Back to the list, who is in the conversation, and the lesson or group it belongs to. */
 export function ConversationHeader({ conversation }: { conversation: Conversation }) {

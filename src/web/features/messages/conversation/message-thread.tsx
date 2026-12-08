@@ -5,9 +5,9 @@ import { cn } from "@/web/lib/cn";
 import { Badge } from "@/web/lib/ui/badge";
 
 import { MessageBubble } from "./bubble/message-bubble";
-import type { Conversation } from "./message-queries";
+import type { Conversation } from "../message-queries";
 import { groupMessages } from "./message-runs";
-import { dayOf, formatClock, formatDayHeading } from "./message-time";
+import { dayOf, formatClock, formatDayHeading } from "../message-time";
 
 type MessageThreadProps = {
   conversation: Conversation;
