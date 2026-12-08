@@ -1,4 +1,4 @@
-import { ArrowRightIcon, LinkIcon } from "lucide-react";
+import { ArrowRightIcon } from "lucide-react";
 import { useForm } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -26,36 +26,15 @@ import { Input } from "@/web/lib/ui/input";
 import { Spinner } from "@/web/lib/ui/spinner";
 
 import { AutoHeight } from "./auto-height";
+import { SentPanel } from "./sent-panel";
 import { useVisualViewport } from "./use-visual-viewport";
 
-// The link usually opens in another tab: checking the session now and then brings this one in too.
+// The link opens in the default browser: checking the session now and then brings this tab in too.
 const SESSION_POLL_MS = 3000;
 
 const formSchema = z.object({ email: signInEmailSchema });
 
-type Sent = { email: string; devLink: string | null };
-
-function SentPanel({ email, devLink }: Sent) {
-  return (
-    <CardPanel className="flex flex-col gap-4">
-      <p className="text-muted-foreground">
-        Un lien de connexion a été envoyé à{" "}
-        <span className="break-all font-medium text-foreground">{email}</span>. Pensez à regarder
-        dans les spams.
-      </p>
-      {devLink && (
-        <Button render={<a href={devLink} />} size="lg" variant="outline">
-          <LinkIcon aria-hidden="true" />
-          Ouvrir le lien (développement)
-        </Button>
-      )}
-      <p className="flex items-center gap-2 text-muted-foreground text-sm" role="status">
-        <Spinner aria-hidden="true" className="size-4" role="presentation" />
-        En attente du lien…
-      </p>
-    </CardPanel>
-  );
-}
+type Sent = { email: string; devLink: string | null; devCode: string | null };
 
 /** Sign-in: one field, the e-mail address, and a button under it. */
 export function LoginPage() {
@@ -84,12 +63,14 @@ export function LoginPage() {
       setSendError(null);
 
       try {
-        const { devLink } = await call(api.api.session["magic-link"].$post({ json: { email } }));
+        const { devLink, devCode } = await call(
+          api.api.session["magic-link"].$post({ json: { email } }),
+        );
 
         // Closing the keyboard lets the card glide back to the centre of the screen.
         inputRef.current?.blur();
 
-        setSent({ email, devLink });
+        setSent({ email, devLink, devCode });
       } catch (error) {
         setSendError(errorMessage(error));
       }
@@ -115,8 +96,8 @@ export function LoginPage() {
             <CardFrameTitle>{sent === null ? "Connexion" : "E-mail envoyé"}</CardFrameTitle>
             <CardFrameDescription>
               {sent === null
-                ? "Recevez un lien de connexion par e-mail."
-                : "Ouvrez le lien pour vous connecter."}
+                ? "Recevez un code de connexion par e-mail."
+                : "Saisissez le code reçu pour vous connecter."}
             </CardFrameDescription>
           </CardFrameHeader>
           <Card>
@@ -186,7 +167,13 @@ export function LoginPage() {
                     key="sent"
                     transition={spring.moderate}
                   >
-                    <SentPanel devLink={sent.devLink} email={sent.email} />
+                    <SentPanel
+                      devCode={sent.devCode}
+                      devLink={sent.devLink}
+                      email={sent.email}
+                      onChangeEmail={() => setSent(null)}
+                      onSignedIn={() => void navigate({ to: "/", replace: true })}
+                    />
                   </motion.div>
                 )}
               </AnimatePresence>

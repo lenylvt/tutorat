@@ -5,13 +5,18 @@ import { HTTPException } from "hono/http-exception";
 import { userRoles, users } from "../../../shared/db/schema";
 import { magicLinkRequestSchema } from "../../../shared/session";
 import type { AppEnv } from "../../lib/app-env";
-import { NOT_ALLOWED_MESSAGE, authFor } from "../../lib/auth";
+import { NOT_ALLOWED_MESSAGE, SIGN_IN_MINUTES, authFor } from "../../lib/auth";
+import { sendMail } from "../../lib/mail";
+import { renderMail } from "../../lib/render-mail";
 import { isEmailAllowed } from "../../lib/is-email-allowed";
 import { optionalEnv } from "../../lib/optional-env";
 import { getFeatures, getSettings } from "../../lib/settings";
 import { validate } from "../../lib/validate";
 import { loadViewer } from "../../lib/viewer";
 import type { Db } from "../../lib/db";
+
+/** What Better Auth generated for this mail, filled in by the collector callbacks. */
+type SignInSecrets = { link?: string; code?: string };
 
 // The first admin: listed in ADMIN_EMAILS, or in dev the first person to sign in.
 async function grantBootstrapAdmin(db: Db, env: Env, userId: string, email: string) {
@@ -46,10 +51,15 @@ export const sessionRoutes = new Hono<AppEnv>()
       throw new HTTPException(403, { message: NOT_ALLOWED_MESSAGE });
     }
 
-    let devLink: string | null = null;
+    const secrets: SignInSecrets = {};
 
-    const auth = authFor(c, (url) => {
-      devLink = url;
+    const auth = authFor(c, {
+      onMagicLink: (url) => {
+        secrets.link = url;
+      },
+      onCode: (code) => {
+        secrets.code = code;
+      },
     });
 
     await auth.api.signInMagicLink({
@@ -57,7 +67,29 @@ export const sessionRoutes = new Hono<AppEnv>()
       headers: c.req.raw.headers,
     });
 
-    return c.json({ devLink: c.env.DEV_SHOW_MAGIC_LINK === "true" ? devLink : null });
+    await auth.api.sendVerificationOTP({ body: { email, type: "sign-in" } });
+
+    if (secrets.link === undefined || secrets.code === undefined) {
+      throw new Error("Better Auth generated no sign-in link or code.");
+    }
+
+    await sendMail(c.env, {
+      to: email,
+      subject: `${secrets.code} est votre code de connexion au tutorat`,
+      ...renderMail({
+        heading: "Connexion au tutorat",
+        paragraphs: [
+          "Saisissez ce code dans l’app Tutorat, ou touchez le bouton pour vous connecter dans le navigateur.",
+        ],
+        code: secrets.code,
+        action: { label: "Me connecter", url: secrets.link },
+        footnote: `Le code et le lien restent valables ${SIGN_IN_MINUTES} minutes. Si vous n’avez rien demandé, ignorez ce message.`,
+      }),
+    });
+
+    const isDev = c.env.DEV_SHOW_MAGIC_LINK === "true";
+
+    return c.json({ devLink: isDev ? secrets.link : null, devCode: isDev ? secrets.code : null });
   })
   .get("/me", async (c) => {
     const db = c.get("db");

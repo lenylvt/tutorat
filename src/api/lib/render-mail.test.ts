@@ -28,6 +28,13 @@ describe("renderMail", () => {
     );
   });
 
+  it("shows the code in both bodies", () => {
+    const { html, text } = renderMail({ ...content, code: "123456" });
+
+    expect(html).toContain(">123456</p>");
+    expect(text).toContain("Touchez le bouton <ici>.\n\n123456\n\nMe connecter");
+  });
+
   it("leaves out the button and the footnote when there are none", () => {
     const { html, text } = renderMail({ ...content, action: undefined, footnote: undefined });
 

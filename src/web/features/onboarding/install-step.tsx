@@ -40,6 +40,10 @@ export function InstallStep() {
   return (
     <CardPanel className="flex flex-col gap-4">
       <InstallGuide />
+      <p className="text-muted-foreground text-sm">
+        Ouvrez ensuite l’app depuis l’écran d’accueil : elle demande de vous reconnecter avec un
+        code envoyé par e-mail.
+      </p>
       <Button disabled={finish.isPending} onClick={() => done(false)} size="lg">
         {finish.isPending && <Spinner aria-hidden="true" />}
         C’est installé

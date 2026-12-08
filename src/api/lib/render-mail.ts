@@ -1,6 +1,8 @@
 type MailContent = {
   heading: string;
   paragraphs: ReadonlyArray<string>;
+  /** A one-time code shown large, for apps that cannot open the link themselves. */
+  code?: string;
   action?: { label: string; url: string };
   footnote?: string;
 };
@@ -40,6 +42,10 @@ function renderAction(action: { label: string; url: string }) {
 <p style="margin:24px 0 0;font-family:${FONT};font-size:13px;line-height:18px;color:${COLOR.faint}">Le bouton ne marche pas ? Copiez ce lien dans votre navigateur :<br><a href="${url}" style="color:${COLOR.muted};word-break:break-all">${url}</a></p>`;
 }
 
+function renderCode(code: string) {
+  return `<p style="margin:0 0 20px;padding:16px;border-radius:16px;background:${COLOR.frame};font-family:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;line-height:40px;font-weight:600;letter-spacing:8px;text-align:center;color:${COLOR.foreground}">${escapeHtml(code)}</p>`;
+}
+
 function renderHtml(content: MailContent) {
   const paragraphs = content.paragraphs
     .map(
@@ -72,6 +78,7 @@ function renderHtml(content: MailContent) {
       <tr><td style="background:${COLOR.card};border-radius:24px;padding:32px 28px">
         <h1 style="margin:0 0 12px;font-family:${FONT};font-size:22px;line-height:28px;font-weight:600;color:${COLOR.foreground}">${escapeHtml(content.heading)}</h1>
         ${paragraphs}
+        ${content.code ? renderCode(content.code) : ""}
         ${content.action ? renderAction(content.action) : ""}
       </td></tr>
       <tr><td style="padding:0 8px">${footnote}</td></tr>
@@ -86,6 +93,7 @@ function renderText(content: MailContent) {
   return [
     content.heading,
     ...content.paragraphs,
+    content.code ?? "",
     content.action ? `${content.action.label} : ${content.action.url}` : "",
     content.footnote ?? "",
   ]
