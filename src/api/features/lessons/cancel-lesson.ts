@@ -8,6 +8,7 @@ import {
   conversations,
   lessonStudents,
   lessons,
+  openHours,
   requestOffers,
   requests,
 } from "../../../shared/db/schema";
@@ -72,8 +73,16 @@ export async function cancelLesson(
       await removeConversationMember(db, conversation.id, viewer.id);
     }
 
+    const [openHour] = await db
+      .select({ lessonId: openHours.lessonId })
+      .from(openHours)
+      .where(eq(openHours.lessonId, lessonId));
+
+    // A group's lessons and a teacher's Open Hours stay for the others, even with no one left.
     const isEmpty =
-      !lesson.groupId && seats.every((seat) => seat.isCancelled || seat.studentId === viewer.id);
+      !lesson.groupId &&
+      !openHour &&
+      seats.every((seat) => seat.isCancelled || seat.studentId === viewer.id);
 
     if (isEmpty) {
       await db.update(lessons).set({ status: "cancelled" }).where(eq(lessons.id, lessonId));
