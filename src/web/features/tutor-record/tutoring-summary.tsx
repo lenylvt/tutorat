@@ -1,10 +1,12 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
 import { formatCount } from "@/web/lib/format";
 import { Section } from "@/web/lib/screen/section";
 import { ErrorState } from "@/web/lib/screen/status-views";
+import { Button } from "@/web/lib/ui/button";
 import { Skeleton } from "@/web/lib/ui/skeleton";
 
 import { formatMinutes } from "./format-minutes";
@@ -29,6 +31,13 @@ export function TutoringSummary() {
 
   return (
     <Section
+      action={
+        summary.data && summary.data.lessonCount > 0 ? (
+          <Button render={<Link to="/profil/attestation" />} size="sm" variant="ghost">
+            Attestation
+          </Button>
+        ) : undefined
+      }
       description={
         summary.data?.yearLabel
           ? `Année ${summary.data.yearLabel}, séances terminées avec au moins un élève.`

@@ -36,6 +36,7 @@ import { Route as AppMessagesIndexRouteImport } from './routes/_app/messages.ind
 import { Route as AppMessagesConversationIdRouteImport } from './routes/_app/messages.$conversationId'
 import { Route as AppOpenHoursIndexRouteImport } from './routes/_app/open-hours.index'
 import { Route as AppOpenHoursNouvelleRouteImport } from './routes/_app/open-hours.nouvelle'
+import { Route as AppProfilAttestationRouteImport } from './routes/_app/profil_.attestation'
 import { Route as AppSeancesIndexRouteImport } from './routes/_app/seances.index'
 import { Route as AppSeancesLessonIdRouteImport } from './routes/_app/seances.$lessonId'
 import { Route as AppEquipeGestionCalendrierRouteImport } from './routes/_app/equipe/_gestion/calendrier'
@@ -182,6 +183,11 @@ const AppOpenHoursNouvelleRoute = AppOpenHoursNouvelleRouteImport.update({
   path: '/open-hours/nouvelle',
   getParentRoute: () => AppRoute,
 } as any)
+const AppProfilAttestationRoute = AppProfilAttestationRouteImport.update({
+  id: '/profil_/attestation',
+  path: '/profil/attestation',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSeancesIndexRoute = AppSeancesIndexRouteImport.update({
   id: '/seances/',
   path: '/seances/',
@@ -267,6 +273,7 @@ export interface FileRoutesByFullPath {
   '/groupes/nouveau': typeof AppGroupesNouveauRoute
   '/messages/$conversationId': typeof AppMessagesConversationIdRoute
   '/open-hours/nouvelle': typeof AppOpenHoursNouvelleRoute
+  '/profil/attestation': typeof AppProfilAttestationRoute
   '/seances/$lessonId': typeof AppSeancesLessonIdRoute
   '/equipe/': typeof AppEquipeIndexRoute
   '/groupes/': typeof AppGroupesIndexRoute
@@ -305,6 +312,7 @@ export interface FileRoutesByTo {
   '/groupes/nouveau': typeof AppGroupesNouveauRoute
   '/messages/$conversationId': typeof AppMessagesConversationIdRoute
   '/open-hours/nouvelle': typeof AppOpenHoursNouvelleRoute
+  '/profil/attestation': typeof AppProfilAttestationRoute
   '/seances/$lessonId': typeof AppSeancesLessonIdRoute
   '/groupes': typeof AppGroupesIndexRoute
   '/messages': typeof AppMessagesIndexRoute
@@ -345,6 +353,7 @@ export interface FileRoutesById {
   '/_app/groupes/nouveau': typeof AppGroupesNouveauRoute
   '/_app/messages/$conversationId': typeof AppMessagesConversationIdRoute
   '/_app/open-hours/nouvelle': typeof AppOpenHoursNouvelleRoute
+  '/_app/profil_/attestation': typeof AppProfilAttestationRoute
   '/_app/seances/$lessonId': typeof AppSeancesLessonIdRoute
   '/_app/equipe/': typeof AppEquipeIndexRoute
   '/_app/groupes/': typeof AppGroupesIndexRoute
@@ -385,6 +394,7 @@ export interface FileRouteTypes {
     | '/groupes/nouveau'
     | '/messages/$conversationId'
     | '/open-hours/nouvelle'
+    | '/profil/attestation'
     | '/seances/$lessonId'
     | '/equipe/'
     | '/groupes/'
@@ -423,6 +433,7 @@ export interface FileRouteTypes {
     | '/groupes/nouveau'
     | '/messages/$conversationId'
     | '/open-hours/nouvelle'
+    | '/profil/attestation'
     | '/seances/$lessonId'
     | '/groupes'
     | '/messages'
@@ -462,6 +473,7 @@ export interface FileRouteTypes {
     | '/_app/groupes/nouveau'
     | '/_app/messages/$conversationId'
     | '/_app/open-hours/nouvelle'
+    | '/_app/profil_/attestation'
     | '/_app/seances/$lessonId'
     | '/_app/equipe/'
     | '/_app/groupes/'
@@ -677,6 +689,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOpenHoursNouvelleRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/profil_/attestation': {
+      id: '/_app/profil_/attestation'
+      path: '/profil/attestation'
+      fullPath: '/profil/attestation'
+      preLoaderRoute: typeof AppProfilAttestationRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/seances/': {
       id: '/_app/seances/'
       path: '/seances'
@@ -821,6 +840,7 @@ interface AppRouteChildren {
   AppGroupesNouveauRoute: typeof AppGroupesNouveauRoute
   AppMessagesConversationIdRoute: typeof AppMessagesConversationIdRoute
   AppOpenHoursNouvelleRoute: typeof AppOpenHoursNouvelleRoute
+  AppProfilAttestationRoute: typeof AppProfilAttestationRoute
   AppSeancesLessonIdRoute: typeof AppSeancesLessonIdRoute
   AppGroupesIndexRoute: typeof AppGroupesIndexRoute
   AppMessagesIndexRoute: typeof AppMessagesIndexRoute
@@ -843,6 +863,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppGroupesNouveauRoute: AppGroupesNouveauRoute,
   AppMessagesConversationIdRoute: AppMessagesConversationIdRoute,
   AppOpenHoursNouvelleRoute: AppOpenHoursNouvelleRoute,
+  AppProfilAttestationRoute: AppProfilAttestationRoute,
   AppSeancesLessonIdRoute: AppSeancesLessonIdRoute,
   AppGroupesIndexRoute: AppGroupesIndexRoute,
   AppMessagesIndexRoute: AppMessagesIndexRoute,

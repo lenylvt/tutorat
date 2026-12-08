@@ -12,11 +12,19 @@ import type { AppEnv } from "../../lib/app-env";
 import { validate } from "../../lib/validate";
 import { requireTutoring, requireViewer } from "../../lib/viewer";
 import { replaceAvailabilities, replaceTutorChapters } from "./tutor-offer";
-import { tutoringSummary } from "./tutoring-summary";
+import { tutoringRecord } from "./tutoring-record";
 
 export const tutorRoutes = new Hono<AppEnv>()
   // Anyone may read their own: a former tutor keeps the hours they gave.
-  .get("/summary", async (c) => c.json(await tutoringSummary(c.get("db"), requireViewer(c).id)))
+  .get("/summary", async (c) => {
+    const { lessons: _lessons, ...summary } = await tutoringRecord(
+      c.get("db"),
+      requireViewer(c).id,
+    );
+
+    return c.json(summary);
+  })
+  .get("/record", async (c) => c.json(await tutoringRecord(c.get("db"), requireViewer(c).id)))
   .get("/chapters", async (c) => {
     const viewer = requireTutoring(c);
 
