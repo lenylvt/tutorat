@@ -6,6 +6,7 @@ import { cn } from "@/web/lib/cn";
 import { Button } from "@/web/lib/ui/button";
 
 import type { ChatMessage } from "../message-queries";
+import { splitLinks } from "./split-links";
 
 const LINK_CLASS = "font-medium underline underline-offset-4";
 
@@ -54,7 +55,23 @@ export function MessageBubble({ message, isMine, onDelete }: MessageBubbleProps)
         ) : (
           <>
             {message.body !== "" && (
-              <p className="whitespace-pre-wrap break-words">{message.body}</p>
+              <p className="whitespace-pre-wrap break-words">
+                {splitLinks(message.body).map((part, index) =>
+                  part.kind === "link" ? (
+                    <a
+                      className={LINK_CLASS}
+                      href={part.value}
+                      key={index}
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      {part.value}
+                    </a>
+                  ) : (
+                    part.value
+                  ),
+                )}
+              </p>
             )}
             <MessageLink message={message} />
             {message.files.map((file) => (
