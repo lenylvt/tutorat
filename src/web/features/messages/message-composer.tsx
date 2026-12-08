@@ -74,6 +74,8 @@ export function MessageComposer({ conversationId }: { conversationId: string }) 
         />
         <textarea
           aria-label="Message"
+          // Return sends: phone keyboards then label that key "Envoyer" instead of a line break.
+          enterKeyHint="send"
           className="field-sizing-content max-h-40 min-h-9 flex-1 resize-none bg-transparent px-1 py-1.5 text-base outline-none placeholder:text-muted-foreground/72 sm:min-h-8 sm:py-1 sm:text-sm"
           maxLength={4000}
           onChange={(event) => changeBody(event.target.value)}
