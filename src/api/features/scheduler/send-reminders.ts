@@ -1,8 +1,9 @@
 import { and, eq, gte, lte } from "drizzle-orm";
 
 import { addDays } from "../../../shared/calendar/iso-date";
+import { formatClock } from "../../../shared/calendar/format-day";
 import { parisDate, parisTime } from "../../../shared/calendar/paris-time";
-import { lessonStudents, lessons, rooms } from "../../../shared/db/schema";
+import { chapters, lessonStudents, lessons, rooms, subjects } from "../../../shared/db/schema";
 import type { Db } from "../../lib/db";
 import { loadSchoolCalendar } from "../../lib/schedule/school-calendar";
 import { notify } from "../notifications/notify";
@@ -17,8 +18,15 @@ export async function sendReminders(env: Env, db: Db) {
   const calendar = await loadSchoolCalendar(db);
 
   const upcoming = await db
-    .select({ lesson: lessons, roomName: rooms.name })
+    .select({
+      lesson: lessons,
+      roomName: rooms.name,
+      subjectName: subjects.name,
+      chapterTitle: chapters.title,
+    })
     .from(lessons)
+    .innerJoin(subjects, eq(subjects.id, lessons.subjectId))
+    .leftJoin(chapters, eq(chapters.id, lessons.chapterId))
     .leftJoin(rooms, eq(rooms.id, lessons.roomId))
     .where(
       and(
@@ -28,7 +36,7 @@ export async function sendReminders(env: Env, db: Db) {
       ),
     );
 
-  for (const { lesson, roomName } of upcoming) {
+  for (const { lesson, roomName, subjectName, chapterTitle } of upcoming) {
     const times = calendar.timesOf(lesson, lesson.periodCount);
 
     if (!times) {
@@ -59,7 +67,9 @@ export async function sendReminders(env: Env, db: Db) {
 
     await notify(env, db, [lesson.tutorId, ...students.map((student) => student.id)], "reminder", {
       title: isHourBefore ? "Séance dans moins d’une heure" : "Séance demain",
-      body: `${parisTime(times.startsAt).replace(":", " h ")}${roomName ? ` · ${roomName}` : ""}`,
+      body: [formatClock(parisTime(times.startsAt)), subjectName, chapterTitle, roomName]
+        .filter((part) => part !== null)
+        .join(" · "),
       link: `/seances/${lesson.id}`,
     });
   }
