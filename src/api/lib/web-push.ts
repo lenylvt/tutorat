@@ -1,19 +1,16 @@
-// Payload-less Web Push: the push only wakes the service worker, which then fetches the latest
-// notification from the API. No payload means no RFC 8291 encryption, so WebCrypto alone signs it.
+import { base64UrlToBytes, bytesToBase64Url } from "./base64-url";
+import { encryptPushPayload } from "./push-encryption";
 
-function base64UrlToBytes(value: string) {
-  const base64 = value.replaceAll("-", "+").replaceAll("_", "/");
-  const binary = atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "="));
+type Subscription = { endpoint: string; p256dh: string; auth: string };
 
-  return Uint8Array.from(binary, (char) => char.codePointAt(0) ?? 0);
-}
-
-function bytesToBase64Url(bytes: Uint8Array) {
-  return btoa(String.fromCodePoint(...bytes))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replace(/=+$/u, "");
-}
+/** What the phone shows, and what the app needs once it is tapped. */
+export type PushNotice = {
+  id: string;
+  title: string;
+  body: string;
+  link: string;
+  unreadCount: number;
+};
 
 function textToBase64Url(text: string) {
   return bytesToBase64Url(new TextEncoder().encode(text));
@@ -59,19 +56,49 @@ async function vapidToken(env: Env, endpoint: string) {
   return `${unsigned}.${bytesToBase64Url(new Uint8Array(signature))}`;
 }
 
-/** Wakes one subscription. Returns "gone" when the browser dropped it, so the caller deletes it. */
-export async function sendPush(env: Env, endpoint: string) {
+/**
+ * A Declarative Web Push message (W3C Push API): Safari shows it even when the service worker does
+ * not run, and every browser's service worker reads the same JSON. The app badge rides in `data`:
+ * Safari crashed on the top-level `app_badge` member (WebKit bug 297907).
+ */
+function declarativeMessage(env: Env, notice: PushNotice) {
+  const link = new URL(notice.link, env.APP_URL);
+
+  return JSON.stringify({
+    web_push: 8030,
+    notification: {
+      title: notice.title,
+      // One aes128gcm record holds 4 KB: a long body is cut rather than refused.
+      body: notice.body.length > 1000 ? `${notice.body.slice(0, 999)}…` : notice.body,
+      navigate: link.href,
+      lang: "fr-FR",
+      dir: "ltr",
+      tag: notice.id,
+      data: {
+        id: notice.id,
+        link: `${link.pathname}${link.search}`,
+        unreadCount: notice.unreadCount,
+      },
+    },
+  });
+}
+
+/** Sends one notification. Returns "gone" when the browser dropped the subscription, so the caller deletes it. */
+export async function sendPush(env: Env, subscription: Subscription, notice: PushNotice) {
   if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) {
     return "skipped";
   }
 
-  const response = await fetch(endpoint, {
+  const response = await fetch(subscription.endpoint, {
     method: "POST",
     headers: {
-      Authorization: `vapid t=${await vapidToken(env, endpoint)}, k=${env.VAPID_PUBLIC_KEY}`,
+      Authorization: `vapid t=${await vapidToken(env, subscription.endpoint)}, k=${env.VAPID_PUBLIC_KEY}`,
+      "Content-Encoding": "aes128gcm",
+      "Content-Type": "application/octet-stream",
       TTL: "86400",
       Urgency: "normal",
     },
+    body: await encryptPushPayload(declarativeMessage(env, notice), subscription),
   });
 
   if (response.status === 404 || response.status === 410) {
