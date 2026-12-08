@@ -9,7 +9,7 @@ import {
   LockIcon,
 } from "lucide-react";
 
-import { isTeam } from "@/shared/roles";
+import { canTutor, isTeam } from "@/shared/roles";
 import { BecomeTutorButton, useCanBecomeTutor } from "@/web/features/become-tutor";
 import { inboxCount, inboxQuery } from "@/web/features/inbox";
 import { LessonRow, myLessonsQuery } from "@/web/features/lessons";
@@ -142,7 +142,7 @@ function NoRole() {
 export function HomePage() {
   const viewer = useViewer();
   const isStudent = viewer.roles.includes("student");
-  const isTutor = viewer.roles.includes("tutor");
+  const isTutor = canTutor(viewer.roles);
 
   return (
     <Page title="Accueil">

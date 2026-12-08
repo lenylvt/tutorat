@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { notificationPreferencesSchema } from "@/shared/me";
 import { EVENT_LABELS, NOTIFICATION_EVENTS } from "@/shared/notification-events";
 import type { NotificationEvent } from "@/shared/notification-events";
-import { isTeam } from "@/shared/roles";
+import { canTutor, isTeam } from "@/shared/roles";
 import type { Role } from "@/shared/roles";
 import { EnablePushButton } from "@/web/features/push";
 import { useViewer } from "@/web/features/session";
@@ -25,7 +25,7 @@ type Preference = { event: NotificationEvent; isPushEnabled: boolean; isEmailEna
 function eventsFor(roles: ReadonlyArray<Role>) {
   return NOTIFICATION_EVENTS.filter((event) => {
     if (event === "request_new") {
-      return roles.includes("tutor");
+      return canTutor(roles);
     }
 
     return event !== "team_alert" || isTeam(roles);

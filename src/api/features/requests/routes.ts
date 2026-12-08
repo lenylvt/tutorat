@@ -30,7 +30,7 @@ import { eligibleTutors } from "../../lib/schedule/eligible-tutors";
 import { loadSchoolCalendar } from "../../lib/schedule/school-calendar";
 import { getSettings } from "../../lib/settings";
 import { validate } from "../../lib/validate";
-import { requireActive, requireRole, requireViewer } from "../../lib/viewer";
+import { requireActive, requireRole, requireTutoring, requireViewer } from "../../lib/viewer";
 import { createRequest } from "./create";
 import { buildInbox } from "./inbox";
 import { notify } from "../notifications/notify";
@@ -259,13 +259,13 @@ export const requestRoutes = new Hono<AppEnv>()
     return c.json({ added: added.length });
   })
   .get("/inbox", async (c) => {
-    const viewer = requireRole(c, "tutor");
+    const viewer = requireTutoring(c);
     const db = c.get("db");
 
     return c.json(await buildInbox(db, await loadSchoolCalendar(db), viewer));
   })
   .get("/rooms", validate("query", roomQuerySchema), async (c) => {
-    const viewer = requireRole(c, "tutor");
+    const viewer = requireTutoring(c);
     const db = c.get("db");
     const query = c.req.valid("query");
 
@@ -280,7 +280,7 @@ export const requestRoutes = new Hono<AppEnv>()
   .post("/accept", validate("json", acceptRequestsSchema), async (c) => {
     const viewer = requireActive(c);
 
-    requireRole(c, "tutor");
+    requireTutoring(c);
 
     // Through the school's single booking desk, so concurrent acceptances never double-book.
     const desk = c.env.BOOKING.get(c.env.BOOKING.idFromName("school"));
@@ -296,7 +296,7 @@ export const requestRoutes = new Hono<AppEnv>()
   .post("/:id/answer", async (c) => {
     const viewer = requireActive(c);
 
-    requireRole(c, "tutor");
+    requireTutoring(c);
 
     const desk = c.env.BOOKING.get(c.env.BOOKING.idFromName("school"));
 
@@ -309,7 +309,7 @@ export const requestRoutes = new Hono<AppEnv>()
     return c.json({ conversationId: outcome.conversationId }, 201);
   })
   .post("/:id/decline", async (c) => {
-    const viewer = requireRole(c, "tutor");
+    const viewer = requireTutoring(c);
 
     await c
       .get("db")
@@ -323,7 +323,7 @@ export const requestRoutes = new Hono<AppEnv>()
   })
   // Undoes "Pas pour moi": the request comes back to this tutor's inbox.
   .delete("/:id/decline", async (c) => {
-    const viewer = requireRole(c, "tutor");
+    const viewer = requireTutoring(c);
 
     await c
       .get("db")

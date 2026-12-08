@@ -27,6 +27,12 @@ export const TAB_DEFINITIONS: ReadonlyArray<TabDefinition> = [
     includes: (person) => person.roles.includes("tutor") || person.tutorStatus === "pending",
     filters: ["level", "subjectId"],
   },
+  {
+    value: "teachers",
+    label: "Profs",
+    includes: (person) => person.roles.includes("teacher"),
+    filters: ["subjectId"],
+  },
   { value: "team", label: "Équipe", includes: (person) => isTeam(person.roles), filters: [] },
   {
     value: "todo",

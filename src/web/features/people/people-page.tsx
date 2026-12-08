@@ -20,6 +20,7 @@ import { PersonRow } from "./person-row";
 const EMPTY_MESSAGES = {
   students: "Aucun élève ne correspond.",
   tutors: "Aucun tuteur ne correspond.",
+  teachers: "Aucun prof ne correspond. Donnez le rôle Prof depuis la fiche d’une personne.",
   team: "Personne dans l’équipe ne correspond.",
   todo: "Rien à traiter : aucun tuteur à valider, personne de suspendu.",
   all: "Personne ne correspond.",

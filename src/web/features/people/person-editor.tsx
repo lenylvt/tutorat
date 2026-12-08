@@ -159,7 +159,7 @@ export function PersonEditor({ person }: { person: PersonFile["person"] }) {
                 // Nobody takes their own team role away by mistake.
                 disabled={
                   !canChangeRole(viewer.roles, role) ||
-                  (isSelf && role !== "student" && role !== "tutor")
+                  (isSelf && role !== "student" && role !== "tutor" && role !== "teacher")
                 }
                 onCheckedChange={(isOn) =>
                   setDraft({

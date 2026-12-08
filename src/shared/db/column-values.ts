@@ -1,7 +1,9 @@
 // The allowed values of the schema's enum columns, kept apart so the browser never loads Drizzle.
 export const LEVELS = ["2nde", "1re", "tle", "alumni"] as const;
 export const TRACKS = ["generale", "stmg"] as const;
-export const ROLES = ["admin", "staff", "referent", "tutor", "student"] as const;
+export const ROLES = ["admin", "staff", "referent", "teacher", "tutor", "student"] as const;
+// Teachers do everything tutors do, and also open Open Hours sessions any matching student joins.
+export const TUTORING_ROLES = ["teacher", "tutor"] as const;
 export const WEEKS = ["A", "B"] as const;
 export const WEEK_RULES = ["A", "B", "both"] as const;
 export const TUTOR_STATUSES = ["none", "pending", "active"] as const;

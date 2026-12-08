@@ -3,6 +3,7 @@ import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 
 import { parisDate } from "../../shared/calendar/paris-time";
+import { TUTORING_ROLES } from "../../shared/db/column-values";
 import { classes, suspensions, userRoles, users } from "../../shared/db/schema";
 import type { Role } from "../../shared/roles";
 import type { AppEnv } from "./app-env";
@@ -82,6 +83,11 @@ export function requireRole(c: Context<AppEnv>, ...roles: Array<Role>) {
   }
 
   return viewer;
+}
+
+/** Tutors and teachers: both take requests, give lessons and run groups. */
+export function requireTutoring(c: Context<AppEnv>) {
+  return requireRole(c, ...TUTORING_ROLES);
 }
 
 /** A suspended account can read, but neither ask nor accept anything. */

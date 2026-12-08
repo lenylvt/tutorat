@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 
 import { classes, userRoles, users } from "../../../shared/db/schema";
-import { ROLES } from "../../../shared/db/column-values";
+import { ROLES, TUTORING_ROLES } from "../../../shared/db/column-values";
 import type { AppEnv } from "../../lib/app-env";
 import { validate } from "../../lib/validate";
 import { requireViewer } from "../../lib/viewer";
@@ -71,7 +71,10 @@ export const peopleRoutes = new Hono<AppEnv>().get(
                 .from(userRoles)
                 .where(
                   and(
-                    eq(userRoles.role, role),
+                    // Searching for tutors finds teachers too: they take the same lessons.
+                    role === "tutor"
+                      ? inArray(userRoles.role, TUTORING_ROLES)
+                      : eq(userRoles.role, role),
                     inList(
                       userRoles.userId,
                       matches.map((match) => match.id),

@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { canChangeRole, isTeam } from "./roles";
+import { canChangeRole, canTutor, isTeam } from "./roles";
 
 describe("canChangeRole", () => {
-  it("lets any team member set élève and tuteur", () => {
+  it("lets any team member set élève, tuteur and prof", () => {
     expect(canChangeRole(["referent"], "tutor")).toBe(true);
+    expect(canChangeRole(["referent"], "teacher")).toBe(true);
     expect(canChangeRole(["staff"], "student")).toBe(true);
   });
 
@@ -20,5 +21,13 @@ describe("isTeam", () => {
   it("counts référents in the team", () => {
     expect(isTeam(["referent"])).toBe(true);
     expect(isTeam(["tutor", "student"])).toBe(false);
+  });
+});
+
+describe("canTutor", () => {
+  it("gives teachers what tutors have", () => {
+    expect(canTutor(["teacher"])).toBe(true);
+    expect(canTutor(["tutor", "student"])).toBe(true);
+    expect(canTutor(["student", "staff"])).toBe(false);
   });
 });

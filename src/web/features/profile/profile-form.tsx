@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { z } from "zod";
 
 import { profileSchema } from "@/shared/me";
+import { canTutor } from "@/shared/roles";
 import { sessionQuery, useSchool, useViewer } from "@/web/features/session";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
@@ -97,7 +98,7 @@ export function ProfileForm() {
           )}
         </form.Field>
       )}
-      {viewer.roles.includes("tutor") && (
+      {canTutor(viewer.roles) && (
         <form.Field name="maxStudents">
           {(field) => (
             <NumberField

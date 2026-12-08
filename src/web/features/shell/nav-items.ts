@@ -25,7 +25,7 @@ import type { LucideIcon } from "lucide-react";
 import type { LinkProps } from "@tanstack/react-router";
 
 import type { Role } from "@/shared/roles";
-import { canAdminister, isTeam } from "@/shared/roles";
+import { canAdminister, canTutor, isTeam } from "@/shared/roles";
 import type { Features } from "@/shared/settings";
 
 export type NavItem = { to: NonNullable<LinkProps["to"]>; label: string; icon: LucideIcon };
@@ -46,7 +46,7 @@ export function navGroups(roles: ReadonlyArray<Role>, features: Features) {
         { to: "/messages", label: "Messages", icon: MessagesSquareIcon },
         {
           to: "/fichiers",
-          label: roles.includes("tutor") ? "Bibliothèque" : "Fichiers",
+          label: canTutor(roles) ? "Bibliothèque" : "Fichiers",
           icon: FolderIcon,
         },
       ],
@@ -62,9 +62,9 @@ export function navGroups(roles: ReadonlyArray<Role>, features: Features) {
     });
   }
 
-  if (roles.includes("tutor")) {
+  if (canTutor(roles)) {
     groups.push({
-      label: "Tuteur",
+      label: roles.includes("teacher") ? "Prof" : "Tuteur",
       items: [
         { to: "/demandes-recues", label: "Demandes reçues", icon: InboxIcon },
         { to: "/planning", label: "Mon planning", icon: CalendarDaysIcon },

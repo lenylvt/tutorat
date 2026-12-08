@@ -10,12 +10,12 @@ import {
 } from "../../../shared/tutor";
 import type { AppEnv } from "../../lib/app-env";
 import { validate } from "../../lib/validate";
-import { requireRole } from "../../lib/viewer";
+import { requireTutoring } from "../../lib/viewer";
 import { replaceAvailabilities, replaceTutorChapters } from "./tutor-offer";
 
 export const tutorRoutes = new Hono<AppEnv>()
   .get("/chapters", async (c) => {
-    const viewer = requireRole(c, "tutor");
+    const viewer = requireTutoring(c);
 
     const rows = await c
       .get("db")
@@ -26,7 +26,7 @@ export const tutorRoutes = new Hono<AppEnv>()
     return c.json(rows.map((row) => row.chapterId));
   })
   .put("/chapters", validate("json", tutorChaptersSchema), async (c) => {
-    const viewer = requireRole(c, "tutor");
+    const viewer = requireTutoring(c);
     const db = c.get("db");
 
     await replaceTutorChapters(db, viewer.id, c.req.valid("json").chapterIds);
@@ -34,7 +34,7 @@ export const tutorRoutes = new Hono<AppEnv>()
     return c.body(null, 204);
   })
   .get("/availabilities", async (c) => {
-    const viewer = requireRole(c, "tutor");
+    const viewer = requireTutoring(c);
     const db = c.get("db");
 
     const slots = await db
@@ -60,7 +60,7 @@ export const tutorRoutes = new Hono<AppEnv>()
     return c.json({ slots, exceptions });
   })
   .put("/availabilities", validate("json", availabilitiesSchema), async (c) => {
-    const viewer = requireRole(c, "tutor");
+    const viewer = requireTutoring(c);
     const db = c.get("db");
 
     await replaceAvailabilities(db, viewer.id, c.req.valid("json").slots);
@@ -68,7 +68,7 @@ export const tutorRoutes = new Hono<AppEnv>()
     return c.body(null, 204);
   })
   .post("/exceptions", validate("json", availabilityExceptionSchema), async (c) => {
-    const viewer = requireRole(c, "tutor");
+    const viewer = requireTutoring(c);
 
     const [exception] = await c
       .get("db")
@@ -79,7 +79,7 @@ export const tutorRoutes = new Hono<AppEnv>()
     return c.json(exception, 201);
   })
   .delete("/exceptions/:id", async (c) => {
-    const viewer = requireRole(c, "tutor");
+    const viewer = requireTutoring(c);
 
     await c
       .get("db")

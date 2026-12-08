@@ -249,6 +249,10 @@ export const teamPeopleRoutes = new Hono<AppEnv>()
         }
       }
 
+      if (action.type === "addRole" && action.role === "teacher") {
+        await db.update(users).set({ tutorStatus: "active" }).where(inArray(users.id, batch));
+      }
+
       if (action.type === "removeRole") {
         await db
           .delete(userRoles)

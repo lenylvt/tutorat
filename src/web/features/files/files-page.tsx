@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FolderIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 
+import { canTutor } from "@/shared/roles";
 import { useViewer } from "@/web/features/session";
 import { LessonLink } from "@/web/features/links";
 import { api } from "@/web/lib/api";
@@ -121,7 +122,7 @@ export function FilesPage() {
   const viewer = useViewer();
   const library = useQuery(libraryQuery);
   const [view, setView] = useState<"subject" | "lesson">("subject");
-  const title = viewer.roles.includes("tutor") ? "Bibliothèque" : "Fichiers";
+  const title = canTutor(viewer.roles) ? "Bibliothèque" : "Fichiers";
 
   return (
     <Page actions={<UploadButton />} title={title}>

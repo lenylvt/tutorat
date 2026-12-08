@@ -24,7 +24,7 @@ import { inBackground } from "../../lib/in-background";
 import { loadSchoolCalendar } from "../../lib/schedule/school-calendar";
 import { requireFeature } from "../../lib/settings";
 import { validate } from "../../lib/validate";
-import { requireActive, requireRole, requireViewer } from "../../lib/viewer";
+import { requireActive, requireTutoring, requireViewer } from "../../lib/viewer";
 import {
   addConversationMembers,
   createConversation,
@@ -76,7 +76,7 @@ export const groupRoutes = new Hono<AppEnv>()
   .post("/", validate("json", groupSchema), async (c) => {
     const viewer = requireActive(c);
 
-    requireRole(c, "tutor");
+    requireTutoring(c);
 
     const db = c.get("db");
 

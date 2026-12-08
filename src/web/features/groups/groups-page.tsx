@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ChevronRightIcon, PlusIcon, UsersRoundIcon } from "lucide-react";
 
+import { canTutor } from "@/shared/roles";
 import { useViewer } from "@/web/features/session";
 import { Page } from "@/web/lib/screen/page";
 import { Section } from "@/web/lib/screen/section";
@@ -14,7 +15,7 @@ import { myGroupsQuery } from "./group-queries";
 export function GroupsPage() {
   const viewer = useViewer();
   const groups = useQuery(myGroupsQuery);
-  const isTutor = viewer.roles.includes("tutor") && viewer.tutorStatus === "active";
+  const isTutor = canTutor(viewer.roles) && viewer.tutorStatus === "active";
 
   const createButton = isTutor ? (
     <Button render={<Link to="/groupes/nouveau" />}>

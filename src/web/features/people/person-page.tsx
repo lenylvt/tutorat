@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { LEVEL_LABELS, TRACK_LABELS, hasTrack } from "@/shared/levels";
-import { ROLE_LABELS } from "@/shared/roles";
+import { ROLE_LABELS, canTutor } from "@/shared/roles";
 import { Page } from "@/web/lib/screen/page";
 import { PageTabs } from "@/web/lib/screen/page-tabs";
 import { Section } from "@/web/lib/screen/section";
@@ -91,7 +91,7 @@ export function PersonPage({ userId, tab, onTabChange }: PersonPageProps) {
   const file = useQuery(personQuery(userId));
   const person = file.data?.person;
   // A tutor's file opens on what they offer; anyone else's on their profile.
-  const isTutor = person?.roles.includes("tutor") ?? false;
+  const isTutor = canTutor(person?.roles ?? []);
 
   return (
     <Page

@@ -1,4 +1,5 @@
 import type { ROLES } from "./db/column-values";
+import { TUTORING_ROLES } from "./db/column-values";
 
 export type Role = (typeof ROLES)[number];
 
@@ -6,6 +7,7 @@ export const ROLE_LABELS = {
   admin: "Admin",
   staff: "Staff",
   referent: "Référent",
+  teacher: "Prof",
   tutor: "Tuteur",
   student: "Élève",
 } satisfies Record<Role, string>;
@@ -20,7 +22,14 @@ export function canAdminister(roles: ReadonlyArray<Role>) {
   return roles.some((role) => role === "admin" || role === "staff");
 }
 
-/** Any team member sets élève and tuteur; only the admin hands out or takes back a team role. */
+/** Tutors and teachers: both take requests, give lessons and run groups. */
+export function canTutor(roles: ReadonlyArray<Role>) {
+  return roles.some((role) => TUTORING_ROLES.some((tutoring) => tutoring === role));
+}
+
+/** Any team member sets élève, tuteur and prof; only the admin hands out or takes back a team role. */
 export function canChangeRole(viewerRoles: ReadonlyArray<Role>, role: Role) {
-  return role === "student" || role === "tutor" || viewerRoles.includes("admin");
+  return (
+    role === "student" || role === "tutor" || role === "teacher" || viewerRoles.includes("admin")
+  );
 }

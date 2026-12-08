@@ -1,18 +1,30 @@
-import { and, eq, gte, isNull, or } from "drizzle-orm";
+import { and, eq, exists, gte, inArray, isNull, or } from "drizzle-orm";
 
 import { parisDate } from "../../../shared/calendar/paris-time";
+import { TUTORING_ROLES } from "../../../shared/db/column-values";
 import { suspensions, tutorChapters, userRoles, users } from "../../../shared/db/schema";
 import type { Db } from "../db";
 import { inList } from "../in-list";
 
-/** Active, unsuspended tutors who declared the chapter. */
+/** Active, unsuspended tutors and teachers who declared the chapter. */
 export async function eligibleTutors(db: Db, chapterId: string) {
   const rows = await db
     .select({ id: users.id, name: users.name })
     .from(tutorChapters)
     .innerJoin(users, eq(users.id, tutorChapters.tutorId))
-    .innerJoin(userRoles, and(eq(userRoles.userId, users.id), eq(userRoles.role, "tutor")))
-    .where(and(eq(tutorChapters.chapterId, chapterId), eq(users.tutorStatus, "active")));
+    .where(
+      and(
+        eq(tutorChapters.chapterId, chapterId),
+        eq(users.tutorStatus, "active"),
+        // exists, not a join: a person holding both roles would come back twice.
+        exists(
+          db
+            .select({ userId: userRoles.userId })
+            .from(userRoles)
+            .where(and(eq(userRoles.userId, users.id), inArray(userRoles.role, TUTORING_ROLES))),
+        ),
+      ),
+    );
 
   if (rows.length === 0) {
     return [];

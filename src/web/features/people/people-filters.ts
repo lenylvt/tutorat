@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { LEVELS, TRACKS } from "@/shared/db/column-values";
 
-export const PEOPLE_TABS = ["students", "tutors", "team", "todo", "all"] as const;
+export const PEOPLE_TABS = ["students", "tutors", "teachers", "team", "todo", "all"] as const;
 
 export type PeopleTab = (typeof PEOPLE_TABS)[number];
 

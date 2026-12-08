@@ -19,6 +19,11 @@ export async function replaceRoles(db: Db, userId: string, roles: ReadonlyArray<
     .update(users)
     .set({ role: roles.includes("admin") ? "admin" : "user" })
     .where(eq(users.id, userId));
+
+  if (roles.includes("teacher")) {
+    // The team that names a teacher vouches for them: no tutor validation to wait for.
+    await db.update(users).set({ tutorStatus: "active" }).where(eq(users.id, userId));
+  }
 }
 
 /** Suspension or block, by hand only: an internal reason for the team, a message for the person. */

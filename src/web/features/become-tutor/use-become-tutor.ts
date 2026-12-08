@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
+import { canTutor } from "@/shared/roles";
 import { sessionQuery, useSession, useViewer } from "@/web/features/session";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
@@ -12,7 +13,7 @@ export function useCanBecomeTutor() {
   const { features } = useSession();
 
   return (
-    !viewer.roles.includes("tutor") &&
+    !canTutor(viewer.roles) &&
     viewer.suspension === null &&
     viewer.classId !== null &&
     (viewer.level === "tle" || (viewer.level === "1re" && features.firstYearTutors))

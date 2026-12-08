@@ -1,7 +1,8 @@
-import { and, count, desc, eq, gte } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray } from "drizzle-orm";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 
+import { TUTORING_ROLES } from "../../../shared/db/column-values";
 import { parisDate } from "../../../shared/calendar/paris-time";
 import {
   chapters,
@@ -284,7 +285,7 @@ export const teamCatalogRoutes = new Hono<AppEnv>()
     const [tutorRole] = await db
       .select()
       .from(userRoles)
-      .where(and(eq(userRoles.userId, tutorId), eq(userRoles.role, "tutor")));
+      .where(and(eq(userRoles.userId, tutorId), inArray(userRoles.role, TUTORING_ROLES)));
 
     if (!tutorRole) {
       throw new HTTPException(409, { message: "Cette personne n’a pas le rôle tuteur." });
