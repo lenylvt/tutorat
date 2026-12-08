@@ -75,7 +75,7 @@ export async function followUpRequests(env: Env, db: Db) {
       link: "/equipe/activite?onglet=demandes&statut=open",
     });
 
-    await notify(env, db, [request.studentId], "request_accepted", {
+    await notify(env, db, [request.studentId], "request_waiting", {
       title: request.kind === "chat" ? "Pas encore de réponse" : "Pas encore de tuteur",
       body:
         request.kind === "chat"

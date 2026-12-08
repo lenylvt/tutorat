@@ -21,6 +21,7 @@ import { publishLive } from "../live/publish-live";
 const EVENT_TOPICS = {
   request_new: ["requests"],
   request_accepted: ["requests", "lessons"],
+  request_waiting: ["requests"],
   lesson_changed: ["lessons", "requests"],
   lesson_content: ["lessons"],
   reminder: ["lessons"],
