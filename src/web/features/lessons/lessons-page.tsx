@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon } from "@/web/lib/icons";
 import { useState } from "react";
 
 import { weekOf } from "@/shared/calendar/school-week";
@@ -12,6 +12,7 @@ import { EmptyState, ErrorState, LoadingRows } from "@/web/lib/screen/status-vie
 import { todayInParis } from "@/web/lib/today";
 import { Button } from "@/web/lib/ui/button";
 
+import { CancelTodayButton } from "./cancel-today-button";
 import { myLessonsQuery } from "./lesson-queries";
 import { LessonRow } from "./lesson-row";
 import { lessonWeeks } from "./lesson-weeks";
@@ -34,7 +35,12 @@ export function LessonsPage({ tab = "a-venir", onTabChange }: LessonsPageProps) 
   const [today] = useState(todayInParis);
 
   return (
-    <Page title="Mes séances">
+    <Page
+      actions={
+        scope === "upcoming" && lessons.data ? <CancelTodayButton lessons={lessons.data} /> : null
+      }
+      title="Mes séances"
+    >
       <Segmented label="Période" onChange={onTabChange} options={TABS} value={tab} />
       {lessons.isPending && <LoadingRows count={4} />}
       {lessons.isError && (

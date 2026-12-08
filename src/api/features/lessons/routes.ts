@@ -32,6 +32,7 @@ import { requireActive, requireViewer } from "../../lib/viewer";
 import { linkFiles, linkedFiles } from "../files/file-links";
 import { publishLive } from "../live/publish-live";
 import { notify } from "../notifications/notify";
+import { cancelTodaysLessons } from "./cancel-today";
 import { lessonAsks } from "./lesson-asks";
 import { loadLessonCards } from "./lesson-cards";
 import { inList } from "../../lib/in-list";
@@ -160,6 +161,17 @@ export const lessonRoutes = new Hono<AppEnv>()
       conversationId: conversation?.id ?? null,
       team: teamView,
     });
+  })
+  // "Je ne peux pas assurer aujourd’hui": the tutor's remaining lessons of the day at once.
+  .post("/cancel-today", validate("json", cancelSchema), async (c) => {
+    const viewer = requireViewer(c);
+    const note = c.req.valid("json").note;
+
+    const count = await cancelTodaysLessons(c.env, c.get("db"), viewer, note);
+
+    inBackground(c, publishLive(c.env, [viewer.id], ["lessons", "requests"]));
+
+    return c.json({ count });
   })
   .post("/:id/cancel", validate("json", cancelSchema), async (c) => {
     const viewer = requireViewer(c);
