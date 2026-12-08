@@ -29,6 +29,8 @@ API (`src/api/features/`): one folder per domain; `live/` holds the `LiveChannel
 
 ## Traps
 
+- Every store is in the EU jurisdiction (D1 `tutorat-db-eu`, R2 `tutorat-files` in `eu`): reach a Durable Object through `inEu(env.X).getByName(…)` (`api/lib/in-eu.ts`), never `env.X.get(…)`, or it runs outside the EU.
+
 - `tsconfig.web.json` includes `worker-configuration.d.ts`, or `AppType` loses `Env` and responses type as `any`.
 - `src/web/lib/composer-*.ts` and `lib/ui/**` are coss registry files: unlinted, keep their flat paths.
 - iOS opens the notification prompt only from a tap and only in the installed app: `askPushPermission()` runs inside the click handler, before any await.
