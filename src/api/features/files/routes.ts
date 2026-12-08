@@ -11,7 +11,7 @@ import {
   lessons,
   subjects,
 } from "../../../shared/db/schema";
-import { newFileSchema } from "../../../shared/files";
+import { FILE_TOO_LARGE_MESSAGE, MAX_FILE_BYTES, newFileSchema } from "../../../shared/files";
 import type { AppEnv } from "../../lib/app-env";
 import { inBatches } from "../../lib/in-batches";
 import { validate } from "../../lib/validate";
@@ -144,6 +144,17 @@ export const fileRoutes = new Hono<AppEnv>()
       throw new HTTPException(403, { message: "Envoi refusé." });
     }
 
+    // R2 needs the length of a streamed body anyway, and it lets the limit apply before any byte.
+    const length = Number(c.req.header("content-length"));
+
+    if (!Number.isInteger(length) || length < 1) {
+      throw new HTTPException(411, { message: "Taille du fichier manquante." });
+    }
+
+    if (length > MAX_FILE_BYTES) {
+      throw new HTTPException(413, { message: FILE_TOO_LARGE_MESSAGE });
+    }
+
     await c.env.FILES.put(file.r2Key, c.req.raw.body, {
       httpMetadata: { contentType: file.contentType },
     });
@@ -159,6 +170,15 @@ export const fileRoutes = new Hono<AppEnv>()
 
     if (file.ownerId !== viewer.id || !stored) {
       throw new HTTPException(409, { message: "Le fichier n’est pas arrivé. Réessayez." });
+    }
+
+    // A signed R2 address does not bound the size it accepts: check what actually arrived.
+    if (stored.size > MAX_FILE_BYTES) {
+      await c.env.FILES.delete(file.r2Key);
+
+      await c.get("db").update(files).set({ deletedAt: new Date() }).where(eq(files.id, file.id));
+
+      throw new HTTPException(413, { message: FILE_TOO_LARGE_MESSAGE });
     }
 
     await c
