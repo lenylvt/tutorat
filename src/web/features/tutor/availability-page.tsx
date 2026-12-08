@@ -1,13 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { AvailabilityGrid } from "@/web/features/tutor-offer";
 import { Page } from "@/web/lib/screen/page";
 import { Section } from "@/web/lib/screen/section";
 import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 import { toastSuccess } from "@/web/lib/toast-error";
 import { Button } from "@/web/lib/ui/button";
 
-import { AvailabilityGrid } from "./availability-grid";
 import { ExceptionsSection } from "./exceptions-section";
 import type { AvailabilitySlot } from "./tutor-queries";
 import { availabilityQuery, useSaveAvailability } from "./tutor-queries";
@@ -25,7 +25,7 @@ function WeeklyEditor({ initial }: { initial: ReadonlyArray<AvailabilitySlot> })
     );
 
   return (
-    <Section description="Touchez les créneaux où vous pouvez aider." title="Chaque semaine">
+    <Section hint="Touchez les créneaux où vous pouvez aider." title="Chaque semaine">
       <div className="flex flex-col gap-4">
         <AvailabilityGrid onChange={setSlots} slots={slots} />
         <Button

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { CancelDialog } from "@/web/features/lessons";
 import { ChapterLink, PersonLink } from "@/web/features/links";
 import { formatAgo, formatCountOf } from "@/web/lib/format";
 import { matchesText } from "@/web/lib/matches-text";
@@ -13,6 +14,7 @@ import { Badge } from "@/web/lib/ui/badge";
 import { VirtualRows } from "@/web/lib/screen/virtual-rows";
 
 import { teamRequestsQuery } from "./team-queries";
+import { useCancelTeamRequest } from "./use-cancel-team-request";
 
 type Status = "open" | "accepted" | "cancelled";
 
@@ -36,6 +38,7 @@ type TeamRequestsPanelProps = {
 
 export function TeamRequestsPanel({ status, onStatusChange }: TeamRequestsPanelProps) {
   const requests = useQuery(teamRequestsQuery(status));
+  const cancel = useCancelTeamRequest(status);
   const [text, setText] = useState("");
 
   const shown =
@@ -59,6 +62,7 @@ export function TeamRequestsPanel({ status, onStatusChange }: TeamRequestsPanelP
           value={text}
         />
         <Segmented
+          className="grow"
           label="Statut"
           onChange={(next) => onStatusChange(next === "all" ? undefined : next)}
           options={STATUSES}
@@ -94,9 +98,21 @@ export function TeamRequestsPanel({ status, onStatusChange }: TeamRequestsPanelP
                     · {formatAgo(request.createdAt)}
                   </span>
                 </div>
-                <Badge variant={STATUS_BADGES[request.status].variant}>
-                  {STATUS_BADGES[request.status].label}
-                </Badge>
+                <div className="flex shrink-0 flex-col items-end gap-2">
+                  <Badge variant={STATUS_BADGES[request.status].variant}>
+                    {STATUS_BADGES[request.status].label}
+                  </Badge>
+                  {request.status === "open" && (
+                    <CancelDialog
+                      confirmLabel="Annuler la demande"
+                      description={`${request.studentName} est prévenu, avec votre mot s’il y en a un.`}
+                      onConfirm={(note) => cancel.mutate({ id: request.id, note })}
+                      title="Annuler cette demande ?"
+                      triggerLabel="Annuler"
+                      triggerSize="sm"
+                    />
+                  )}
+                </div>
               </div>
             )}
             rowKey={(request) => request.id}

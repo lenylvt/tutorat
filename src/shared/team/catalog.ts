@@ -31,3 +31,5 @@ export const classSchema = z.object({
 export const allowlistSchema = z.object({
   emails: z.array(z.string().trim().toLowerCase().pipe(z.email())).max(5000),
 });
+
+export const chapterTutorSchema = z.object({ tutorId: z.string().min(1) });

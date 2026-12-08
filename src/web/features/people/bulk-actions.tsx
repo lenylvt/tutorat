@@ -3,11 +3,12 @@ import { useState } from "react";
 import type { z } from "zod";
 
 import { ROLES } from "@/shared/db/schema";
-import { ROLE_LABELS } from "@/shared/roles";
+import { ROLE_LABELS, canChangeRole } from "@/shared/roles";
 import { bulkActionSchema } from "@/shared/team/people";
 import { useSchool, useViewer } from "@/web/features/session";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
+import { ChoiceCombobox } from "@/web/lib/controls/choice-combobox";
 import { ChoiceSelect } from "@/web/lib/controls/choice-select";
 import { toastError, toastSuccess } from "@/web/lib/toast-error";
 import { Button } from "@/web/lib/ui/button";
@@ -47,22 +48,13 @@ export function BulkActions({ userIds, onDone }: { userIds: Array<string>; onDon
   const viewer = useViewer();
   const school = useSchool();
   const queryClient = useQueryClient();
-  const isAdmin = viewer.roles.includes("admin");
-  const canAdminister = isAdmin || viewer.roles.includes("staff");
+  const roleOptions = ROLE_OPTIONS.filter((option) => canChangeRole(viewer.roles, option.value));
 
   const kinds = [
-    ...(canAdminister
-      ? [
-          { value: "setClass", label: "Changer de classe" } as const,
-          { value: "setTutorStatus", label: "Statut de tuteur" } as const,
-        ]
-      : []),
-    ...(isAdmin
-      ? [
-          { value: "addRole", label: "Ajouter un rôle" } as const,
-          { value: "removeRole", label: "Retirer un rôle" } as const,
-        ]
-      : []),
+    { value: "setClass", label: "Changer de classe" } as const,
+    { value: "setTutorStatus", label: "Statut de tuteur" } as const,
+    { value: "addRole", label: "Ajouter un rôle" } as const,
+    { value: "removeRole", label: "Retirer un rôle" } as const,
     { value: "suspend", label: "Suspendre" } as const,
     { value: "notify", label: "Envoyer une notification" } as const,
   ];
@@ -148,7 +140,7 @@ export function BulkActions({ userIds, onDone }: { userIds: Array<string>; onDon
           {kind === "setClass" && (
             <Field>
               <FieldLabel>Classe</FieldLabel>
-              <ChoiceSelect
+              <ChoiceCombobox
                 ariaLabel="Classe"
                 onChange={setClassId}
                 options={school.classes.map((schoolClass) => ({
@@ -166,7 +158,7 @@ export function BulkActions({ userIds, onDone }: { userIds: Array<string>; onDon
               <ChoiceSelect
                 ariaLabel="Rôle"
                 onChange={setRole}
-                options={ROLE_OPTIONS}
+                options={roleOptions}
                 placeholder="Choisir"
                 value={role}
               />

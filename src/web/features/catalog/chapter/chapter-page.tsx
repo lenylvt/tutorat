@@ -1,15 +1,19 @@
+import { XIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
 import { LEVEL_LABELS, TRACK_LABELS } from "@/shared/levels";
 import { LessonRow } from "@/web/features/lessons";
 import { PersonLink } from "@/web/features/links";
+import { PersonCombobox } from "@/web/features/messages";
 import { formatAgo } from "@/web/lib/format";
 import { Page } from "@/web/lib/screen/page";
 import { Section } from "@/web/lib/screen/section";
 import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 import { Badge } from "@/web/lib/ui/badge";
+import { Button } from "@/web/lib/ui/button";
 
-import { chapterQuery } from "./catalog-queries";
+import { chapterQuery } from "../catalog-queries";
+import { useChapterTutors } from "./use-chapter-tutors";
 
 const REQUEST_BADGES = {
   open: { label: "En attente", variant: "info" },
@@ -22,6 +26,48 @@ const TUTOR_STATUS_LABELS = {
   pending: "En vérification",
   active: "Actif",
 } as const;
+
+type Tutor = { id: string; name: string; tutorStatus: keyof typeof TUTOR_STATUS_LABELS };
+
+/** Who tutors the chapter; the team adds a tutor by name or takes one away. */
+function ChapterTutors({ chapterId, tutors }: { chapterId: string; tutors: Array<Tutor> }) {
+  const { add, remove } = useChapterTutors(chapterId);
+
+  return (
+    <Section isFlush title={`Tuteurs (${tutors.length})`}>
+      {tutors.length === 0 && (
+        <p className="px-4 py-3 text-muted-foreground">
+          Aucun tuteur n’a choisi ce chapitre : les demandes resteront sans réponse.
+        </p>
+      )}
+      {tutors.map((tutor) => (
+        <div className="flex min-h-11 items-center gap-3 px-4 py-2" key={tutor.id}>
+          <span className="flex-1">
+            <PersonLink id={tutor.id} name={tutor.name} />
+          </span>
+          {tutor.tutorStatus !== "active" && (
+            <Badge variant="secondary">{TUTOR_STATUS_LABELS[tutor.tutorStatus]}</Badge>
+          )}
+          <Button
+            aria-label={`Retirer ${tutor.name} de ce chapitre`}
+            onClick={() => remove.mutate(tutor)}
+            size="icon-sm"
+            variant="ghost"
+          >
+            <XIcon aria-hidden="true" />
+          </Button>
+        </div>
+      ))}
+      <div className="px-4 py-3">
+        <PersonCombobox
+          label="Ajouter un tuteur"
+          onPick={(person) => add.mutate({ id: person.id, name: person.name })}
+          role="tutor"
+        />
+      </div>
+    </Section>
+  );
+}
 
 /** A chapter's file: who can tutor it, who asked for help on it, and its recent lessons. */
 export function ChapterPage({ chapterId }: { chapterId: string }) {
@@ -42,24 +88,8 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
         <ErrorState error={chapter.error} onRetry={() => void chapter.refetch()} />
       )}
       {data && (
-        <div className="grid items-start gap-5 lg:grid-cols-2">
-          <Section isFlush title={`Tuteurs (${data.tutors.length})`}>
-            {data.tutors.length === 0 && (
-              <p className="px-4 py-3 text-muted-foreground">
-                Aucun tuteur n’a choisi ce chapitre : les demandes resteront sans réponse.
-              </p>
-            )}
-            {data.tutors.map((tutor) => (
-              <div className="flex min-h-11 items-center gap-3 px-4 py-2" key={tutor.id}>
-                <span className="flex-1">
-                  <PersonLink id={tutor.id} name={tutor.name} />
-                </span>
-                {tutor.tutorStatus !== "active" && (
-                  <Badge variant="secondary">{TUTOR_STATUS_LABELS[tutor.tutorStatus]}</Badge>
-                )}
-              </div>
-            ))}
-          </Section>
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+          <ChapterTutors chapterId={chapterId} tutors={data.tutors} />
           <Section isFlush title="Demandes récentes">
             {data.requests.length === 0 && (
               <p className="px-4 py-3 text-muted-foreground">

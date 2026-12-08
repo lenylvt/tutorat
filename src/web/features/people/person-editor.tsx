@@ -4,11 +4,12 @@ import type { z } from "zod";
 
 import { LEVELS, ROLES } from "@/shared/db/schema";
 import { LEVEL_LABELS } from "@/shared/levels";
-import { ROLE_LABELS } from "@/shared/roles";
+import { ROLE_LABELS, canChangeRole } from "@/shared/roles";
 import { personUpdateSchema } from "@/shared/team/people";
 import { useSchool, useViewer } from "@/web/features/session";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
+import { ChoiceCombobox } from "@/web/lib/controls/choice-combobox";
 import { ChoiceSelect } from "@/web/lib/controls/choice-select";
 import { toastError, toastSuccess } from "@/web/lib/toast-error";
 import { Button } from "@/web/lib/ui/button";
@@ -30,12 +31,13 @@ const TUTOR_STATUS_OPTIONS = [
   { value: "active", label: "Actif" },
 ] as const;
 
-/** Staff and admin correct a profile; only the admin changes roles. */
+/** The team corrects a profile; only the admin hands out or takes back a team role. */
 export function PersonEditor({ person }: { person: PersonFile["person"] }) {
   const viewer = useViewer();
   const school = useSchool();
   const queryClient = useQueryClient();
   const isAdmin = viewer.roles.includes("admin");
+  const isSelf = viewer.id === person.id;
 
   const [draft, setDraft] = useState<PersonUpdate>({
     name: person.name,
@@ -86,7 +88,7 @@ export function PersonEditor({ person }: { person: PersonFile["person"] }) {
           value={draft.name}
         />
       </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field>
           <FieldLabel>Niveau</FieldLabel>
           <ChoiceSelect
@@ -99,7 +101,7 @@ export function PersonEditor({ person }: { person: PersonFile["person"] }) {
         </Field>
         <Field>
           <FieldLabel>Classe</FieldLabel>
-          <ChoiceSelect
+          <ChoiceCombobox
             ariaLabel="Classe"
             onChange={(classId) => {
               const schoolClass = school.classes.find((candidate) => candidate.id === classId);
@@ -145,14 +147,20 @@ export function PersonEditor({ person }: { person: PersonFile["person"] }) {
       <fieldset className="flex flex-col gap-1">
         <legend className="pb-1 font-medium">Rôles</legend>
         {!isAdmin && (
-          <p className="text-muted-foreground text-sm">Seul l’admin change les rôles.</p>
+          <p className="text-muted-foreground text-sm">
+            Seul l’admin change les rôles admin, staff et référent.
+          </p>
         )}
         <div className="flex flex-wrap gap-x-5">
           {ROLES.map((role) => (
             <Label className="flex min-h-11 items-center gap-2 font-normal" key={role}>
               <Checkbox
                 checked={draft.roles.includes(role)}
-                disabled={!isAdmin}
+                // Nobody takes their own team role away by mistake.
+                disabled={
+                  !canChangeRole(viewer.roles, role) ||
+                  (isSelf && role !== "student" && role !== "tutor")
+                }
                 onCheckedChange={(isOn) =>
                   setDraft({
                     ...draft,

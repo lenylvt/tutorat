@@ -15,7 +15,12 @@ export function isTeam(roles: ReadonlyArray<Role>) {
   return roles.some((role) => role === "admin" || role === "staff" || role === "referent");
 }
 
-/** Staff and the admin: they edit the school's data. Référents follow, they don't administer. */
+/** Staff and the admin: they edit the school's data (programmes, classes, calendar, rooms, settings). */
 export function canAdminister(roles: ReadonlyArray<Role>) {
   return roles.some((role) => role === "admin" || role === "staff");
+}
+
+/** Any team member sets élève and tuteur; only the admin hands out or takes back a team role. */
+export function canChangeRole(viewerRoles: ReadonlyArray<Role>, role: Role) {
+  return role === "student" || role === "tutor" || viewerRoles.includes("admin");
 }

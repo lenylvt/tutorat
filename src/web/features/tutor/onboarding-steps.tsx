@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { HourglassIcon } from "lucide-react";
 import { useState } from "react";
 
+import { AvailabilityGrid, ChapterPicker } from "@/web/features/tutor-offer";
 import { useViewer } from "@/web/features/session";
 import { LoadingRows } from "@/web/lib/screen/status-views";
 import { Alert, AlertDescription, AlertTitle } from "@/web/lib/ui/alert";
@@ -9,8 +10,6 @@ import { Button } from "@/web/lib/ui/button";
 import { CardPanel } from "@/web/lib/ui/card";
 import { Spinner } from "@/web/lib/ui/spinner";
 
-import { AvailabilityGrid } from "./availability-grid";
-import { ChapterPicker } from "./chapter-picker";
 import {
   availabilityQuery,
   tutorChaptersQuery,

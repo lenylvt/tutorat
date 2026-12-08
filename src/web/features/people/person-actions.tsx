@@ -100,13 +100,12 @@ function SuspendDialog({ person }: { person: PersonFile["person"] }) {
   );
 }
 
-/** Suspend, sign out, and "Voir comme" (admin only). */
+/** "Voir comme" (admin only), sign out, then suspend last, the heaviest. */
 export function PersonActions({ person }: { person: PersonFile["person"] }) {
   const viewer = useViewer();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const isAdmin = viewer.roles.includes("admin");
-  const canAdminister = isAdmin || viewer.roles.includes("staff");
 
   const signOut = useMutation({
     mutationFn: async () =>
@@ -137,19 +136,17 @@ export function PersonActions({ person }: { person: PersonFile["person"] }) {
 
   return (
     <div className="flex flex-wrap gap-2">
-      <SuspendDialog person={person} />
-      {canAdminister && (
-        <Button disabled={signOut.isPending} onClick={() => signOut.mutate()} variant="outline">
-          <LogOutIcon aria-hidden="true" />
-          Déconnecter
-        </Button>
-      )}
+      <Button disabled={signOut.isPending} onClick={() => signOut.mutate()} variant="outline">
+        <LogOutIcon aria-hidden="true" />
+        Déconnecter
+      </Button>
       {isAdmin && (
         <Button disabled={viewAs.isPending} onClick={() => viewAs.mutate()} variant="outline">
           <EyeIcon aria-hidden="true" />
           Voir comme
         </Button>
       )}
+      <SuspendDialog person={person} />
     </div>
   );
 }

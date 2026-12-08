@@ -1,23 +1,31 @@
 import { useMemo, useState } from "react";
 
-import { useSchool } from "@/web/features/session";
+import type { Level } from "@/shared/levels";
+import { useSchool, useSession, useViewer } from "@/web/features/session";
 import { formatCount } from "@/web/lib/format";
 import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "@/web/lib/ui/accordion";
 import { Checkbox } from "@/web/lib/ui/checkbox";
 import { Label } from "@/web/lib/ui/label";
 import { Segmented } from "@/web/lib/controls/segmented";
 
-const LEVEL_TABS = [
-  { value: "2nde", label: "Seconde" },
-  { value: "1re", label: "Première" },
-] as const;
+import { tutoredLevels } from "./tutored-levels";
 
-type ChapterPickerProps = { selected: ReadonlySet<string>; onChange: (next: Set<string>) => void };
+type ChapterPickerProps = {
+  selected: ReadonlySet<string>;
+  onChange: (next: Set<string>) => void;
+  /** The tutor's own level when the team edits someone else; the viewer's otherwise. */
+  tutorLevel?: Level | null;
+};
 
 /** Subjects, then the chapters the tutor masters, one level at a time. */
-export function ChapterPicker({ selected, onChange }: ChapterPickerProps) {
+export function ChapterPicker({ selected, onChange, tutorLevel }: ChapterPickerProps) {
   const school = useSchool();
-  const [level, setLevel] = useState<"2nde" | "1re">("2nde");
+  const viewer = useViewer();
+  const { features } = useSession();
+  const levels = tutoredLevels(tutorLevel === undefined ? viewer.level : tutorLevel, features);
+  const [requestedLevel, setLevel] = useState<string>("2nde");
+  // A level switched off while open (terminales closed again) falls back to the first one.
+  const level = levels.find((option) => option.value === requestedLevel)?.value ?? "2nde";
 
   const subjects = useMemo(
     () =>
@@ -50,7 +58,7 @@ export function ChapterPicker({ selected, onChange }: ChapterPickerProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Segmented label="Niveau" onChange={setLevel} options={LEVEL_TABS} value={level} />
+      <Segmented label="Niveau" onChange={setLevel} options={levels} value={level} />
       <Accordion className="rounded-xl border" multiple>
         {subjects.map((subject) => {
           const chosen = subject.chapters.filter((chapter) => selected.has(chapter.id)).length;

@@ -19,6 +19,7 @@ import {
 import { groupFilesSchema, groupResponseSchema, groupSchema } from "../../../shared/groups";
 import { isTeam } from "../../../shared/roles";
 import type { AppEnv } from "../../lib/app-env";
+import { audit } from "../../lib/audit";
 import { inBackground } from "../../lib/in-background";
 import { loadSchoolCalendar } from "../../lib/schedule/school-calendar";
 import { requireFeature } from "../../lib/settings";
@@ -32,7 +33,7 @@ import {
 import { linkFiles, linkedFiles } from "../files/file-links";
 import { loadLessonCards } from "../lessons/lesson-cards";
 import { generateGroupLessons } from "./generate-lessons";
-import { inviteStudents, loadOwnGroup, replaceGroupDetails } from "./group-editing";
+import { inviteStudents, loadEditableGroup, replaceGroupDetails } from "./group-editing";
 
 export const groupRoutes = new Hono<AppEnv>()
   .get("/mine", async (c) => {
@@ -120,7 +121,7 @@ export const groupRoutes = new Hono<AppEnv>()
     const viewer = requireActive(c);
     const db = c.get("db");
 
-    const group = await loadOwnGroup(db, c.req.param("id"), viewer.id);
+    const group = await loadEditableGroup(db, c.req.param("id"), viewer);
 
     const input = c.req.valid("json");
 
@@ -136,12 +137,18 @@ export const groupRoutes = new Hono<AppEnv>()
       input.schedules.map((schedule) => ({ groupId: group.id, ...schedule })),
     );
 
+    const [tutor] = await db
+      .select({ name: users.name })
+      .from(users)
+      .where(eq(users.id, group.tutorId));
+
+    // The invitation comes from the group's tutor, even when the team edits the group.
     const notifications = await inviteStudents(
       c.env,
       db,
       group.id,
       input.name,
-      viewer.name,
+      tutor?.name ?? viewer.name,
       input.studentIds,
     );
 
@@ -161,13 +168,23 @@ export const groupRoutes = new Hono<AppEnv>()
 
     inBackground(c, Promise.all(notifications.map(async (send) => send())));
 
+    if (group.tutorId !== viewer.id) {
+      await audit(db, viewer.id, {
+        action: "group.update",
+        targetType: "group",
+        targetId: group.id,
+        before: group,
+        after: input,
+      });
+    }
+
     return c.body(null, 204);
   })
   .post("/:id/archive", async (c) => {
     const viewer = requireViewer(c);
     const db = c.get("db");
 
-    const group = await loadOwnGroup(db, c.req.param("id"), viewer.id);
+    const group = await loadEditableGroup(db, c.req.param("id"), viewer);
 
     const today = parisDate(new Date());
 
@@ -183,6 +200,14 @@ export const groupRoutes = new Hono<AppEnv>()
           eq(lessons.status, "scheduled"),
         ),
       );
+
+    if (group.tutorId !== viewer.id) {
+      await audit(db, viewer.id, {
+        action: "group.archive",
+        targetType: "group",
+        targetId: group.id,
+      });
+    }
 
     return c.body(null, 204);
   })
@@ -240,7 +265,7 @@ export const groupRoutes = new Hono<AppEnv>()
     const viewer = requireActive(c);
     const db = c.get("db");
 
-    const group = await loadOwnGroup(db, c.req.param("id"), viewer.id);
+    const group = await loadEditableGroup(db, c.req.param("id"), viewer);
 
     await linkFiles(db, viewer.id, c.req.valid("json").fileIds, "group", group.id);
 
@@ -298,6 +323,7 @@ export const groupRoutes = new Hono<AppEnv>()
       subjectName: row.subjectName,
       tutorName: row.tutorName,
       isMine: row.group.tutorId === viewer.id,
+      canEdit: row.group.tutorId === viewer.id || isTeam(viewer.roles),
       myStatus: members.find((member) => member.id === viewer.id)?.status ?? null,
       members,
       chapters: await db

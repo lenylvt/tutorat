@@ -4,7 +4,7 @@ import { HTTPException } from "hono/http-exception";
 
 import { conversationMembers, conversations, messages, users } from "../../../shared/db/schema";
 import { directChatSchema, messageSchema } from "../../../shared/conversations";
-import { canAdminister, isTeam } from "../../../shared/roles";
+import { isTeam } from "../../../shared/roles";
 import type { AppEnv } from "../../lib/app-env";
 import { audit } from "../../lib/audit";
 import { inBackground } from "../../lib/in-background";
@@ -121,7 +121,7 @@ export const conversationRoutes = new Hono<AppEnv>()
     return c.json({
       ...summary,
       canWrite: access.canWrite,
-      canDelete: canAdminister(viewer.roles),
+      canDelete: isTeam(viewer.roles),
       members: await db
         .select({ id: users.id, name: users.name })
         .from(conversationMembers)
@@ -161,10 +161,8 @@ export const conversationRoutes = new Hono<AppEnv>()
   .delete("/:id/messages/:messageId", async (c) => {
     const viewer = requireViewer(c);
 
-    if (!canAdminister(viewer.roles)) {
-      throw new HTTPException(403, {
-        message: "Seuls le staff et l’admin suppriment des messages.",
-      });
+    if (!isTeam(viewer.roles)) {
+      throw new HTTPException(403, { message: "Seule l’équipe supprime des messages." });
     }
 
     const db = c.get("db");

@@ -2,6 +2,8 @@ import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 
 import { groupChapters, groupMembers, groupSchedules, groups } from "../../../shared/db/schema";
+import { isTeam } from "../../../shared/roles";
+import type { Role } from "../../../shared/roles";
 import type { Db } from "../../lib/db";
 import { notify } from "../notifications/notify";
 
@@ -53,10 +55,15 @@ export async function inviteStudents(
   ];
 }
 
-export async function loadOwnGroup(db: Db, groupId: string, tutorId: string) {
+/** The group's tutor edits it, and so does the team; anyone else gets a 404. */
+export async function loadEditableGroup(
+  db: Db,
+  groupId: string,
+  viewer: { id: string; roles: ReadonlyArray<Role> },
+) {
   const [group] = await db.select().from(groups).where(eq(groups.id, groupId));
 
-  if (group?.tutorId !== tutorId) {
+  if (!group || (group.tutorId !== viewer.id && !isTeam(viewer.roles))) {
     throw new HTTPException(404, { message: "Groupe introuvable." });
   }
 

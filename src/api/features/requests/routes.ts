@@ -21,7 +21,9 @@ import {
   createRequestSchema,
   slotSchema,
 } from "../../../shared/requests";
+import { isTeam } from "../../../shared/roles";
 import type { AppEnv } from "../../lib/app-env";
+import { audit } from "../../lib/audit";
 import { inBackground } from "../../lib/in-background";
 import { availableRooms } from "../../lib/schedule/room-availability";
 import { eligibleTutors } from "../../lib/schedule/eligible-tutors";
@@ -31,6 +33,7 @@ import { validate } from "../../lib/validate";
 import { requireActive, requireRole, requireViewer } from "../../lib/viewer";
 import { createRequest } from "./create";
 import { buildInbox } from "./inbox";
+import { notify } from "../notifications/notify";
 import { notifyMatchingTutors } from "./notify-tutors";
 import { publishLive } from "../live/publish-live";
 import { publishRequestChange } from "./publish-request-change";
@@ -148,13 +151,24 @@ export const requestRoutes = new Hono<AppEnv>()
     const db = c.get("db");
     const id = c.req.param("id");
 
+    // The team cancels anyone's request; a student only their own.
+    const isTeamViewer = isTeam(viewer.roles);
+
     const [updated] = await db
       .update(requests)
       .set({ status: "cancelled" })
       .where(
-        and(eq(requests.id, id), eq(requests.studentId, viewer.id), eq(requests.status, "open")),
+        and(
+          eq(requests.id, id),
+          isTeamViewer ? undefined : eq(requests.studentId, viewer.id),
+          eq(requests.status, "open"),
+        ),
       )
-      .returning({ id: requests.id, chapterId: requests.chapterId });
+      .returning({
+        id: requests.id,
+        chapterId: requests.chapterId,
+        studentId: requests.studentId,
+      });
 
     if (!updated) {
       throw new HTTPException(409, { message: "Cette demande n’est plus en attente." });
@@ -162,7 +176,10 @@ export const requestRoutes = new Hono<AppEnv>()
 
     inBackground(
       c,
-      publishRequestChange(c.env, db, { chapterId: updated.chapterId, studentIds: [viewer.id] }),
+      publishRequestChange(c.env, db, {
+        chapterId: updated.chapterId,
+        studentIds: [updated.studentId],
+      }),
     );
 
     const { note } = c.req.valid("json");
@@ -170,6 +187,26 @@ export const requestRoutes = new Hono<AppEnv>()
     await db
       .insert(cancellations)
       .values({ requestId: id, userId: viewer.id, note: note === "" ? null : note });
+
+    if (updated.studentId !== viewer.id) {
+      await audit(db, viewer.id, {
+        action: "request.cancel",
+        targetType: "request",
+        targetId: id,
+        after: { note },
+      });
+
+      inBackground(
+        c,
+        notify(c.env, db, [updated.studentId], "team_broadcast", {
+          title: "Votre demande a été annulée par l’équipe",
+          body: note === "" ? "Vous pouvez redemander de l’aide quand vous voulez." : note,
+          link: `/demandes/${id}`,
+        }),
+      );
+
+      inBackground(c, publishLive(c.env, [viewer.id], ["team"]));
+    }
 
     return c.body(null, 204);
   })

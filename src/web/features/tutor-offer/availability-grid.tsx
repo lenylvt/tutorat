@@ -1,13 +1,15 @@
 import { CopyIcon } from "lucide-react";
 import { useState } from "react";
+import type { z } from "zod";
 
 import { formatClock } from "@/shared/calendar/format-day";
+import type { availabilitySlotSchema } from "@/shared/tutor";
 import { useSchool } from "@/web/features/session";
 import { cn } from "@/web/lib/cn";
 import { Segmented } from "@/web/lib/controls/segmented";
 import { Button } from "@/web/lib/ui/button";
 
-import type { AvailabilitySlot } from "./tutor-queries";
+type AvailabilitySlot = z.infer<typeof availabilitySlotSchema>;
 
 const DAY_NAMES = ["", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
 const DAY_SHORT = ["", "Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam."];
@@ -63,7 +65,13 @@ export function AvailabilityGrid({ slots, onChange }: AvailabilityGridProps) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Segmented label="Semaine" onChange={setWeek} options={WEEK_OPTIONS} value={week} />
+        <Segmented
+          className="grow"
+          label="Semaine"
+          onChange={setWeek}
+          options={WEEK_OPTIONS}
+          value={week}
+        />
         <Button onClick={copyAToB} size="sm" variant="outline">
           <CopyIcon aria-hidden="true" />
           Copier A vers B

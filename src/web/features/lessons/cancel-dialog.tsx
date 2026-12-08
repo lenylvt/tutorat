@@ -21,6 +21,8 @@ type CancelDialogProps = {
   triggerLabel: string;
   confirmLabel: string;
   onConfirm: (note: string) => void;
+  /** Small inside a list row. */
+  triggerSize?: "default" | "sm";
 };
 
 /** Cancel in one click, with an optional word: no delay, no reason required. */
@@ -30,12 +32,13 @@ export function CancelDialog({
   triggerLabel,
   confirmLabel,
   onConfirm,
+  triggerSize = "default",
 }: CancelDialogProps) {
   const [note, setNote] = useState("");
 
   return (
     <Dialog onOpenChange={() => setNote("")}>
-      <DialogTrigger render={<Button variant="destructive-outline" />}>
+      <DialogTrigger render={<Button size={triggerSize} variant="destructive-outline" />}>
         {triggerLabel}
       </DialogTrigger>
       <DialogPopup>

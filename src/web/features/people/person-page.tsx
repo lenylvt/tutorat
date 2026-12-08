@@ -2,12 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 
 import { LEVEL_LABELS, TRACK_LABELS, hasTrack } from "@/shared/levels";
 import { ROLE_LABELS } from "@/shared/roles";
-import { useViewer } from "@/web/features/session";
 import { Page } from "@/web/lib/screen/page";
+import { PageTabs } from "@/web/lib/screen/page-tabs";
 import { Section } from "@/web/lib/screen/section";
 import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 import { Badge } from "@/web/lib/ui/badge";
-import { Tabs, TabsList, TabsPanel, TabsTab } from "@/web/lib/ui/tabs";
 
 import { PERSON_TABS } from "./person-search";
 import type { PersonTab } from "./person-search";
@@ -46,9 +45,7 @@ function PersonContent({
   tab: PersonTab;
   onTabChange: (tab: PersonTab) => void;
 }) {
-  const viewer = useViewer();
   const { person } = file;
-  const canEdit = viewer.roles.includes("admin") || viewer.roles.includes("staff");
   const openSuspensions = file.suspensions.filter(({ suspension }) => !suspension.liftedAt).length;
 
   return (
@@ -62,51 +59,23 @@ function PersonContent({
         {person.tutorStatus === "pending" && <Badge variant="info">Tuteur à valider</Badge>}
         {openSuspensions > 0 && <Badge variant="warning">Suspendu</Badge>}
       </div>
-      <Tabs
-        onValueChange={(next) => {
-          const nextTab = PERSON_TABS.find((candidate) => candidate === next);
-
-          if (nextTab) {
-            onTabChange(nextTab);
-          }
-        }}
+      <PageTabs
+        onChange={onTabChange}
+        tabs={PERSON_TABS.map((value) => ({
+          value,
+          label: TAB_LABELS[value],
+          count: value === "suivi" ? openSuspensions + file.reports.length : undefined,
+        }))}
         value={tab}
-      >
-        <div className="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:px-0">
-          <TabsList>
-            {PERSON_TABS.map((value) => (
-              <TabsTab key={value} value={value}>
-                {TAB_LABELS[value]}
-                {value === "suivi" && openSuspensions + file.reports.length > 0 && (
-                  <span className="text-muted-foreground tabular-nums">
-                    {openSuspensions + file.reports.length}
-                  </span>
-                )}
-              </TabsTab>
-            ))}
-          </TabsList>
-        </div>
-        <TabsPanel className="pt-3" value="profil">
-          <Section title="Fiche">
-            {canEdit ? (
-              <PersonEditor person={person} />
-            ) : (
-              <p className="text-muted-foreground">
-                Le staff et l’admin modifient la fiche ; vous pouvez suspendre.
-              </p>
-            )}
-          </Section>
-        </TabsPanel>
-        <TabsPanel className="pt-3" value="tutorat">
-          <PersonTutoring file={file} />
-        </TabsPanel>
-        <TabsPanel className="pt-3" value="activite">
-          <PersonActivity file={file} />
-        </TabsPanel>
-        <TabsPanel className="pt-3" value="suivi">
-          <PersonTracking file={file} />
-        </TabsPanel>
-      </Tabs>
+      />
+      {tab === "profil" && (
+        <Section title="Fiche">
+          <PersonEditor person={person} />
+        </Section>
+      )}
+      {tab === "tutorat" && <PersonTutoring file={file} />}
+      {tab === "activite" && <PersonActivity file={file} />}
+      {tab === "suivi" && <PersonTracking file={file} />}
     </>
   );
 }

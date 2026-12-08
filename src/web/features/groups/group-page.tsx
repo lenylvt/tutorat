@@ -7,6 +7,7 @@ import { FilePicker, FileRow } from "@/web/features/files";
 import { LessonRow } from "@/web/features/lessons";
 import { PersonLink } from "@/web/features/links";
 import { useSchool } from "@/web/features/session";
+import { ActionRow } from "@/web/lib/screen/action-row";
 import { Page } from "@/web/lib/screen/page";
 import { todayInParis } from "@/web/lib/today";
 import { Section } from "@/web/lib/screen/section";
@@ -147,7 +148,7 @@ function GroupContent({ group }: { group: GroupDetail }) {
               </>
             )}
           </dl>
-          <div className="flex flex-wrap gap-2">
+          <ActionRow danger={group.canEdit && !group.archivedAt && <ArchiveGroup group={group} />}>
             {group.conversationId && (group.isMine || group.myStatus === "accepted") && (
               <Button
                 render={
@@ -161,16 +162,13 @@ function GroupContent({ group }: { group: GroupDetail }) {
                 Chat du groupe
               </Button>
             )}
-            {group.isMine && !group.archivedAt && (
-              <>
-                <Button onClick={() => setEditing(true)} variant="outline">
-                  <PencilIcon aria-hidden="true" />
-                  Modifier
-                </Button>
-                <ArchiveGroup group={group} />
-              </>
+            {group.canEdit && !group.archivedAt && (
+              <Button onClick={() => setEditing(true)} variant="outline">
+                <PencilIcon aria-hidden="true" />
+                Modifier
+              </Button>
             )}
-          </div>
+          </ActionRow>
         </div>
       </Section>
       <Section isFlush title="Élèves">
@@ -208,7 +206,7 @@ function GroupContent({ group }: { group: GroupDetail }) {
       </Section>
       <Section
         action={
-          group.isMine ? (
+          group.canEdit && !group.archivedAt ? (
             <FilePicker
               label="Ajouter"
               onPick={(fileIds) => addFiles.mutate(fileIds)}

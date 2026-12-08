@@ -2,21 +2,34 @@ import { and, eq, inArray, ne } from "drizzle-orm";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 
-import { sessions, suspensions, userRoles, users } from "../../../shared/db/schema";
+import { ROLES, sessions, suspensions, userRoles, users } from "../../../shared/db/schema";
+import { canChangeRole } from "../../../shared/roles";
 import {
   bulkActionSchema,
   personUpdateSchema,
   suspensionSchema,
 } from "../../../shared/team/people";
+import { availabilitiesSchema, tutorChaptersSchema } from "../../../shared/tutor";
 import type { AppEnv } from "../../lib/app-env";
+import type { Db } from "../../lib/db";
 import { audit } from "../../lib/audit";
 import { inBackground } from "../../lib/in-background";
 import { requireAdministrator, requireTeam } from "../../lib/require-team";
 import { validate } from "../../lib/validate";
+import { publishLive } from "../live/publish-live";
 import { notify } from "../notifications/notify";
+import { replaceAvailabilities, replaceTutorChapters } from "../tutor/tutor-offer";
 import { replaceRoles, suspendPerson } from "./apply-suspension";
 import { loadPeopleDirectory } from "./people-directory";
 import { loadPersonFile } from "./person-file";
+
+async function requirePerson(db: Db, id: string) {
+  const [person] = await db.select({ id: users.id }).from(users).where(eq(users.id, id));
+
+  if (!person) {
+    throw new HTTPException(404, { message: "Personne introuvable." });
+  }
+}
 
 export const teamPeopleRoutes = new Hono<AppEnv>()
   .get("/", async (c) => {
@@ -36,7 +49,7 @@ export const teamPeopleRoutes = new Hono<AppEnv>()
     return c.json(file);
   })
   .patch("/:id", validate("json", personUpdateSchema), async (c) => {
-    const viewer = requireAdministrator(c);
+    const viewer = requireTeam(c);
     const db = c.get("db");
     const id = c.req.param("id");
     const update = c.req.valid("json");
@@ -53,17 +66,21 @@ export const teamPeopleRoutes = new Hono<AppEnv>()
 
     const { roles, ...profile } = update;
 
+    const changedRoles = ROLES.filter(
+      (role) => roles.includes(role) !== currentRoles.includes(role),
+    );
+
+    if (changedRoles.some((role) => !canChangeRole(viewer.roles, role))) {
+      throw new HTTPException(403, { message: "Seul l’admin change les rôles de l’équipe." });
+    }
+
     await db.update(users).set(profile).where(eq(users.id, id));
 
-    const rolesChanged = [...roles].toSorted().join() !== [...currentRoles].toSorted().join();
-
-    if (rolesChanged) {
-      if (!viewer.roles.includes("admin")) {
-        throw new HTTPException(403, { message: "Seul l’admin change les rôles." });
-      }
-
+    if (changedRoles.length > 0) {
       await replaceRoles(db, id, roles);
     }
+
+    inBackground(c, publishLive(c.env, [id], ["session"]));
 
     await audit(db, viewer.id, {
       action: "user.update",
@@ -104,8 +121,50 @@ export const teamPeopleRoutes = new Hono<AppEnv>()
 
     return c.body(null, 204);
   })
+  .put("/:id/chapters", validate("json", tutorChaptersSchema), async (c) => {
+    const viewer = requireTeam(c);
+    const db = c.get("db");
+    const id = c.req.param("id");
+    const { chapterIds } = c.req.valid("json");
+
+    await requirePerson(db, id);
+
+    await replaceTutorChapters(db, id, chapterIds);
+
+    await audit(db, viewer.id, {
+      action: "tutor.chapters",
+      targetType: "user",
+      targetId: id,
+      after: chapterIds,
+    });
+
+    inBackground(c, publishLive(c.env, [id], ["tutor", "requests"]));
+
+    return c.body(null, 204);
+  })
+  .put("/:id/availabilities", validate("json", availabilitiesSchema), async (c) => {
+    const viewer = requireTeam(c);
+    const db = c.get("db");
+    const id = c.req.param("id");
+    const { slots } = c.req.valid("json");
+
+    await requirePerson(db, id);
+
+    await replaceAvailabilities(db, id, slots);
+
+    await audit(db, viewer.id, {
+      action: "tutor.availabilities",
+      targetType: "user",
+      targetId: id,
+      after: slots,
+    });
+
+    inBackground(c, publishLive(c.env, [id], ["tutor"]));
+
+    return c.body(null, 204);
+  })
   .post("/:id/sign-out", async (c) => {
-    const viewer = requireAdministrator(c);
+    const viewer = requireTeam(c);
     const db = c.get("db");
 
     await db.delete(sessions).where(eq(sessions.userId, c.req.param("id")));
@@ -132,7 +191,6 @@ export const teamPeopleRoutes = new Hono<AppEnv>()
     const viewer = requireTeam(c);
     const db = c.get("db");
     const { userIds, action } = c.req.valid("json");
-    const isAdministrator = viewer.roles.includes("admin") || viewer.roles.includes("staff");
 
     if (action.type === "notify") {
       inBackground(
@@ -158,11 +216,10 @@ export const teamPeopleRoutes = new Hono<AppEnv>()
     }
 
     if (
-      !isAdministrator ||
-      ((action.type === "addRole" || action.type === "removeRole") &&
-        !viewer.roles.includes("admin"))
+      (action.type === "addRole" || action.type === "removeRole") &&
+      !canChangeRole(viewer.roles, action.role)
     ) {
-      throw new HTTPException(403, { message: "Action réservée." });
+      throw new HTTPException(403, { message: "Seul l’admin change les rôles de l’équipe." });
     }
 
     for (let start = 0; start < userIds.length; start += 80) {

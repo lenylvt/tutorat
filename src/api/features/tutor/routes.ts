@@ -1,14 +1,8 @@
-import { and, asc, eq, gte, inArray } from "drizzle-orm";
+import { and, asc, eq, gte } from "drizzle-orm";
 import { Hono } from "hono";
 
 import { parisDate } from "../../../shared/calendar/paris-time";
-import {
-  availabilities,
-  availabilityExceptions,
-  chapters,
-  tutorChapters,
-  tutorSubjects,
-} from "../../../shared/db/schema";
+import { availabilities, availabilityExceptions, tutorChapters } from "../../../shared/db/schema";
 import {
   availabilitiesSchema,
   availabilityExceptionSchema,
@@ -17,6 +11,7 @@ import {
 import type { AppEnv } from "../../lib/app-env";
 import { validate } from "../../lib/validate";
 import { requireRole } from "../../lib/viewer";
+import { replaceAvailabilities, replaceTutorChapters } from "./tutor-offer";
 
 export const tutorRoutes = new Hono<AppEnv>()
   .get("/chapters", async (c) => {
@@ -33,31 +28,8 @@ export const tutorRoutes = new Hono<AppEnv>()
   .put("/chapters", validate("json", tutorChaptersSchema), async (c) => {
     const viewer = requireRole(c, "tutor");
     const db = c.get("db");
-    const { chapterIds } = c.req.valid("json");
 
-    await db.delete(tutorChapters).where(eq(tutorChapters.tutorId, viewer.id));
-
-    await db.delete(tutorSubjects).where(eq(tutorSubjects.tutorId, viewer.id));
-
-    for (let start = 0; start < chapterIds.length; start += 40) {
-      const batch = chapterIds.slice(start, start + 40);
-
-      const known = await db
-        .select({ id: chapters.id, subjectId: chapters.subjectId })
-        .from(chapters)
-        .where(inArray(chapters.id, batch));
-
-      if (known.length > 0) {
-        await db
-          .insert(tutorChapters)
-          .values(known.map((chapter) => ({ tutorId: viewer.id, chapterId: chapter.id })));
-
-        await db
-          .insert(tutorSubjects)
-          .values(known.map((chapter) => ({ tutorId: viewer.id, subjectId: chapter.subjectId })))
-          .onConflictDoNothing();
-      }
-    }
+    await replaceTutorChapters(db, viewer.id, c.req.valid("json").chapterIds);
 
     return c.body(null, 204);
   })
@@ -90,16 +62,8 @@ export const tutorRoutes = new Hono<AppEnv>()
   .put("/availabilities", validate("json", availabilitiesSchema), async (c) => {
     const viewer = requireRole(c, "tutor");
     const db = c.get("db");
-    const { slots } = c.req.valid("json");
 
-    await db.delete(availabilities).where(eq(availabilities.tutorId, viewer.id));
-
-    for (let start = 0; start < slots.length; start += 20) {
-      await db
-        .insert(availabilities)
-        .values(slots.slice(start, start + 20).map((slot) => ({ tutorId: viewer.id, ...slot })))
-        .onConflictDoNothing();
-    }
+    await replaceAvailabilities(db, viewer.id, c.req.valid("json").slots);
 
     return c.body(null, 204);
   })

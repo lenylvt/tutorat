@@ -13,6 +13,7 @@ export const LIVE_TOPICS = [
   "conversations",
   "chat-requests",
   "team",
+  "tutor",
 ] as const;
 
 export const liveTopicSchema = z.enum(LIVE_TOPICS);

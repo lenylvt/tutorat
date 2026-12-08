@@ -10,15 +10,24 @@ import {
   requests,
   subjects,
   tutorChapters,
+  userRoles,
   users,
 } from "../../../shared/db/schema";
-import { chapterSchema, reorderSchema, subjectSchema } from "../../../shared/team/catalog";
+import {
+  chapterSchema,
+  chapterTutorSchema,
+  reorderSchema,
+  subjectSchema,
+} from "../../../shared/team/catalog";
 import type { AppEnv } from "../../lib/app-env";
 import { audit } from "../../lib/audit";
 import { requireAdministrator, requireTeam } from "../../lib/require-team";
 import { loadSchoolCalendar } from "../../lib/schedule/school-calendar";
 import { validate } from "../../lib/validate";
+import { inBackground } from "../../lib/in-background";
 import { loadLessonCards } from "../lessons/lesson-cards";
+import { publishLive } from "../live/publish-live";
+import { addTutorChapter, removeTutorChapter } from "../tutor/tutor-offer";
 import { catalogUsageMessage } from "./catalog-usage";
 
 /** Programmes: subjects → levels → chapters, edited like a CMS and reordered by drag and drop. */
@@ -265,4 +274,53 @@ export const teamCatalogRoutes = new Hono<AppEnv>()
         lessonRows.map((lesson) => lesson.id),
       ),
     });
+  })
+  .post("/chapters/:id/tutors", validate("json", chapterTutorSchema), async (c) => {
+    const viewer = requireTeam(c);
+    const db = c.get("db");
+    const id = c.req.param("id");
+    const { tutorId } = c.req.valid("json");
+
+    const [tutorRole] = await db
+      .select()
+      .from(userRoles)
+      .where(and(eq(userRoles.userId, tutorId), eq(userRoles.role, "tutor")));
+
+    if (!tutorRole) {
+      throw new HTTPException(409, { message: "Cette personne n’a pas le rôle tuteur." });
+    }
+
+    if (!(await addTutorChapter(db, tutorId, id))) {
+      throw new HTTPException(404, { message: "Chapitre introuvable." });
+    }
+
+    await audit(db, viewer.id, {
+      action: "chapter.tutor_add",
+      targetType: "chapter",
+      targetId: id,
+      after: { tutorId },
+    });
+
+    inBackground(c, publishLive(c.env, [tutorId], ["tutor", "requests"]));
+
+    return c.body(null, 201);
+  })
+  .delete("/chapters/:id/tutors/:tutorId", async (c) => {
+    const viewer = requireTeam(c);
+    const db = c.get("db");
+    const id = c.req.param("id");
+    const tutorId = c.req.param("tutorId");
+
+    await removeTutorChapter(db, tutorId, id);
+
+    await audit(db, viewer.id, {
+      action: "chapter.tutor_remove",
+      targetType: "chapter",
+      targetId: id,
+      before: { tutorId },
+    });
+
+    inBackground(c, publishLive(c.env, [tutorId], ["tutor", "requests"]));
+
+    return c.body(null, 204);
   });

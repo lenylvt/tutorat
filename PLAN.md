@@ -12,13 +12,13 @@ Nom de travail : `tutorat` (Worker Cloudflare `tutorat`, D1 `tutorat-db`, R2 `tu
 
 Un compte peut cumuler plusieurs rôles (ex. référent + tuteur).
 
-| Rôle         | Qui                                                 | Voit                                 | Peut                                                                                                              |
-| ------------ | --------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| **Admin**    | toi                                                 | tout                                 | tout + rôles, réglages, journal, « voir comme », déconnecter tout le monde                                        |
-| **Staff**    | administration                                      | tout                                 | tout modifier : salles, séances, suspensions, calendrier, matières, chats (suppression)                           |
-| **Référent** | équipe du projet                                    | tout                                 | répondre au support, suivre les signalements, suspendre, déplacer des séances. **Ne peut pas** supprimer de chats |
-| **Tuteur**   | terminales (premières plus tard, réglage)           | ses séances, ses groupes, ses élèves | déclarer matières et chapitres, dispos, accepter des demandes, créer des groupes, publier le contenu de séance    |
-| **Élève**    | secondes, premières (terminales plus tard, réglage) | ses séances, ses fichiers            | demander un cours, demander un chat, rejoindre un groupe, signaler un problème                                    |
+| Rôle         | Qui                                                 | Voit                                 | Peut                                                                                                           |
+| ------------ | --------------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| **Admin**    | toi                                                 | tout                                 | tout + rôles de l’équipe, journal, « voir comme », déconnecter tout le monde                                   |
+| **Staff**    | administration                                      | tout                                 | tout ce que fait un référent + programmes, classes, calendrier, salles, réglages                               |
+| **Référent** | équipe du projet                                    | le suivi (sans les données du lycée) | modifier tout ce qu’il voit : fiches, chapitres et dispos des tuteurs, groupes, demandes, séances, messages    |
+| **Tuteur**   | terminales (premières plus tard, réglage)           | ses séances, ses groupes, ses élèves | déclarer matières et chapitres, dispos, accepter des demandes, créer des groupes, publier le contenu de séance |
+| **Élève**    | secondes, premières (terminales plus tard, réglage) | ses séances, ses fichiers            | demander un cours, demander un chat, rejoindre un groupe, signaler un problème                                 |
 
 Toute action du staff, des référents et de l'admin va dans le **journal** (qui, quoi, quand, sur quoi, avant/après).
 

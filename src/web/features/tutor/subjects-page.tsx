@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { ChapterPicker } from "@/web/features/tutor-offer";
 import { Page } from "@/web/lib/screen/page";
 import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 import { toastSuccess } from "@/web/lib/toast-error";
 import { Button } from "@/web/lib/ui/button";
 
-import { ChapterPicker } from "./chapter-picker";
 import { tutorChaptersQuery, useSaveChapters } from "./tutor-queries";
 
 function SubjectsEditor({ initial }: { initial: ReadonlyArray<string> }) {
@@ -40,7 +40,7 @@ export function SubjectsPage() {
   const chapters = useQuery(tutorChaptersQuery);
 
   return (
-    <Page description="Vous recevez les demandes sur les chapitres cochés." title="Mes matières">
+    <Page hint="Vous recevez les demandes sur les chapitres cochés." title="Mes matières">
       {chapters.isPending && <LoadingRows count={5} />}
       {chapters.isError && (
         <ErrorState error={chapters.error} onRetry={() => void chapters.refetch()} />
