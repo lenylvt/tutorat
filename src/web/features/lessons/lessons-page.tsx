@@ -1,16 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { CalendarIcon } from "lucide-react";
+import { useState } from "react";
 
-import { useViewer } from "@/web/features/session";
+import { weekOf } from "@/shared/calendar/school-week";
+import { useSchool, useViewer } from "@/web/features/session";
 import { Page } from "@/web/lib/screen/page";
 import { Section } from "@/web/lib/screen/section";
 import { Segmented } from "@/web/lib/controls/segmented";
 import { EmptyState, ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
+import { todayInParis } from "@/web/lib/today";
 import { Button } from "@/web/lib/ui/button";
 
 import { myLessonsQuery } from "./lesson-queries";
 import { LessonRow } from "./lesson-row";
+import { lessonWeeks } from "./lesson-weeks";
 import type { LessonsTab } from "./lessons-search";
 
 const TABS = [
@@ -25,6 +29,9 @@ export function LessonsPage({ tab = "a-venir", onTabChange }: LessonsPageProps) 
   const scope = tab === "passees" ? "past" : "upcoming";
   const lessons = useQuery(myLessonsQuery(scope));
   const canAsk = viewer.roles.includes("student");
+  const school = useSchool();
+  const calendar = school.year ? { ...school.year, holidays: school.holidays } : null;
+  const [today] = useState(todayInParis);
 
   return (
     <Page title="Mes séances">
@@ -49,13 +56,25 @@ export function LessonsPage({ tab = "a-venir", onTabChange }: LessonsPageProps) 
           title={scope === "upcoming" ? "Aucune séance prévue" : "Aucune séance passée"}
         />
       )}
-      {lessons.data && lessons.data.length > 0 && (
-        <Section isFlush title={scope === "upcoming" ? "À venir" : "Passées"}>
-          {lessons.data.map((lesson) => (
-            <LessonRow key={lesson.id} lesson={lesson} />
-          ))}
-        </Section>
-      )}
+      {lessons.data &&
+        lessonWeeks(lessons.data, today).map((week) => {
+          // Lessons fall on school days, so any of them tells the week's letter.
+          const firstDay = week.lessons[0]?.date;
+          const letter = calendar && firstDay ? weekOf(firstDay, calendar) : null;
+
+          return (
+            <Section
+              description={letter ? `Semaine ${letter}` : undefined}
+              isFlush
+              key={week.monday}
+              title={week.title}
+            >
+              {week.lessons.map((lesson) => (
+                <LessonRow key={lesson.id} lesson={lesson} />
+              ))}
+            </Section>
+          );
+        })}
     </Page>
   );
 }
