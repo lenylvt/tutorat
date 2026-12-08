@@ -10,7 +10,8 @@ type LiveSocketHandlers = {
 
 /**
  * Keeps a WebSocket to the API open: pings so proxies keep it, reconnects after a drop or when the
- * phone wakes the app. Returns the function that closes it for good.
+ * phone wakes the app. Returns how to send on it (dropped while it is down: nothing sent here is
+ * worth replaying) and how to close it for good.
  */
 export function openLiveSocket(path: string, { onMessage, onOpen }: LiveSocketHandlers) {
   let socket: WebSocket | null = null;
@@ -65,7 +66,13 @@ export function openLiveSocket(path: string, { onMessage, onOpen }: LiveSocketHa
 
   document.addEventListener("visibilitychange", onVisible);
 
-  return () => {
+  function send(text: string) {
+    if (socket?.readyState === WebSocket.OPEN) {
+      socket.send(text);
+    }
+  }
+
+  function close() {
     isClosed = true;
 
     document.removeEventListener("visibilitychange", onVisible);
@@ -75,5 +82,7 @@ export function openLiveSocket(path: string, { onMessage, onOpen }: LiveSocketHa
     window.clearTimeout(retry);
 
     socket?.close();
-  };
+  }
+
+  return { send, close };
 }

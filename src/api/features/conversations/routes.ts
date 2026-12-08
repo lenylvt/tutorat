@@ -14,6 +14,7 @@ import { requireActive, requireViewer } from "../../lib/viewer";
 import { linkedFiles } from "../files/file-links";
 import { loadConversationAccess } from "./conversation-access";
 import { summarizeConversations } from "./conversation-summaries";
+import { WRITER_HEADER } from "./conversation-room";
 import { createConversation } from "./create-conversation";
 import { findOrCreateDirect, haveMet } from "./direct-conversations";
 import { postMessage } from "./post-message";
@@ -217,6 +218,16 @@ export const conversationRoutes = new Hono<AppEnv>()
     }
 
     const room = c.env.CONVERSATIONS.get(c.env.CONVERSATIONS.idFromName(access.conversation.id));
+    const headers = new Headers(c.req.raw.headers);
 
-    return room.fetch(c.req.raw);
+    // Always set here, so an app cannot pass itself off as someone else; encoded, since a header
+    // carries no accented letter.
+    headers.set(
+      WRITER_HEADER,
+      access.canWrite
+        ? encodeURIComponent(JSON.stringify({ id: viewer.id, name: viewer.name }))
+        : "",
+    );
+
+    return room.fetch(new Request(c.req.raw, { headers }));
   });

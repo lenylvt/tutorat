@@ -18,7 +18,14 @@ function draftKey(conversationId: string) {
  * An unsent message waits for the person's return to the conversation. A pasted image, or a photo
  * taken from the camera button on phones, is sent to the library and attached.
  */
-export function MessageComposer({ conversationId }: { conversationId: string }) {
+export function MessageComposer({
+  conversationId,
+  onTyping,
+}: {
+  conversationId: string;
+  /** Called as the person writes, for the others' "écrit…" line. */
+  onTyping?: () => void;
+}) {
   const send = useSendMessage(conversationId);
   const [body, setBody] = useState(() => sessionStorage.getItem(draftKey(conversationId)) ?? "");
   const [fileIds, setFileIds] = useState<Array<string>>([]);
@@ -42,6 +49,10 @@ export function MessageComposer({ conversationId }: { conversationId: string }) 
 
   function changeBody(next: string) {
     setBody(next);
+
+    if (next.trim() !== "") {
+      onTyping?.();
+    }
 
     if (next === "") {
       sessionStorage.removeItem(draftKey(conversationId));

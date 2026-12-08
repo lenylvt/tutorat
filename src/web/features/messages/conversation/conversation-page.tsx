@@ -15,6 +15,7 @@ import { MessageThread } from "./message-thread";
 import { useDeleteMessage } from "./use-delete-message";
 import { usePendingMessages } from "./use-pending-messages";
 import { useLiveConversation } from "./use-live-conversation";
+import { typingLabel } from "./typing-label";
 import { useThreadFollow } from "./use-thread-follow";
 
 // Mounted once the thread is there, so it can open on the first message that is new.
@@ -30,6 +31,8 @@ function ConversationBody({
   const pending = usePendingMessages(conversationId);
   const messages = [...conversation.messages, ...pending.map((sent) => sent.message)];
   const follow = useThreadFollow(messages, viewer.id, conversation.readUpTo);
+  const live = useLiveConversation(conversationId);
+  const typing = typingLabel(live.typingNames);
 
   return (
     <>
@@ -45,6 +48,11 @@ function ConversationBody({
         }
       />
       <div className="sticky bottom-0 bg-background/92 px-3 pt-2 pb-[max(--spacing(3),env(safe-area-inset-bottom))] backdrop-blur-md lg:px-8">
+        {typing && (
+          <p className="absolute -top-7 start-3 rounded-full bg-muted px-2.5 py-0.5 text-muted-foreground text-xs lg:start-8">
+            {typing}
+          </p>
+        )}
         {!follow.isAtBottom && (
           <Button
             aria-label={
@@ -66,7 +74,7 @@ function ConversationBody({
           </Button>
         )}
         {conversation.canWrite ? (
-          <MessageComposer conversationId={conversationId} />
+          <MessageComposer conversationId={conversationId} onTyping={live.sendTyping} />
         ) : (
           <p className="py-2 text-center text-muted-foreground text-sm">
             {conversation.isArchived
@@ -82,8 +90,6 @@ function ConversationBody({
 /** A conversation on the whole screen, live: header, messages, and the composer pinned at the bottom. */
 export function ConversationPage({ conversationId }: { conversationId: string }) {
   const conversation = useQuery(conversationQuery(conversationId));
-
-  useLiveConversation(conversationId);
 
   useDocumentTitle(conversation.data?.title ?? "Conversation");
 

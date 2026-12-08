@@ -34,7 +34,7 @@ export function useLiveUpdates() {
       await navigate({ to: "/connexion", replace: true });
     }
 
-    const close = openLiveSocket("/api/live", {
+    const { close } = openLiveSocket("/api/live", {
       onMessage: (text) => {
         const event = parseLiveEvent(text);
 
