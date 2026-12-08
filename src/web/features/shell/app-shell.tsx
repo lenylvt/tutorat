@@ -4,6 +4,7 @@ import { EyeIcon, ShieldAlertIcon } from "lucide-react";
 import { useLiveUpdates } from "@/web/features/live";
 import { usePushSync } from "@/web/features/push";
 import { useSession, useViewer } from "@/web/features/session";
+import { formatShortDay } from "@/web/lib/format";
 import { Alert, AlertDescription, AlertTitle } from "@/web/lib/ui/alert";
 
 import { ChromeColor } from "./chrome-color";
@@ -35,6 +36,8 @@ function Banners() {
           <ShieldAlertIcon aria-hidden="true" />
           <AlertTitle>
             {viewer.suspension.kind === "blocked" ? "Compte bloqué" : "Compte suspendu"}
+            {viewer.suspension.endsOn &&
+              ` jusqu’au ${formatShortDay(viewer.suspension.endsOn)} inclus`}
           </AlertTitle>
           <AlertDescription>{viewer.suspension.messageToUser}</AlertDescription>
         </Alert>
