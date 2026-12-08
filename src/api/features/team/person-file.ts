@@ -5,7 +5,6 @@ import {
   availabilities,
   cancellations,
   chapters,
-  conversationMembers,
   groupMembers,
   groups,
   lessonStudents,
@@ -21,6 +20,7 @@ import type { Db } from "../../lib/db";
 import { loadSchoolCalendar } from "../../lib/schedule/school-calendar";
 import { loadViewer } from "../../lib/viewer";
 import { summarizeConversations } from "../conversations/conversation-summaries";
+import { recentConversationIds } from "../conversations/recent-conversation-ids";
 import { loadLessonCards } from "../lessons/lesson-cards";
 
 /** A person's whole file for the team: everything that touches them, each item linkable. */
@@ -47,11 +47,6 @@ export async function loadPersonFile(db: Db, userId: string, viewerId: string) {
     )
     .orderBy(desc(lessons.date))
     .limit(80);
-
-  const memberships = await db
-    .select({ id: conversationMembers.conversationId })
-    .from(conversationMembers)
-    .where(eq(conversationMembers.userId, userId));
 
   return {
     person,
@@ -94,7 +89,7 @@ export async function loadPersonFile(db: Db, userId: string, viewerId: string) {
       .where(or(eq(groups.tutorId, userId), eq(groupMembers.studentId, userId))),
     conversations: await summarizeConversations(
       db,
-      memberships.map((row) => row.id),
+      await recentConversationIds(db, userId),
       viewerId,
     ),
     cancellations: await db

@@ -17,23 +17,15 @@ import { summarizeConversations } from "./conversation-summaries";
 import { createConversation } from "./create-conversation";
 import { findOrCreateDirect, haveMet } from "./direct-conversations";
 import { postMessage } from "./post-message";
+import { recentConversationIds } from "./recent-conversation-ids";
 
 export const conversationRoutes = new Hono<AppEnv>()
   .get("/", async (c) => {
     const viewer = requireViewer(c);
     const db = c.get("db");
 
-    const memberships = await db
-      .select({ id: conversationMembers.conversationId })
-      .from(conversationMembers)
-      .where(eq(conversationMembers.userId, viewer.id));
-
     return c.json(
-      await summarizeConversations(
-        db,
-        memberships.map((row) => row.id),
-        viewer.id,
-      ),
+      await summarizeConversations(db, await recentConversationIds(db, viewer.id), viewer.id),
     );
   })
   .post("/support", async (c) => {
