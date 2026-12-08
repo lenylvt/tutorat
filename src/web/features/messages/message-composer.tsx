@@ -1,8 +1,10 @@
-import { ArrowUpIcon, XIcon } from "lucide-react";
-import { useState } from "react";
+import { ArrowUpIcon, CameraIcon, XIcon } from "lucide-react";
+import { useRef, useState } from "react";
 
-import { FilePicker } from "@/web/features/files";
+import { FilePicker, useUploads } from "@/web/features/files";
+import { formatCountOf } from "@/web/lib/format";
 import { Button } from "@/web/lib/ui/button";
+import { Spinner } from "@/web/lib/ui/spinner";
 
 import { useSendMessage } from "./use-send-message";
 
@@ -13,13 +15,30 @@ function draftKey(conversationId: string) {
 
 /**
  * A pill at the bottom of the screen: attach, write, send. Enter sends, Shift+Enter adds a line.
- * An unsent message waits for the person's return to the conversation.
+ * An unsent message waits for the person's return to the conversation. A pasted image, or a photo
+ * taken from the camera button on phones, is sent to the library and attached.
  */
 export function MessageComposer({ conversationId }: { conversationId: string }) {
   const send = useSendMessage(conversationId);
   const [body, setBody] = useState(() => sessionStorage.getItem(draftKey(conversationId)) ?? "");
   const [fileIds, setFileIds] = useState<Array<string>>([]);
+  const cameraRef = useRef<HTMLInputElement>(null);
+
+  const { uploads, send: upload } = useUploads(null, (uploaded) =>
+    attach(uploaded.map((file) => file.id)),
+  );
+
   const isEmpty = body.trim() === "" && fileIds.length === 0;
+  const isUploading = uploads.length > 0;
+
+  const uploadedPercent = Math.round(
+    (uploads.reduce((total, current) => total + current.ratio, 0) / Math.max(uploads.length, 1)) *
+      100,
+  );
+
+  function attach(ids: Array<string>) {
+    setFileIds((current) => [...new Set([...current, ...ids])]);
+  }
 
   function changeBody(next: string) {
     setBody(next);
@@ -32,7 +51,7 @@ export function MessageComposer({ conversationId }: { conversationId: string }) 
   }
 
   function submit() {
-    if (isEmpty) {
+    if (isEmpty || isUploading) {
       return;
     }
 
@@ -52,6 +71,15 @@ export function MessageComposer({ conversationId }: { conversationId: string }) 
         submit();
       }}
     >
+      {isUploading && (
+        <p
+          className="flex items-center gap-2 self-start rounded-full bg-muted px-3 py-0.5 text-sm tabular-nums"
+          role="status"
+        >
+          <Spinner aria-hidden="true" />
+          Envoi de {formatCountOf(uploads.length, "fichier")}… {uploadedPercent} %
+        </p>
+      )}
       {fileIds.length > 0 && (
         <p className="flex items-center gap-1 self-start rounded-full bg-muted py-0.5 ps-3 pe-1 text-sm">
           {fileIds.length} fichier{fileIds.length > 1 ? "s" : ""} joint
@@ -67,11 +95,34 @@ export function MessageComposer({ conversationId }: { conversationId: string }) 
         </p>
       )}
       <div className="flex items-end gap-1.5 rounded-3xl border bg-background p-1.5 shadow-xs/5 has-focus-visible:border-ring has-focus-visible:ring-[3px] has-focus-visible:ring-ring/24">
-        <FilePicker
-          isIconOnly
-          label="Joindre un fichier"
-          onPick={(picked) => setFileIds((current) => [...new Set([...current, ...picked])])}
+        <FilePicker isIconOnly label="Joindre un fichier" onPick={attach} />
+        <input
+          accept="image/*"
+          capture="environment"
+          className="sr-only"
+          onChange={(event) => {
+            const taken = [...(event.target.files ?? [])];
+
+            event.target.value = "";
+
+            if (taken.length > 0) {
+              void upload(taken);
+            }
+          }}
+          ref={cameraRef}
+          tabIndex={-1}
+          type="file"
         />
+        {/* Phones only: on a computer the paperclip already opens the same file chooser. */}
+        <Button
+          aria-label="Prendre une photo"
+          className="hidden rounded-full pointer-coarse:inline-flex"
+          onClick={() => cameraRef.current?.click()}
+          size="icon"
+          variant="ghost"
+        >
+          <CameraIcon aria-hidden="true" />
+        </Button>
         <textarea
           aria-label="Message"
           // Return sends: phone keyboards then label that key "Envoyer" instead of a line break.
@@ -79,6 +130,16 @@ export function MessageComposer({ conversationId }: { conversationId: string }) 
           className="field-sizing-content max-h-40 min-h-9 flex-1 resize-none bg-transparent px-1 py-1.5 text-base outline-none placeholder:text-muted-foreground/72 sm:min-h-8 sm:py-1 sm:text-sm"
           maxLength={4000}
           onChange={(event) => changeBody(event.target.value)}
+          onPaste={(event) => {
+            const pasted = [...event.clipboardData.files];
+
+            // Text copied from Word or a slide comes with a picture of itself: the text wins.
+            if (pasted.length > 0 && event.clipboardData.getData("text/plain") === "") {
+              event.preventDefault();
+
+              void upload(pasted);
+            }
+          }}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
               event.preventDefault();
@@ -91,9 +152,15 @@ export function MessageComposer({ conversationId }: { conversationId: string }) 
           value={body}
         />
         <Button
-          aria-label={isEmpty ? "Écrivez un message pour l’envoyer" : "Envoyer"}
+          aria-label={
+            isUploading
+              ? "Attendez la fin de l’envoi des fichiers"
+              : isEmpty
+                ? "Écrivez un message pour l’envoyer"
+                : "Envoyer"
+          }
           className="rounded-full"
-          disabled={isEmpty}
+          disabled={isEmpty || isUploading}
           size="icon"
           type="submit"
         >
