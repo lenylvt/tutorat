@@ -1,25 +1,31 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { z } from "zod";
-import { pendingId } from "@/web/lib/pending-id";
 
 import type { messageSchema } from "@/shared/conversations";
-import { useViewer } from "@/web/features/session";
 import { api } from "@/web/lib/api";
-import { call } from "@/web/lib/api-call";
+import { call, isNetworkFailure } from "@/web/lib/api-call";
 import { toastError } from "@/web/lib/toast-error";
 
 import { conversationQuery, conversationsQuery } from "./message-queries";
-import type { ChatMessage } from "./message-queries";
 
 type NewMessage = z.infer<typeof messageSchema>;
 
-/** The message shows in the thread at once; the server's copy replaces it. */
+const MAX_RETRY_DELAY_MS = 8000;
+
+export function sendMessageKey(conversationId: string) {
+  return ["send-message", conversationId] as const;
+}
+
+/**
+ * Until the server has it, the thread draws the message from this mutation's state
+ * (`usePendingMessages`), so a refetch meanwhile cannot drop it. A message that cannot leave waits
+ * for the network and goes by itself; only a refusal from the server gives up.
+ */
 export function useSendMessage(conversationId: string) {
   const queryClient = useQueryClient();
-  const viewer = useViewer();
-  const query = conversationQuery(conversationId);
 
   const send = useMutation({
+    mutationKey: sendMessageKey(conversationId),
     mutationFn: async (message: NewMessage) =>
       call(
         api.api.conversations[":id"].messages.$post({
@@ -27,41 +33,17 @@ export function useSendMessage(conversationId: string) {
           json: message,
         }),
       ),
-    onMutate: async (message) => {
-      await queryClient.cancelQueries(query);
-
-      const previous = queryClient.getQueryData(query.queryKey);
-
-      const optimistic: ChatMessage = {
-        id: pendingId(),
-        conversationId,
-        authorId: viewer.id,
-        authorName: viewer.name,
-        body: message.body,
-        isFromTeam: false,
-        linkType: message.linkType,
-        linkId: message.linkId,
-        deletedAt: null,
-        createdAt: new Date().toISOString(),
-        files: [],
-      };
-
-      queryClient.setQueryData(query.queryKey, (current) =>
-        current ? { ...current, messages: [...current.messages, optimistic] } : current,
-      );
-
-      return { previous };
-    },
-    onError: (error, message, context) => {
-      queryClient.setQueryData(query.queryKey, context?.previous);
-
+    retry: (_failureCount, error) => isNetworkFailure(error),
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, MAX_RETRY_DELAY_MS),
+    onError: (error, message) => {
       toastError(error, () => send.mutate(message));
     },
-    onSettled: async () => {
-      await queryClient.invalidateQueries(query);
-
-      await queryClient.invalidateQueries({ queryKey: conversationsQuery.queryKey, exact: true });
-    },
+    // Awaited by the mutation: it stays pending until the server's copy is in the thread.
+    onSettled: async () =>
+      Promise.all([
+        queryClient.invalidateQueries(conversationQuery(conversationId)),
+        queryClient.invalidateQueries({ queryKey: conversationsQuery.queryKey, exact: true }),
+      ]),
   });
 
   return send;

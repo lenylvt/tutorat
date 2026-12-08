@@ -8,12 +8,14 @@ import { MessageComposer } from "./message-composer";
 import { conversationQuery } from "./message-queries";
 import { MessageThread } from "./message-thread";
 import { useDeleteMessage } from "./use-delete-message";
+import { usePendingMessages } from "./use-pending-messages";
 import { useLiveConversation } from "./use-live-conversation";
 
 /** A conversation on the whole screen, live: header, messages, and the composer pinned at the bottom. */
 export function ConversationPage({ conversationId }: { conversationId: string }) {
   const conversation = useQuery(conversationQuery(conversationId));
   const remove = useDeleteMessage(conversationId);
+  const pending = usePendingMessages(conversationId);
   const data = conversation.data;
 
   useLiveConversation(conversationId);
@@ -36,7 +38,15 @@ export function ConversationPage({ conversationId }: { conversationId: string })
         <>
           <ConversationHeader conversation={data} />
           <MessageThread
-            conversation={data}
+            conversation={{
+              ...data,
+              messages: [...data.messages, ...pending.map((sent) => sent.message)],
+            }}
+            waitingIds={
+              new Set(
+                pending.filter((sent) => sent.isWaitingForNetwork).map((sent) => sent.message.id),
+              )
+            }
             onDelete={data.canDelete ? (messageId) => remove.mutate(messageId) : undefined}
           />
           <div className="sticky bottom-0 bg-background/92 px-3 pt-2 pb-[max(--spacing(3),env(safe-area-inset-bottom))] backdrop-blur-md lg:px-8">

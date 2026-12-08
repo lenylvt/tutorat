@@ -20,6 +20,11 @@ const networkFailureSchema = z.object({
   ]),
 });
 
+/** Whether the call never reached the server: trying again once the network is back can work. */
+export function isNetworkFailure(error: unknown) {
+  return networkFailureSchema.safeParse(error).success;
+}
+
 /** The message to show for a failed call: the API's own words when it sent some. */
 export function errorMessage(error: unknown) {
   const apiError = apiErrorSchema.safeParse(error);
@@ -28,7 +33,7 @@ export function errorMessage(error: unknown) {
     return apiError.data.detail.data.error.message;
   }
 
-  if (networkFailureSchema.safeParse(error).success) {
+  if (isNetworkFailure(error)) {
     return "Pas de connexion. Vérifiez le réseau, puis réessayez.";
   }
 

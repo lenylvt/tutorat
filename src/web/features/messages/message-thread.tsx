@@ -9,10 +9,23 @@ import type { Conversation } from "./message-queries";
 import { groupMessages } from "./message-runs";
 import { dayOf, formatClock, formatDayHeading } from "./message-time";
 
-type MessageThreadProps = { conversation: Conversation; onDelete?: (messageId: string) => void };
+type MessageThreadProps = {
+  conversation: Conversation;
+  /** Messages of this person that cannot leave until the network is back. */
+  waitingIds?: ReadonlySet<string>;
+  onDelete?: (messageId: string) => void;
+};
+
+function sendStatus(messageId: string, waitingIds: ReadonlySet<string> | undefined) {
+  if (waitingIds?.has(messageId)) {
+    return "En attente du réseau…";
+  }
+
+  return messageId.startsWith("pending-") ? "Envoi…" : null;
+}
 
 /** Days, then blocks of one person's messages, newest at the bottom; follows new messages. */
-export function MessageThread({ conversation, onDelete }: MessageThreadProps) {
+export function MessageThread({ conversation, waitingIds, onDelete }: MessageThreadProps) {
   const viewer = useViewer();
   const endRef = useRef<HTMLDivElement>(null);
   const [today] = useState(() => dayOf(new Date()));
@@ -75,7 +88,7 @@ export function MessageThread({ conversation, onDelete }: MessageThreadProps) {
                 </div>
                 {last && (
                   <span className="px-1 text-muted-foreground text-xs tabular-nums">
-                    {last.id.startsWith("pending-") ? "Envoi…" : formatClock(last.createdAt)}
+                    {sendStatus(last.id, waitingIds) ?? formatClock(last.createdAt)}
                   </span>
                 )}
               </div>
