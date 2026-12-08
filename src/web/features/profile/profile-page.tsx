@@ -1,6 +1,8 @@
+import { useState } from "react";
+
 import { LEVEL_LABELS } from "@/shared/levels";
 import { ROLE_LABELS } from "@/shared/roles";
-import { InstallOffer } from "@/web/features/onboarding";
+import { InstallOffer, isRunningInstalled } from "@/web/features/onboarding";
 import {
   BecomeTutorButton,
   StopTutoringButton,
@@ -17,6 +19,7 @@ import { ProfileForm } from "./profile-form";
 export function ProfilePage() {
   const viewer = useViewer();
   const canBecomeTutor = useCanBecomeTutor();
+  const [isInstalled] = useState(isRunningInstalled);
 
   return (
     <Page title="Profil">
@@ -55,9 +58,11 @@ export function ProfilePage() {
         </Section>
       )}
       <NotificationSettings />
-      <Section title="Installer l’app">
-        <InstallOffer />
-      </Section>
+      {!isInstalled && (
+        <Section title="Installer l’app">
+          <InstallOffer />
+        </Section>
+      )}
     </Page>
   );
 }
