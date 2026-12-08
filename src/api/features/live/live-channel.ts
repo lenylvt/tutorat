@@ -8,6 +8,14 @@ import type { LiveEvent } from "../../../shared/live";
  * Hibernation keeps idle sockets open without billing the object.
  */
 export class LiveChannel extends DurableObject<Env> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+
+    // Apps ping every 25 s to keep proxies from cutting the socket; the runtime answers without
+    // waking the object, which would otherwise be billed for each ping.
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+  }
+
   override async fetch(request: Request) {
     if (request.headers.get("Upgrade") !== "websocket") {
       return new Response("WebSocket expected", { status: 426 });
@@ -35,12 +43,6 @@ export class LiveChannel extends DurableObject<Env> {
         // A socket closing at this very moment must not stop the others.
         console.warn("Live socket send failed.", error);
       }
-    }
-  }
-
-  override webSocketMessage(socket: WebSocket, message: string | ArrayBuffer) {
-    if (message === "ping") {
-      socket.send("pong");
     }
   }
 }

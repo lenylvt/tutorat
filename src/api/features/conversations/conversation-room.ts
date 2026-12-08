@@ -6,6 +6,14 @@ import { DurableObject } from "cloudflare:workers";
  * Hibernation keeps idle sockets open without billing the object.
  */
 export class ConversationRoom extends DurableObject<Env> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+
+    // Apps ping every 25 s to keep proxies from cutting the socket; the runtime answers without
+    // waking the object, which would otherwise be billed for each ping.
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+  }
+
   override async fetch(request: Request) {
     if (request.headers.get("Upgrade") === "websocket") {
       const [client, server] = Object.values(new WebSocketPair());
@@ -26,11 +34,5 @@ export class ConversationRoom extends DurableObject<Env> {
     }
 
     return new Response(null, { status: 204 });
-  }
-
-  override webSocketMessage(socket: WebSocket, message: string | ArrayBuffer) {
-    if (message === "ping") {
-      socket.send("pong");
-    }
   }
 }
