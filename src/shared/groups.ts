@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { WEEK_RULES } from "./db/schema";
+import { WEEK_RULES } from "./db/column-values";
 
 export const groupScheduleSchema = z.object({
   dayOfWeek: z.number().int().min(1).max(6),

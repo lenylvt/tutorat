@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { LEVELS, ROLES, SUSPENSION_KINDS, TRACKS, TUTOR_STATUSES } from "../db/schema";
+import { LEVELS, ROLES, SUSPENSION_KINDS, TRACKS, TUTOR_STATUSES } from "../db/column-values";
 import { isoDateSchema } from "../calendar/iso-date";
 
 export const personUpdateSchema = z.object({

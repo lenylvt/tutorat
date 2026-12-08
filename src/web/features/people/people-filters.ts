@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { LEVELS, TRACKS } from "@/shared/db/schema";
+import { LEVELS, TRACKS } from "@/shared/db/column-values";
 
 export const PEOPLE_TABS = ["students", "tutors", "team", "todo", "all"] as const;
 

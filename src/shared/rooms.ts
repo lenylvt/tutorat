@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { isoDateSchema } from "./calendar/iso-date";
-import { WEEK_RULES } from "./db/schema";
+import { WEEK_RULES } from "./db/column-values";
 
 export const roomSchema = z.object({
   name: z.string().trim().min(1, "Donnez un nom à la salle.").max(60),

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { LEVELS, TRACKS } from "./db/schema";
+import { LEVELS, TRACKS } from "./db/column-values";
 import { NOTIFICATION_EVENTS } from "./notification-events";
 
 const nameSchema = z.string().trim().min(2, "Au moins 2 caractères.").max(80);

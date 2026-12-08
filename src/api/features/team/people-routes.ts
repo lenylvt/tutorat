@@ -2,7 +2,8 @@ import { and, eq, inArray, ne } from "drizzle-orm";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 
-import { ROLES, sessions, suspensions, userRoles, users } from "../../../shared/db/schema";
+import { sessions, suspensions, userRoles, users } from "../../../shared/db/schema";
+import { ROLES } from "../../../shared/db/column-values";
 import { canChangeRole } from "../../../shared/roles";
 import {
   bulkActionSchema,

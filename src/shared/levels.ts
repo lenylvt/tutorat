@@ -1,4 +1,4 @@
-import type { LEVELS, TRACKS } from "./db/schema";
+import type { LEVELS, TRACKS } from "./db/column-values";
 
 export type Level = (typeof LEVELS)[number];
 

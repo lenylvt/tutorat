@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { isoDateSchema } from "./calendar/iso-date";
-import { REQUEST_KINDS } from "./db/schema";
+import { REQUEST_KINDS } from "./db/column-values";
 
 export const slotSchema = z.object({
   date: isoDateSchema,

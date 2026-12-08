@@ -10,7 +10,7 @@ import {
   users,
 } from "../../../shared/db/schema";
 import { NEXT_LEVEL } from "../../../shared/levels";
-import { LEVELS } from "../../../shared/db/schema";
+import { LEVELS } from "../../../shared/db/column-values";
 import type { Db } from "../../lib/db";
 
 async function total(query: PromiseLike<Array<{ total: number }>>) {

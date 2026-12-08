@@ -91,8 +91,9 @@ export default defineConfig({
         },
       },
       // The D1 schema is one file by design (the global rule): every table, one source of truth.
+      // Its enum values sit beside it in column-values.ts, which the browser imports without Drizzle.
       {
-        files: ["src/shared/db/schema.ts"],
+        files: ["src/shared/db/schema.ts", "src/shared/db/column-values.ts"],
         rules: {
           "max-lines": "off",
           "landmines/max-file-lines": "off",

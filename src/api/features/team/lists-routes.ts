@@ -5,9 +5,8 @@ import { z } from "zod";
 import { addDays } from "../../../shared/calendar/iso-date";
 import { isoDateSchema } from "../../../shared/calendar/iso-date";
 import { parisDate } from "../../../shared/calendar/paris-time";
+import { CONVERSATION_TYPES, REQUEST_STATUSES } from "../../../shared/db/column-values";
 import {
-  CONVERSATION_TYPES,
-  REQUEST_STATUSES,
   chapters,
   classes,
   conversations,

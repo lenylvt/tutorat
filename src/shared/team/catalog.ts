@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { LEVELS, TRACKS } from "../db/schema";
+import { LEVELS, TRACKS } from "../db/column-values";
 
 export const subjectSchema = z.object({
   name: z.string().trim().min(1, "Donnez un nom.").max(80),

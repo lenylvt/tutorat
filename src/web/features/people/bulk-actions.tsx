@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import type { z } from "zod";
 
-import { ROLES } from "@/shared/db/schema";
+import { ROLES } from "@/shared/db/column-values";
 import { ROLE_LABELS, canChangeRole } from "@/shared/roles";
 import { bulkActionSchema } from "@/shared/team/people";
 import { useSchool, useViewer } from "@/web/features/session";

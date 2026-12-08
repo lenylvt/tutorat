@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { isoDateSchema } from "./calendar/iso-date";
-import { WEEKS } from "./db/schema";
+import { WEEKS } from "./db/column-values";
 
 export const tutorChaptersSchema = z.object({ chapterIds: z.array(z.string().min(1)).max(500) });
 

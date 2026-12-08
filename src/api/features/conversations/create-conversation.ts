@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 
 import { conversationMembers, conversations } from "../../../shared/db/schema";
-import type { CONVERSATION_TYPES } from "../../../shared/db/schema";
+import type { CONVERSATION_TYPES } from "../../../shared/db/column-values";
 import type { Db } from "../../lib/db";
 
 type NewConversation = {

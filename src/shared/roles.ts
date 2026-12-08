@@ -1,4 +1,4 @@
-import type { ROLES } from "./db/schema";
+import type { ROLES } from "./db/column-values";
 
 export type Role = (typeof ROLES)[number];
 

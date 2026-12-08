@@ -8,6 +8,23 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
+import {
+  LEVELS,
+  TRACKS,
+  ROLES,
+  WEEKS,
+  WEEK_RULES,
+  TUTOR_STATUSES,
+  REQUEST_STATUSES,
+  REQUEST_KINDS,
+  LESSON_STATUSES,
+  INVITE_STATUSES,
+  CONVERSATION_TYPES,
+  CHAT_REQUEST_STATUSES,
+  SUSPENSION_KINDS,
+  REPORT_STATUSES,
+} from "./column-values";
+
 const id = () =>
   text("id")
     .primaryKey()
@@ -23,22 +40,6 @@ const updatedAt = () =>
     .notNull()
     .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
     .$onUpdate(() => new Date());
-
-export const LEVELS = ["2nde", "1re", "tle", "alumni"] as const;
-export const TRACKS = ["generale", "stmg"] as const;
-export const ROLES = ["admin", "staff", "referent", "tutor", "student"] as const;
-export const WEEKS = ["A", "B"] as const;
-export const WEEK_RULES = ["A", "B", "both"] as const;
-export const TUTOR_STATUSES = ["none", "pending", "active"] as const;
-export const REQUEST_STATUSES = ["open", "accepted", "cancelled"] as const;
-// A lesson booked on a period, or a question answered in a chat by the first tutor who takes it.
-export const REQUEST_KINDS = ["lesson", "chat"] as const;
-export const LESSON_STATUSES = ["scheduled", "cancelled"] as const;
-export const INVITE_STATUSES = ["invited", "accepted", "declined"] as const;
-export const CONVERSATION_TYPES = ["lesson", "group", "direct", "support"] as const;
-export const CHAT_REQUEST_STATUSES = ["pending", "accepted", "declined"] as const;
-export const SUSPENSION_KINDS = ["suspended", "blocked"] as const;
-export const REPORT_STATUSES = ["open", "resolved"] as const;
 
 // ── Accounts (Better Auth tables, with the admin plugin's fields and our own) ──
 

@@ -2,7 +2,8 @@ import { and, asc, eq, inArray, like, ne } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 
-import { ROLES, classes, userRoles, users } from "../../../shared/db/schema";
+import { classes, userRoles, users } from "../../../shared/db/schema";
+import { ROLES } from "../../../shared/db/column-values";
 import type { AppEnv } from "../../lib/app-env";
 import { validate } from "../../lib/validate";
 import { requireViewer } from "../../lib/viewer";
