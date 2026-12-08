@@ -8,6 +8,7 @@ import { Button } from "@/web/lib/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/web/lib/ui/field";
 
 import { chapterTutorsQuery } from "../request-queries";
+import { TutorProfile } from "./tutor-profile";
 
 const ANY_TUTOR = "any";
 
@@ -28,6 +29,7 @@ export function TutorField({ chapterId, value, onChange }: TutorFieldProps) {
 
   // Sorted by last help on this chapter first: the head of the list is the one to suggest.
   const helper = tutors.data[0]?.helpedOn ? tutors.data[0] : null;
+  const chosen = tutors.data.find((tutor) => tutor.id === value);
 
   return (
     <Field>
@@ -50,6 +52,7 @@ export function TutorField({ chapterId, value, onChange }: TutorFieldProps) {
         placeholder="N’importe quel tuteur"
         value={value ?? ANY_TUTOR}
       />
+      {chosen && <TutorProfile tutor={chosen} />}
       {helper?.helpedOn && value === null && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <Button onClick={() => onChange(helper.id)} size="sm" variant="outline">

@@ -35,3 +35,5 @@ export const chapterTutorsQuery = (chapterId: string) =>
 export type MyRequest = Awaited<ReturnType<typeof fetchMine>>[number];
 
 export type OpenSlot = Awaited<ReturnType<typeof fetchSlots>>[number];
+
+export type ChapterTutor = Awaited<ReturnType<typeof fetchTutors>>[number];
