@@ -20,6 +20,7 @@ const EVENT_TOPICS = {
   request_new: ["requests"],
   request_accepted: ["requests", "lessons"],
   lesson_changed: ["lessons", "requests"],
+  lesson_content: ["lessons"],
   reminder: ["lessons"],
   group_invite: ["groups", "lessons"],
   chat_request: ["chat-requests", "conversations"],

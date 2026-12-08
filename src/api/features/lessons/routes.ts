@@ -196,6 +196,31 @@ export const lessonRoutes = new Hono<AppEnv>()
 
     await linkFiles(db, viewer.id, fileIds, "lesson", id);
 
+    const students = await db
+      .select({ id: lessonStudents.studentId })
+      .from(lessonStudents)
+      .where(and(eq(lessonStudents.lessonId, id), eq(lessonStudents.isCancelled, false)));
+
+    if (body !== "" || fileIds.length > 0) {
+      inBackground(
+        c,
+        notify(
+          c.env,
+          db,
+          students.map((student) => student.id),
+          "lesson_content",
+          {
+            title: `${viewer.name} a publié le contenu de séance`,
+            body:
+              body === ""
+                ? `${fileIds.length} fichier${fileIds.length > 1 ? "s" : ""} ajouté${fileIds.length > 1 ? "s" : ""}`
+                : body.slice(0, 140),
+            link: `/seances/${id}`,
+          },
+        ),
+      );
+    }
+
     return c.body(null, 201);
   })
   .patch("/:id/placement", validate("json", lessonPlacementSchema), async (c) => {
