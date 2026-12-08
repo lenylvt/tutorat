@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { LEVEL_LABELS } from "@/shared/levels";
-import { ROLE_LABELS } from "@/shared/roles";
+import { ROLE_LABELS, canTutor } from "@/shared/roles";
 import { AgendaSection } from "@/web/features/agenda";
 import { InstallOffer, isRunningInstalled } from "@/web/features/onboarding";
 import {
@@ -10,6 +10,7 @@ import {
   useCanBecomeTutor,
 } from "@/web/features/become-tutor";
 import { useViewer } from "@/web/features/session";
+import { TutoringSummary } from "@/web/features/tutor";
 import { Page } from "@/web/lib/screen/page";
 import { Section } from "@/web/lib/screen/section";
 import { Badge } from "@/web/lib/ui/badge";
@@ -50,6 +51,7 @@ export function ProfilePage() {
           <BecomeTutorButton />
         </Section>
       )}
+      {canTutor(viewer.roles) && <TutoringSummary />}
       {viewer.roles.includes("tutor") && (
         <Section
           description="Vous ne recevrez plus de demandes. Vos séances déjà prévues restent."
