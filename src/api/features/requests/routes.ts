@@ -6,8 +6,6 @@ import { z } from "zod";
 import {
   cancellations,
   chapters,
-  lessonStudents,
-  lessons,
   requestOffers,
   requestSlots,
   requests,
@@ -26,12 +24,12 @@ import type { AppEnv } from "../../lib/app-env";
 import { audit } from "../../lib/audit";
 import { inBackground } from "../../lib/in-background";
 import { availableRooms } from "../../lib/schedule/room-availability";
-import { eligibleTutors } from "../../lib/schedule/eligible-tutors";
 import { loadSchoolCalendar } from "../../lib/schedule/school-calendar";
 import { getSettings } from "../../lib/settings";
 import { validate } from "../../lib/validate";
 import { requireActive, requireRole, requireTutoring, requireViewer } from "../../lib/viewer";
 import { linkedFiles } from "../files/file-links";
+import { tutorsForStudent } from "./chapter-tutors";
 import { createRequest } from "./create";
 import { buildInbox } from "./inbox";
 import { notify } from "../notifications/notify";
@@ -67,25 +65,7 @@ export const requestRoutes = new Hono<AppEnv>()
     const viewer = requireViewer(c);
     const db = c.get("db");
 
-    const tutors = (await eligibleTutors(db, c.req.valid("query").chapterId)).filter(
-      (tutor) => tutor.id !== viewer.id,
-    );
-
-    const met = await db
-      .selectDistinct({ tutorId: lessons.tutorId })
-      .from(lessonStudents)
-      .innerJoin(lessons, eq(lessons.id, lessonStudents.lessonId))
-      .where(eq(lessonStudents.studentId, viewer.id));
-
-    const metIds = new Set(met.map((row) => row.tutorId));
-
-    return c.json(
-      tutors
-        .map((tutor) => ({ ...tutor, hasMet: metIds.has(tutor.id) }))
-        .toSorted(
-          (a, b) => Number(b.hasMet) - Number(a.hasMet) || a.name.localeCompare(b.name, "fr"),
-        ),
-    );
+    return c.json(await tutorsForStudent(db, viewer.id, c.req.valid("query").chapterId));
   })
   .post("/", validate("json", createRequestSchema), async (c) => {
     const viewer = requireActive(c);

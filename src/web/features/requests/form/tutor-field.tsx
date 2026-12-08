@@ -1,7 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
+import { RepeatIcon } from "lucide-react";
 
 import { useSession } from "@/web/features/session";
 import { ChoiceCombobox } from "@/web/lib/controls/choice-combobox";
+import { formatShortDay } from "@/web/lib/format";
+import { Button } from "@/web/lib/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/web/lib/ui/field";
 
 import { chapterTutorsQuery } from "../request-queries";
@@ -23,6 +26,9 @@ export function TutorField({ chapterId, value, onChange }: TutorFieldProps) {
     return null;
   }
 
+  // Sorted by last help on this chapter first: the head of the list is the one to suggest.
+  const helper = tutors.data[0]?.helpedOn ? tutors.data[0] : null;
+
   return (
     <Field>
       <FieldLabel>Tuteur (facultatif)</FieldLabel>
@@ -34,12 +40,27 @@ export function TutorField({ chapterId, value, onChange }: TutorFieldProps) {
           ...tutors.data.map((tutor) => ({
             value: tutor.id,
             label: tutor.name,
-            hint: tutor.hasMet ? "Déjà vu en séance" : undefined,
+            hint: tutor.helpedOn
+              ? "Vous a aidé sur ce chapitre"
+              : tutor.hasMet
+                ? "Déjà vu en séance"
+                : undefined,
           })),
         ]}
         placeholder="N’importe quel tuteur"
         value={value ?? ANY_TUTOR}
       />
+      {helper?.helpedOn && value === null && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <Button onClick={() => onChange(helper.id)} size="sm" variant="outline">
+            <RepeatIcon aria-hidden="true" />
+            Revoir {helper.name}
+          </Button>
+          <span className="text-muted-foreground text-sm">
+            Vous a aidé sur ce chapitre le {formatShortDay(helper.helpedOn)}.
+          </span>
+        </div>
+      )}
       <FieldDescription>
         {value === null
           ? "Tous les tuteurs libres reçoivent la demande."
