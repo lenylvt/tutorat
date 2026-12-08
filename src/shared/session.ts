@@ -4,5 +4,9 @@ import { signInEmailSchema } from "./auth";
 
 export const magicLinkRequestSchema = z.object({
   email: signInEmailSchema,
-  callbackPath: z.string().startsWith("/").optional(),
+  // A path on this site: "//host" and "/\host" are read by browsers as another site.
+  callbackPath: z
+    .string()
+    .regex(/^\/(?![/\\])/u)
+    .optional(),
 });
