@@ -21,6 +21,7 @@ import {
 } from "../../../shared/db/schema";
 import type { AppEnv } from "../../lib/app-env";
 import { audit } from "../../lib/audit";
+import { inBatches } from "../../lib/in-batches";
 import { requireTeam } from "../../lib/require-team";
 import { loadSchoolCalendar } from "../../lib/schedule/school-calendar";
 import { validate } from "../../lib/validate";
@@ -78,13 +79,15 @@ export const teamListRoutes = new Hono<AppEnv>()
       .orderBy(desc(requests.createdAt))
       .limit(300);
 
-    const slotCounts = rows.length
-      ? await db
+    const slotCounts = await inBatches(
+      rows.map((row) => row.request.id),
+      async (slice) =>
+        db
           .select({ requestId: requestSlots.requestId, total: count() })
           .from(requestSlots)
-          .where(inArray(requestSlots.requestId, rows.map((row) => row.request.id).slice(0, 90)))
-          .groupBy(requestSlots.requestId)
-      : [];
+          .where(inArray(requestSlots.requestId, slice))
+          .groupBy(requestSlots.requestId),
+    );
 
     return c.json(
       rows.map((row) => ({
