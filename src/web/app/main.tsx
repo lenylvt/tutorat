@@ -8,6 +8,7 @@ import { createRoot } from "react-dom/client";
 
 import { captureInstallPrompt } from "../features/onboarding/install-prompt";
 import { listenForOpenLink } from "../features/push/listen-for-open-link";
+import { RouteError } from "../features/shell/route-error";
 import { applySystemTheme } from "../lib/theme";
 import { ToastProvider } from "../lib/ui/toast";
 import { routeTree } from "../route-tree.gen";
@@ -17,7 +18,12 @@ applySystemTheme();
 captureInstallPrompt();
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
-const router = createRouter({ routeTree, context: { queryClient } });
+
+const router = createRouter({
+  routeTree,
+  context: { queryClient },
+  defaultErrorComponent: RouteError,
+});
 
 listenForOpenLink((href) => void router.navigate({ href }));
 
