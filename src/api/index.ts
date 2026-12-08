@@ -17,6 +17,7 @@ import { meRoutes } from "./features/me/routes";
 import { peopleRoutes } from "./features/people/routes";
 import { reportRoutes } from "./features/reports/routes";
 import { roomRoutes } from "./features/rooms/routes";
+import { agendaRoutes } from "./features/agenda/routes";
 import { runScheduled } from "./features/scheduler/run-scheduled";
 import { teamRoutes } from "./features/team/routes";
 import { requestRoutes } from "./features/requests/routes";
@@ -80,6 +81,7 @@ const routes = app
   .route("/api/tutor", tutorRoutes)
   .route("/api/requests", requestRoutes)
   .route("/api/lessons", lessonRoutes)
+  .route("/api/agenda", agendaRoutes)
   .route("/api/rooms", roomRoutes)
   .route("/api/groups", groupRoutes)
   .route("/api/open-hours", openHourRoutes)

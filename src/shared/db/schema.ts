@@ -702,6 +702,15 @@ export const pushSubscriptions = sqliteTable("push_subscriptions", {
   createdAt: createdAt(),
 });
 
+/** A person's secret calendar address: calendar apps read it without a session. */
+export const calendarFeeds = sqliteTable("calendar_feeds", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  token: text("token").notNull().unique(),
+  createdAt: createdAt(),
+});
+
 export const notificationPreferences = sqliteTable(
   "notification_preferences",
   {
