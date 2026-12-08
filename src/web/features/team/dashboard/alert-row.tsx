@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { CheckIcon } from "lucide-react";
+import { CheckIcon } from "@/web/lib/icons";
 
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
