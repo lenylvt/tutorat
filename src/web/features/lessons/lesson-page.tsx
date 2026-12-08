@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { MessagesSquareIcon } from "lucide-react";
+import { CalendarPlusIcon, MessagesSquareIcon } from "lucide-react";
 import { useState } from "react";
 
 import { OPEN_HOURS_NAME } from "@/shared/open-hours-name";
+import { downloadLessonIcs } from "@/web/features/agenda";
 import { FileRow } from "@/web/features/files";
 import { ChapterLink, GroupLink, PersonLink, RoomLink } from "@/web/features/links";
 import { useSession, useViewer } from "@/web/features/session";
@@ -116,6 +117,8 @@ function Actions({ lesson }: { lesson: LessonDetail }) {
 
   const isWhole = lesson.myRole !== "student";
 
+  const isAttending = lesson.myRole === "tutor" || (mySeat !== undefined && !mySeat.isCancelled);
+
   return (
     <ActionRow
       danger={
@@ -150,6 +153,12 @@ function Actions({ lesson }: { lesson: LessonDetail }) {
         >
           <MessagesSquareIcon aria-hidden="true" />
           Ouvrir le chat
+        </Button>
+      )}
+      {isUpcoming && isAttending && lesson.startsAt !== null && (
+        <Button onClick={() => downloadLessonIcs(lesson, viewer.id)} variant="outline">
+          <CalendarPlusIcon aria-hidden="true" />
+          Ajouter à mon agenda
         </Button>
       )}
     </ActionRow>
