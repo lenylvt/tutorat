@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, or } from "drizzle-orm";
+import { and, desc, eq, or } from "drizzle-orm";
 
 import {
   auditLog,
@@ -22,6 +22,7 @@ import { loadViewer } from "../../lib/viewer";
 import { summarizeConversations } from "../conversations/conversation-summaries";
 import { recentConversationIds } from "../conversations/recent-conversation-ids";
 import { loadLessonCards } from "../lessons/lesson-cards";
+import { inList } from "../../lib/in-list";
 
 /** A person's whole file for the team: everything that touches them, each item linkable. */
 export async function loadPersonFile(db: Db, userId: string, viewerId: string) {
@@ -42,7 +43,10 @@ export async function loadPersonFile(db: Db, userId: string, viewerId: string) {
     .where(
       or(
         eq(lessons.tutorId, userId),
-        inArray(lessons.id, asStudent.map((row) => row.id).slice(0, 90)),
+        inList(
+          lessons.id,
+          asStudent.map((row) => row.id),
+        ),
       ),
     )
     .orderBy(desc(lessons.date))

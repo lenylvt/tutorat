@@ -1,8 +1,9 @@
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 
 import { fileLinks, files } from "../../../shared/db/schema";
 import type { Db } from "../../lib/db";
+import { inList } from "../../lib/in-list";
 
 type TargetType = "lesson" | "message" | "group";
 
@@ -21,9 +22,7 @@ export async function linkFiles(
   const owned = await db
     .select({ id: files.id })
     .from(files)
-    .where(
-      and(inArray(files.id, [...fileIds]), eq(files.ownerId, ownerId), isNull(files.deletedAt)),
-    );
+    .where(and(inList(files.id, fileIds), eq(files.ownerId, ownerId), isNull(files.deletedAt)));
 
   if (owned.length !== new Set(fileIds).size) {
     throw new HTTPException(400, { message: "Un des fichiers n’est pas dans votre bibliothèque." });
@@ -58,7 +57,7 @@ export async function linkedFiles(
     .where(
       and(
         eq(fileLinks.targetType, targetType),
-        inArray(fileLinks.targetId, [...targetIds]),
+        inList(fileLinks.targetId, targetIds),
         eq(files.isUploaded, true),
         isNull(files.deletedAt),
       ),

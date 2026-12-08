@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, ne } from "drizzle-orm";
+import { and, eq, gte, ne } from "drizzle-orm";
 
 import { parisDate } from "../../../shared/calendar/paris-time";
 import {
@@ -18,6 +18,7 @@ import type { SchoolCalendarData } from "../../lib/schedule/school-calendar";
 import { loadTutorAvailability } from "../../lib/schedule/tutor-availability";
 import type { Viewer } from "../../lib/viewer";
 import { isVisibleTo } from "./request-visibility";
+import { inList } from "../../lib/in-list";
 
 /**
  * The tutor's inbox. Questions come one by one, oldest first, the ones asked of this tutor on top.
@@ -54,7 +55,7 @@ export async function buildInbox(db: Db, calendar: SchoolCalendarData, viewer: V
       and(
         eq(requests.status, "open"),
         ne(requests.studentId, viewer.id),
-        inArray(
+        inList(
           requests.chapterId,
           myChapters.map((row) => row.chapterId),
         ),
@@ -97,7 +98,7 @@ export async function buildInbox(db: Db, calendar: SchoolCalendarData, viewer: V
     .select()
     .from(requestSlots)
     .where(
-      inArray(
+      inList(
         requestSlots.requestId,
         visible.map((row) => row.request.id),
       ),
@@ -129,7 +130,7 @@ export async function buildInbox(db: Db, calendar: SchoolCalendarData, viewer: V
         .from(lessonStudents)
         .where(
           and(
-            inArray(
+            inList(
               lessonStudents.lessonId,
               myLessons.map((lesson) => lesson.id),
             ),

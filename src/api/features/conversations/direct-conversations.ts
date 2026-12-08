@@ -1,4 +1,4 @@
-import { and, eq, inArray, or } from "drizzle-orm";
+import { and, eq, or } from "drizzle-orm";
 
 import {
   conversationMembers,
@@ -8,6 +8,7 @@ import {
 } from "../../../shared/db/schema";
 import type { Db } from "../../lib/db";
 import { createConversation } from "./create-conversation";
+import { inList } from "../../lib/in-list";
 
 /** Two people who already had a lesson together may chat directly; others send a chat request. */
 export async function haveMet(db: Db, firstId: string, secondId: string) {
@@ -40,7 +41,7 @@ export async function findOrCreateDirect(db: Db, firstId: string, secondId: stri
         .where(
           and(
             eq(conversationMembers.userId, secondId),
-            inArray(
+            inList(
               conversationMembers.conversationId,
               mine.map((row) => row.id),
             ),

@@ -5,5 +5,7 @@
     "lib": ["ES2023"],
     "types": ["./worker-configuration.d.ts"]
   },
-  "include": ["src/api", "src/shared"]
+  "include": ["src/api", "src/shared"],
+  // Tests that run real SQLite through node:sqlite type-check with Node, in tsconfig.node.json.
+  "exclude": ["src/**/*.node.test.ts"]
 }

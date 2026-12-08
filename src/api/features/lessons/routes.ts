@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray, lt, ne, or } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lt, ne, or } from "drizzle-orm";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 
@@ -33,6 +33,7 @@ import { linkFiles, linkedFiles } from "../files/file-links";
 import { publishLive } from "../live/publish-live";
 import { notify } from "../notifications/notify";
 import { loadLessonCards } from "./lesson-cards";
+import { inList } from "../../lib/in-list";
 
 export const lessonRoutes = new Hono<AppEnv>()
   .get("/mine", validate("query", lessonScopeSchema), async (c) => {
@@ -53,7 +54,7 @@ export const lessonRoutes = new Hono<AppEnv>()
         and(
           or(
             eq(lessons.tutorId, viewer.id),
-            inArray(
+            inList(
               lessons.id,
               asStudent.map((row) => row.id),
             ),

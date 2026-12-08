@@ -1,8 +1,9 @@
-import { and, eq, gte, inArray, isNull, or } from "drizzle-orm";
+import { and, eq, gte, isNull, or } from "drizzle-orm";
 
 import { parisDate } from "../../../shared/calendar/paris-time";
 import { suspensions, tutorChapters, userRoles, users } from "../../../shared/db/schema";
 import type { Db } from "../db";
+import { inList } from "../in-list";
 
 /** Active, unsuspended tutors who declared the chapter. */
 export async function eligibleTutors(db: Db, chapterId: string) {
@@ -22,7 +23,7 @@ export async function eligibleTutors(db: Db, chapterId: string) {
     .from(suspensions)
     .where(
       and(
-        inArray(
+        inList(
           suspensions.userId,
           rows.map((row) => row.id),
         ),

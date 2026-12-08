@@ -8,6 +8,7 @@ import type { AppEnv } from "../../lib/app-env";
 import { validate } from "../../lib/validate";
 import { requireViewer } from "../../lib/viewer";
 import { metPeopleIds } from "./met-people";
+import { inList } from "../../lib/in-list";
 
 const searchSchema = z.object({
   q: z.string().trim().max(60).default(""),
@@ -71,7 +72,7 @@ export const peopleRoutes = new Hono<AppEnv>().get(
                 .where(
                   and(
                     eq(userRoles.role, role),
-                    inArray(
+                    inList(
                       userRoles.userId,
                       matches.map((match) => match.id),
                     ),
