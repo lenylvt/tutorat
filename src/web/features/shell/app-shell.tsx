@@ -2,6 +2,7 @@ import { Outlet } from "@tanstack/react-router";
 import { EyeIcon, ShieldAlertIcon } from "lucide-react";
 
 import { useLiveUpdates } from "@/web/features/live";
+import { usePushSync } from "@/web/features/push";
 import { useSession, useViewer } from "@/web/features/session";
 import { Alert, AlertDescription, AlertTitle } from "@/web/lib/ui/alert";
 
@@ -48,6 +49,8 @@ function Banners() {
  */
 export function AppShell() {
   useLiveUpdates();
+
+  usePushSync();
 
   return (
     <div className="flex min-h-dvh bg-muted-solid">

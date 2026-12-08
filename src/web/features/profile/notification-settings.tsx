@@ -1,22 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellRingIcon } from "lucide-react";
-import { useState } from "react";
 
 import { notificationPreferencesSchema } from "@/shared/me";
 import { EVENT_LABELS, NOTIFICATION_EVENTS } from "@/shared/notification-events";
 import type { NotificationEvent } from "@/shared/notification-events";
 import { isTeam } from "@/shared/roles";
 import type { Role } from "@/shared/roles";
-import { useSession, useViewer } from "@/web/features/session";
+import { EnablePushButton } from "@/web/features/push";
+import { useViewer } from "@/web/features/session";
 import { api } from "@/web/lib/api";
-import { call, errorMessage } from "@/web/lib/api-call";
+import { call } from "@/web/lib/api-call";
 import { Section } from "@/web/lib/screen/section";
 import { LoadingRows } from "@/web/lib/screen/status-views";
-import { toastError, toastSuccess } from "@/web/lib/toast-error";
-import { Button } from "@/web/lib/ui/button";
+import { toastError } from "@/web/lib/toast-error";
 import { Switch } from "@/web/lib/ui/switch";
-
-import { isPushSupported, subscribeToPush } from "./push-subscription";
 
 const preferencesQuery = {
   queryKey: ["me", "notification-preferences"],
@@ -34,47 +30,6 @@ function eventsFor(roles: ReadonlyArray<Role>) {
 
     return event !== "team_alert" || isTeam(roles);
   });
-}
-
-function PushButton() {
-  const { vapidPublicKey } = useSession();
-
-  const [permission, setPermission] = useState(() =>
-    isPushSupported() ? Notification.permission : "unsupported",
-  );
-
-  const subscribe = useMutation({
-    mutationFn: async () => subscribeToPush(vapidPublicKey),
-    onSuccess: () => {
-      setPermission("granted");
-
-      toastSuccess("Notifications activées sur cet appareil");
-    },
-    onError: (error) => {
-      setPermission(isPushSupported() ? Notification.permission : "unsupported");
-
-      toastError(new Error(errorMessage(error)));
-    },
-  });
-
-  if (permission === "unsupported") {
-    return (
-      <p className="text-muted-foreground text-sm">
-        Installez l’app sur l’écran d’accueil pour recevoir les notifications sur ce téléphone.
-      </p>
-    );
-  }
-
-  return (
-    <Button
-      disabled={subscribe.isPending}
-      onClick={() => subscribe.mutate()}
-      variant={permission === "granted" ? "outline" : "default"}
-    >
-      <BellRingIcon aria-hidden="true" />
-      {permission === "granted" ? "Réactiver sur cet appareil" : "Activer les notifications ici"}
-    </Button>
-  );
 }
 
 /** Per event: push on this app, and e-mail as a fallback. */
@@ -128,7 +83,7 @@ export function NotificationSettings() {
       title="Notifications"
     >
       <div className="flex flex-col gap-4">
-        <PushButton />
+        <EnablePushButton />
         {saved.isPending ? (
           <LoadingRows count={4} />
         ) : (

@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { EnablePushButton } from "@/web/features/push";
 import { useSession, useViewer } from "@/web/features/session";
 import { Button } from "@/web/lib/ui/button";
 import { CardPanel } from "@/web/lib/ui/card";
@@ -28,7 +29,8 @@ export function InstallStep() {
   if (isInstalled) {
     return (
       <CardPanel className="flex flex-col gap-4">
-        <p>L’app est installée sur ce téléphone.</p>
+        <p>L’app est installée sur ce téléphone. Activez les notifications pour ne rien rater.</p>
+        <EnablePushButton />
         <Button disabled={finish.isPending} onClick={() => done(false)} size="lg">
           {finish.isPending && <Spinner aria-hidden="true" />}
           Commencer

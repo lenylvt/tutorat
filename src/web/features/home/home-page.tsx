@@ -11,6 +11,7 @@ import {
 import { isTeam } from "@/shared/roles";
 import { inboxQuery } from "@/web/features/inbox";
 import { LessonRow, myLessonsQuery } from "@/web/features/lessons";
+import { PushPrompt } from "@/web/features/push";
 import { RequestRow, myRequestsQuery } from "@/web/features/requests";
 import { useViewer } from "@/web/features/session";
 import { Page } from "@/web/lib/screen/page";
@@ -120,6 +121,7 @@ export function HomePage() {
 
   return (
     <Page title="Accueil">
+      <PushPrompt />
       {isStudent && !viewer.suspension && (
         <Button render={<Link to="/aide" />} size="lg">
           <HandHelpingIcon aria-hidden="true" />
