@@ -1,7 +1,11 @@
 import { LEVEL_LABELS } from "@/shared/levels";
 import { ROLE_LABELS } from "@/shared/roles";
 import { InstallGuide } from "@/web/features/onboarding";
-import { BecomeTutorButton, useCanBecomeTutor } from "@/web/features/become-tutor";
+import {
+  BecomeTutorButton,
+  StopTutoringButton,
+  useCanBecomeTutor,
+} from "@/web/features/become-tutor";
 import { useViewer } from "@/web/features/session";
 import { Page } from "@/web/lib/screen/page";
 import { Section } from "@/web/lib/screen/section";
@@ -40,6 +44,14 @@ export function ProfilePage() {
           title="Devenir tuteur"
         >
           <BecomeTutorButton />
+        </Section>
+      )}
+      {viewer.roles.includes("tutor") && (
+        <Section
+          description="Vous ne recevrez plus de demandes. Vos séances déjà prévues restent."
+          title="Arrêter le tutorat"
+        >
+          <StopTutoringButton />
         </Section>
       )}
       <NotificationSettings />

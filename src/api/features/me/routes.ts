@@ -16,11 +16,14 @@ import {
   schoolProfileSchema,
 } from "../../../shared/me";
 import type { AppEnv } from "../../lib/app-env";
+import { inBackground } from "../../lib/in-background";
 import { validate } from "../../lib/validate";
 import { getFeatures } from "../../lib/settings";
 import { requireActive, requireViewer } from "../../lib/viewer";
+import { publishLive } from "../live/publish-live";
 import { rolesForLevel } from "./roles-for-level";
 import { saveSchoolProfile } from "./service";
+import { stopTutoring } from "./stop-tutoring";
 
 export const meRoutes = new Hono<AppEnv>()
   .post("/accept-info", async (c) => {
@@ -61,6 +64,19 @@ export const meRoutes = new Hono<AppEnv>()
     });
 
     return c.json(result);
+  })
+  .post("/stop-tutoring", async (c) => {
+    const viewer = requireViewer(c);
+
+    if (!viewer.roles.includes("tutor")) {
+      throw new HTTPException(409, { message: "Vous n’êtes pas tuteur." });
+    }
+
+    await stopTutoring(c.get("db"), viewer.id);
+
+    inBackground(c, publishLive(c.env, [viewer.id], ["session", "requests"]));
+
+    return c.body(null, 204);
   })
   .post("/complete-onboarding", async (c) => {
     const viewer = requireViewer(c);
