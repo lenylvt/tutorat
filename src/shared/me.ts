@@ -15,7 +15,8 @@ export const schoolProfileSchema = z.object({
 
 export const profileSchema = z.object({
   name: nameSchema,
-  classId: z.string().min(1),
+  // Empty for people without a class (the team, teachers): the class stays as it is.
+  classId: z.string(),
   maxStudents: z.number().int().min(1).max(12),
 });
 
