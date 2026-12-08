@@ -48,6 +48,17 @@ export const sessionRoutes = new Hono<AppEnv>()
   .post("/magic-link", validate("json", magicLinkRequestSchema), async (c) => {
     const { email, callbackPath } = c.req.valid("json");
 
+    // Before the access list too, so nobody can probe which addresses are on it at speed.
+    const { success: isWithinLimit } = await c.env.SIGN_IN_LIMIT.limit({
+      key: c.req.header("cf-connecting-ip") ?? "local",
+    });
+
+    if (!isWithinLimit) {
+      throw new HTTPException(429, {
+        message: "Trop de demandes depuis ce réseau. Réessayez dans une minute.",
+      });
+    }
+
     if (!(await isEmailAllowed(c.get("db"), email))) {
       throw new HTTPException(403, { message: NOT_ALLOWED_MESSAGE });
     }
