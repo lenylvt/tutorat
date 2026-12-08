@@ -10,7 +10,7 @@ Peer tutoring for one French lycée. The full product spec is `PLAN.md` (roles, 
 
 ## Feature map
 
-Web (`src/web/features/`): `auth` (e-mailed code + link), `live` (per-person live channel), `onboarding`, `session` (viewer, settings, school data), `shell` (frame, nav), `home`, `requests` (ask for help), `inbox` (tutor's received requests), `lessons`, `groups`, `messages` (live chat over a Durable Object), `files`, `profile`, `push` (permission prompt, device subscription), `tutor` (subjects, availability, planning), `links` (entity links), and the team CMS in three menu parts. Suivi (whole team): `team` (dashboard, Activité and Échanges tabbed pages), `people`, room planning, broadcast (in `admin`). Établissement (staff + admin): `catalog` (programmes, chapters, classes, allowlist), `calendar` (years, holidays, bell schedule), `rooms` (rooms, openings, drag-and-drop planning). Administration (staff + admin): `admin` Réglages tabbed page, whose journal tab is admin only. Tabbed pages keep the open tab in `?onglet=`.
+Web (`src/web/features/`): `auth` (e-mailed code + link), `live` (per-person live channel), `onboarding`, `session` (viewer, settings, school data), `shell` (frame, nav), `home`, `requests` (ask for help), `inbox` (tutor's received requests), `lessons`, `groups`, `messages` (live chat over a Durable Object), `files`, `profile`, `push` (permission prompt, device subscription), `tutor` (subjects, availability, planning), `become-tutor` (profile and home offer), `links` (entity links), and the team CMS in three menu parts. Suivi (whole team): `team` (dashboard, Activité and Échanges tabbed pages), `people`, room planning, broadcast (in `admin`). Établissement (staff + admin): `catalog` (programmes, chapters, classes, allowlist), `calendar` (years, holidays, bell schedule), `rooms` (rooms, openings, drag-and-drop planning). Administration (staff + admin): `admin` Réglages tabbed page, whose journal tab is admin only. Tabbed pages keep the open tab in `?onglet=`.
 
 API (`src/api/features/`): one folder per domain; `live/` holds the `LiveChannel` Durable Object (one per person, tells open apps which query keys to re-read) and `requests/booking-desk.ts` the `BookingDesk` one (one per school, runs acceptances one at a time); every CMS endpoint lives under `team/` (`/api/team/...`), except rooms (`/api/rooms`) and lesson placement (`/api/lessons/:id/placement`). `scheduler/` runs on the 15-minute cron.
 
@@ -22,6 +22,7 @@ API (`src/api/features/`): one folder per domain; `live/` holds the `LiveChannel
 - Semaine A/B: alternating weeks from `firstWeekAOn`, holidays skipped.
 - Équipe = staff + référents + admin; "administer" = staff + admin. Référents follow students (dashboard, lists, people, suspensions, room planning, broadcast) but never see the school-data pages (`routes/_app/equipe/_gestion/`: programmes, classes, calendar, rooms, settings).
 - Langues: a language is a subject (Anglais, Espagnol…); there is no separate language list.
+- Rôles élève/tuteur come from the level and two feature switches (`roles-for-level.ts`). Flipping "Aide aux terminales" or "Tuteurs de première" rewrites the roles of everyone already signed up (`team/apply-feature-roles.ts`); turning terminales off cancels their open requests.
 - Exclusivité: the chosen tutor alone may accept for `exclusivityHours`.
 
 ## Traps

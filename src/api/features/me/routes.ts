@@ -1,5 +1,6 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
 
 import {
   classes,
@@ -16,7 +17,9 @@ import {
 } from "../../../shared/me";
 import type { AppEnv } from "../../lib/app-env";
 import { validate } from "../../lib/validate";
-import { requireViewer } from "../../lib/viewer";
+import { getFeatures } from "../../lib/settings";
+import { requireActive, requireViewer } from "../../lib/viewer";
+import { rolesForLevel } from "./roles-for-level";
 import { saveSchoolProfile } from "./service";
 
 export const meRoutes = new Hono<AppEnv>()
@@ -33,6 +36,29 @@ export const meRoutes = new Hono<AppEnv>()
   })
   .put("/school-profile", validate("json", schoolProfileSchema), async (c) => {
     const result = await saveSchoolProfile(c.get("db"), requireViewer(c), c.req.valid("json"));
+
+    return c.json(result);
+  })
+  // For a pupil who did not choose tutoring when signing up, or a première once the staff allows it.
+  .post("/become-tutor", async (c) => {
+    const viewer = requireActive(c);
+    const db = c.get("db");
+
+    if (
+      !viewer.level ||
+      !viewer.classId ||
+      !rolesForLevel(viewer.level, await getFeatures(db), true).isTutor
+    ) {
+      throw new HTTPException(403, { message: "Le tutorat n’est pas ouvert à votre niveau." });
+    }
+
+    const result = await saveSchoolProfile(db, viewer, {
+      level: viewer.level,
+      track: viewer.track,
+      classId: viewer.classId,
+      name: viewer.name,
+      wantsToTutor: true,
+    });
 
     return c.json(result);
   })

@@ -179,15 +179,24 @@ export function SchoolStep({ onDone }: { onDone: () => void }) {
             (level === "tle" || (level === "1re" && features.firstYearTutors)) && (
               <form.Field name="wantsToTutor">
                 {(field) => (
-                  <Label className="flex items-center justify-between gap-4 rounded-xl border p-4">
-                    <span className="flex flex-col gap-0.5">
-                      <span className="font-medium">Je veux être tuteur</span>
-                      <span className="font-normal text-muted-foreground text-sm">
-                        Aider des élèves sur les chapitres que vous maîtrisez.
+                  <div className="flex flex-col gap-2">
+                    <Label className="flex items-center justify-between gap-4 rounded-xl border p-4">
+                      <span className="flex flex-col gap-0.5">
+                        <span className="font-medium">Je veux être tuteur</span>
+                        <span className="font-normal text-muted-foreground text-sm">
+                          Aider des élèves sur les chapitres que vous maîtrisez.
+                        </span>
                       </span>
-                    </span>
-                    <Switch checked={field.state.value} onCheckedChange={field.handleChange} />
-                  </Label>
+                      <Switch checked={field.state.value} onCheckedChange={field.handleChange} />
+                    </Label>
+                    {level === "tle" && !features.finalYearStudents && !field.state.value && (
+                      <p className="text-muted-foreground text-sm" role="status">
+                        L’aide aux terminales n’est pas encore ouverte : sans le tutorat, vous ne
+                        pourrez rien faire dans l’app pour l’instant. Vous pourrez devenir tuteur
+                        plus tard depuis votre profil.
+                      </p>
+                    )}
+                  </div>
                 )}
               </form.Field>
             )

@@ -1,6 +1,7 @@
 import { LEVEL_LABELS } from "@/shared/levels";
 import { ROLE_LABELS } from "@/shared/roles";
 import { InstallGuide } from "@/web/features/onboarding";
+import { BecomeTutorButton, useCanBecomeTutor } from "@/web/features/become-tutor";
 import { useViewer } from "@/web/features/session";
 import { Page } from "@/web/lib/screen/page";
 import { Section } from "@/web/lib/screen/section";
@@ -11,6 +12,7 @@ import { ProfileForm } from "./profile-form";
 
 export function ProfilePage() {
   const viewer = useViewer();
+  const canBecomeTutor = useCanBecomeTutor();
 
   return (
     <Page title="Profil">
@@ -32,6 +34,14 @@ export function ProfilePage() {
           <ProfileForm />
         </div>
       </Section>
+      {canBecomeTutor && (
+        <Section
+          description="Aidez des élèves sur les chapitres que vous maîtrisez, aux heures où vous êtes libre."
+          title="Devenir tuteur"
+        >
+          <BecomeTutorButton />
+        </Section>
+      )}
       <NotificationSettings />
       <Section title="Installer l’app">
         <InstallGuide />

@@ -6,9 +6,11 @@ import {
   HandHelpingIcon,
   HourglassIcon,
   InboxIcon,
+  LockIcon,
 } from "lucide-react";
 
 import { isTeam } from "@/shared/roles";
+import { BecomeTutorButton, useCanBecomeTutor } from "@/web/features/become-tutor";
 import { inboxQuery } from "@/web/features/inbox";
 import { LessonRow, myLessonsQuery } from "@/web/features/lessons";
 import { PushPrompt } from "@/web/features/push";
@@ -113,6 +115,29 @@ function TutorSummary() {
   );
 }
 
+// A terminale who declined tutoring while help for terminales is closed has no role at all.
+function NoRole() {
+  const viewer = useViewer();
+  const canBecomeTutor = useCanBecomeTutor();
+
+  return (
+    <EmptyState
+      action={canBecomeTutor ? <BecomeTutorButton /> : undefined}
+      description={
+        viewer.level === "tle"
+          ? "L’équipe ne l’a pas encore ouverte. En attendant, vous pouvez aider les secondes et les premières comme tuteur."
+          : "Votre compte n’a pas encore de rôle. Écrivez à l’équipe si c’est une erreur."
+      }
+      icon={LockIcon}
+      title={
+        viewer.level === "tle"
+          ? "L’aide aux terminales n’est pas encore ouverte"
+          : "Rien à faire ici pour l’instant"
+      }
+    />
+  );
+}
+
 /** Next lessons, requests in progress, and the main action for each role. */
 export function HomePage() {
   const viewer = useViewer();
@@ -140,6 +165,7 @@ export function HomePage() {
           <ArrowRightIcon aria-hidden="true" />
         </Button>
       )}
+      {!isStudent && !isTutor && !isTeam(viewer.roles) && <NoRole />}
       {(isStudent || isTutor) && <NextLessons />}
       {isStudent && <OpenRequests />}
     </Page>
