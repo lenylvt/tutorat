@@ -10,7 +10,7 @@ import {
   useCanBecomeTutor,
 } from "@/web/features/become-tutor";
 import { useViewer } from "@/web/features/session";
-import { TutoringSummary } from "@/web/features/tutor";
+import { TutoringSummary } from "@/web/features/tutor-record";
 import { Page } from "@/web/lib/screen/page";
 import { Section } from "@/web/lib/screen/section";
 import { Badge } from "@/web/lib/ui/badge";
