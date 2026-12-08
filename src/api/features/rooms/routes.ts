@@ -138,8 +138,11 @@ export const roomRoutes = new Hono<AppEnv>()
 
     await db.delete(roomAccess).where(eq(roomAccess.roomId, id));
 
-    if (tutorIds.length > 0) {
-      await db.insert(roomAccess).values(tutorIds.map((tutorId) => ({ roomId: id, tutorId })));
+    // Two parameters a row and D1 binds 100 at most: up to 500 tutors go in slices of 40.
+    for (let start = 0; start < tutorIds.length; start += 40) {
+      await db
+        .insert(roomAccess)
+        .values(tutorIds.slice(start, start + 40).map((tutorId) => ({ roomId: id, tutorId })));
     }
 
     await audit(db, viewer.id, {
