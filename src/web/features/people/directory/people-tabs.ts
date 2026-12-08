@@ -2,7 +2,7 @@ import { isTeam } from "@/shared/roles";
 import { matchesText } from "@/web/lib/matches-text";
 
 import type { PeopleFilters, PeopleTab } from "./people-filters";
-import type { Person } from "./people-queries";
+import type { Person } from "../people-queries";
 
 type TabDefinition = {
   value: PeopleTab;

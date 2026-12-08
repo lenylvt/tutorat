@@ -27,9 +27,9 @@ import { Field, FieldLabel } from "@/web/lib/ui/field";
 import { Input } from "@/web/lib/ui/input";
 import { Textarea } from "@/web/lib/ui/textarea";
 
-import { peopleQuery } from "./people-queries";
-import { EMPTY_SUSPENSION } from "./suspension";
-import { SuspensionFields } from "./suspension-fields";
+import { peopleQuery } from "../people-queries";
+import { EMPTY_SUSPENSION } from "../suspension";
+import { SuspensionFields } from "../suspension-fields";
 
 type BulkAction = z.infer<typeof bulkActionSchema>["action"];
 

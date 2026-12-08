@@ -13,7 +13,7 @@ import { BulkActions } from "./bulk-actions";
 import { PeopleFilterBar } from "./people-filter-bar";
 import type { PEOPLE_TABS } from "./people-filters";
 import type { PeopleFilters } from "./people-filters";
-import { peopleQuery } from "./people-queries";
+import { peopleQuery } from "../people-queries";
 import { TAB_DEFINITIONS, matchesFilters } from "./people-tabs";
 import { PersonRow } from "./person-row";
 

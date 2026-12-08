@@ -1,4 +1,4 @@
-export { PeoplePage } from "./people-page";
+export { PeoplePage } from "./directory/people-page";
 
 export { PersonPage } from "./person-page";
 

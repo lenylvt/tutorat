@@ -6,7 +6,7 @@ import { formatAgo } from "@/web/lib/format";
 import { Badge } from "@/web/lib/ui/badge";
 import { Checkbox } from "@/web/lib/ui/checkbox";
 
-import type { Person } from "./people-queries";
+import type { Person } from "../people-queries";
 
 function schoolLine(person: Person) {
   if (!person.level) {
