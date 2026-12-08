@@ -10,12 +10,26 @@ const apiErrorSchema = z.object({
 
 const plainErrorSchema = z.object({ message: z.string() });
 
+// What fetch rejects with when the request never reached the server, in Chrome, Safari and Firefox.
+const networkFailureSchema = z.object({
+  name: z.literal("TypeError"),
+  message: z.enum([
+    "Failed to fetch",
+    "Load failed",
+    "NetworkError when attempting to fetch resource.",
+  ]),
+});
+
 /** The message to show for a failed call: the API's own words when it sent some. */
 export function errorMessage(error: unknown) {
   const apiError = apiErrorSchema.safeParse(error);
 
   if (apiError.success) {
     return apiError.data.detail.data.error.message;
+  }
+
+  if (networkFailureSchema.safeParse(error).success) {
+    return "Pas de connexion. Vérifiez le réseau, puis réessayez.";
   }
 
   const plain = plainErrorSchema.safeParse(error);
