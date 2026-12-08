@@ -16,6 +16,7 @@ import {
   LifeBuoyIcon,
   ListChecksIcon,
   MessagesSquareIcon,
+  PresentationIcon,
   SchoolIcon,
   SettingsIcon,
   UsersIcon,
@@ -24,6 +25,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import type { LinkProps } from "@tanstack/react-router";
 
+import { OPEN_HOURS_NAME } from "@/shared/open-hours-name";
 import type { Role } from "@/shared/roles";
 import { canAdminister, canTutor, isTeam } from "@/shared/roles";
 import type { Features } from "@/shared/settings";
@@ -58,6 +60,7 @@ export function navGroups(roles: ReadonlyArray<Role>, features: Features) {
       label: "Élève",
       items: [
         { to: "/aide", label: "Demander de l’aide", icon: HandHelpingIcon } satisfies NavItem,
+        { to: "/open-hours", label: OPEN_HOURS_NAME, icon: PresentationIcon } satisfies NavItem,
       ],
     });
   }
@@ -66,6 +69,16 @@ export function navGroups(roles: ReadonlyArray<Role>, features: Features) {
     groups.push({
       label: roles.includes("teacher") ? "Prof" : "Tuteur",
       items: [
+        // A student who also teaches already has the entry in their own group.
+        ...(roles.includes("teacher") && !roles.includes("student")
+          ? [
+              {
+                to: "/open-hours",
+                label: OPEN_HOURS_NAME,
+                icon: PresentationIcon,
+              } satisfies NavItem,
+            ]
+          : []),
         { to: "/demandes-recues", label: "Demandes reçues", icon: InboxIcon },
         { to: "/planning", label: "Mon planning", icon: CalendarDaysIcon },
         { to: "/dispos", label: "Mes dispos", icon: ClockIcon },

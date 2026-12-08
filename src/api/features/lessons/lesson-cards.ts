@@ -6,6 +6,7 @@ import {
   groups,
   lessonStudents,
   lessons,
+  openHours,
   rooms,
   subjects,
   users,
@@ -35,6 +36,8 @@ export async function loadLessonCards(
         roomName: rooms.name,
         tutorName: users.name,
         groupName: groups.name,
+        openHourCapacity: openHours.capacity,
+        openHourDescription: openHours.description,
       })
       .from(lessons)
       .innerJoin(subjects, eq(subjects.id, lessons.subjectId))
@@ -42,6 +45,7 @@ export async function loadLessonCards(
       .leftJoin(chapters, eq(chapters.id, lessons.chapterId))
       .leftJoin(rooms, eq(rooms.id, lessons.roomId))
       .leftJoin(groups, eq(groups.id, lessons.groupId))
+      .leftJoin(openHours, eq(openHours.lessonId, lessons.id))
       .where(inArray(lessons.id, batch)),
   );
 
@@ -81,6 +85,10 @@ export async function loadLessonCards(
         isRoomPending: row.lesson.isRoomPending,
         groupId: row.lesson.groupId,
         groupName: row.groupName,
+        openHour:
+          row.openHourCapacity === null
+            ? null
+            : { capacity: row.openHourCapacity, description: row.openHourDescription },
         tutor: { id: row.lesson.tutorId, name: row.tutorName },
         students: seats.flatMap(({ lessonId, id, name, classCode, isCancelled }) =>
           lessonId === row.lesson.id ? [{ id, name, classCode, isCancelled }] : [],

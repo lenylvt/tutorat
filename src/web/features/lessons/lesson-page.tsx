@@ -3,10 +3,11 @@ import { Link } from "@tanstack/react-router";
 import { MessagesSquareIcon } from "lucide-react";
 import { useState } from "react";
 
+import { OPEN_HOURS_NAME } from "@/shared/open-hours-name";
 import { FileRow } from "@/web/features/files";
 import { ChapterLink, GroupLink, PersonLink, RoomLink } from "@/web/features/links";
 import { useSession, useViewer } from "@/web/features/session";
-import { formatDateTime } from "@/web/lib/format";
+import { formatCountOf, formatDateTime } from "@/web/lib/format";
 import { todayInParis } from "@/web/lib/today";
 import { ActionRow } from "@/web/lib/screen/action-row";
 import { Page } from "@/web/lib/screen/page";
@@ -38,6 +39,23 @@ function Summary({ lesson }: { lesson: LessonDetail }) {
           "Plusieurs chapitres"
         )}
       </dd>
+      {lesson.openHour && (
+        <>
+          <dt className="text-muted-foreground">{OPEN_HOURS_NAME}</dt>
+          <dd className="flex flex-col gap-1">
+            <span className="tabular-nums">
+              {formatCountOf(
+                lesson.students.filter((student) => !student.isCancelled).length,
+                "inscrit",
+              )}{" "}
+              sur {formatCountOf(lesson.openHour.capacity, "place")}
+            </span>
+            {lesson.openHour.description && (
+              <span className="text-muted-foreground">{lesson.openHour.description}</span>
+            )}
+          </dd>
+        </>
+      )}
       {lesson.groupId && lesson.groupName && (
         <>
           <dt className="text-muted-foreground">Groupe</dt>
@@ -193,7 +211,7 @@ export function LessonPage({ lessonId }: { lessonId: string }) {
     <Page
       title={
         lesson.data
-          ? `${lesson.data.subjectName} · ${lesson.data.chapterTitle ?? lesson.data.groupName ?? "Séance"}`
+          ? `${lesson.data.subjectName} · ${lesson.data.chapterTitle ?? lesson.data.groupName ?? (lesson.data.openHour ? OPEN_HOURS_NAME : "Séance")}`
           : "Séance"
       }
     >

@@ -34,6 +34,8 @@ import { Route as AppGroupesGroupIdRouteImport } from './routes/_app/groupes.$gr
 import { Route as AppGroupesNouveauRouteImport } from './routes/_app/groupes.nouveau'
 import { Route as AppMessagesIndexRouteImport } from './routes/_app/messages.index'
 import { Route as AppMessagesConversationIdRouteImport } from './routes/_app/messages.$conversationId'
+import { Route as AppOpenHoursIndexRouteImport } from './routes/_app/open-hours.index'
+import { Route as AppOpenHoursNouvelleRouteImport } from './routes/_app/open-hours.nouvelle'
 import { Route as AppSeancesIndexRouteImport } from './routes/_app/seances.index'
 import { Route as AppSeancesLessonIdRouteImport } from './routes/_app/seances.$lessonId'
 import { Route as AppEquipeGestionCalendrierRouteImport } from './routes/_app/equipe/_gestion/calendrier'
@@ -170,6 +172,16 @@ const AppMessagesConversationIdRoute =
     path: '/messages/$conversationId',
     getParentRoute: () => AppRoute,
   } as any)
+const AppOpenHoursIndexRoute = AppOpenHoursIndexRouteImport.update({
+  id: '/open-hours/',
+  path: '/open-hours/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOpenHoursNouvelleRoute = AppOpenHoursNouvelleRouteImport.update({
+  id: '/open-hours/nouvelle',
+  path: '/open-hours/nouvelle',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSeancesIndexRoute = AppSeancesIndexRouteImport.update({
   id: '/seances/',
   path: '/seances/',
@@ -254,10 +266,12 @@ export interface FileRoutesByFullPath {
   '/groupes/$groupId': typeof AppGroupesGroupIdRoute
   '/groupes/nouveau': typeof AppGroupesNouveauRoute
   '/messages/$conversationId': typeof AppMessagesConversationIdRoute
+  '/open-hours/nouvelle': typeof AppOpenHoursNouvelleRoute
   '/seances/$lessonId': typeof AppSeancesLessonIdRoute
   '/equipe/': typeof AppEquipeIndexRoute
   '/groupes/': typeof AppGroupesIndexRoute
   '/messages/': typeof AppMessagesIndexRoute
+  '/open-hours/': typeof AppOpenHoursIndexRoute
   '/seances/': typeof AppSeancesIndexRoute
   '/equipe/calendrier': typeof AppEquipeGestionCalendrierRoute
   '/equipe/classes': typeof AppEquipeGestionClassesRoute
@@ -290,9 +304,11 @@ export interface FileRoutesByTo {
   '/groupes/$groupId': typeof AppGroupesGroupIdRoute
   '/groupes/nouveau': typeof AppGroupesNouveauRoute
   '/messages/$conversationId': typeof AppMessagesConversationIdRoute
+  '/open-hours/nouvelle': typeof AppOpenHoursNouvelleRoute
   '/seances/$lessonId': typeof AppSeancesLessonIdRoute
   '/groupes': typeof AppGroupesIndexRoute
   '/messages': typeof AppMessagesIndexRoute
+  '/open-hours': typeof AppOpenHoursIndexRoute
   '/seances': typeof AppSeancesIndexRoute
   '/equipe/calendrier': typeof AppEquipeGestionCalendrierRoute
   '/equipe/classes': typeof AppEquipeGestionClassesRoute
@@ -328,10 +344,12 @@ export interface FileRoutesById {
   '/_app/groupes/$groupId': typeof AppGroupesGroupIdRoute
   '/_app/groupes/nouveau': typeof AppGroupesNouveauRoute
   '/_app/messages/$conversationId': typeof AppMessagesConversationIdRoute
+  '/_app/open-hours/nouvelle': typeof AppOpenHoursNouvelleRoute
   '/_app/seances/$lessonId': typeof AppSeancesLessonIdRoute
   '/_app/equipe/': typeof AppEquipeIndexRoute
   '/_app/groupes/': typeof AppGroupesIndexRoute
   '/_app/messages/': typeof AppMessagesIndexRoute
+  '/_app/open-hours/': typeof AppOpenHoursIndexRoute
   '/_app/seances/': typeof AppSeancesIndexRoute
   '/_app/equipe/_gestion/calendrier': typeof AppEquipeGestionCalendrierRoute
   '/_app/equipe/_gestion/classes': typeof AppEquipeGestionClassesRoute
@@ -366,10 +384,12 @@ export interface FileRouteTypes {
     | '/groupes/$groupId'
     | '/groupes/nouveau'
     | '/messages/$conversationId'
+    | '/open-hours/nouvelle'
     | '/seances/$lessonId'
     | '/equipe/'
     | '/groupes/'
     | '/messages/'
+    | '/open-hours/'
     | '/seances/'
     | '/equipe/calendrier'
     | '/equipe/classes'
@@ -402,9 +422,11 @@ export interface FileRouteTypes {
     | '/groupes/$groupId'
     | '/groupes/nouveau'
     | '/messages/$conversationId'
+    | '/open-hours/nouvelle'
     | '/seances/$lessonId'
     | '/groupes'
     | '/messages'
+    | '/open-hours'
     | '/seances'
     | '/equipe/calendrier'
     | '/equipe/classes'
@@ -439,10 +461,12 @@ export interface FileRouteTypes {
     | '/_app/groupes/$groupId'
     | '/_app/groupes/nouveau'
     | '/_app/messages/$conversationId'
+    | '/_app/open-hours/nouvelle'
     | '/_app/seances/$lessonId'
     | '/_app/equipe/'
     | '/_app/groupes/'
     | '/_app/messages/'
+    | '/_app/open-hours/'
     | '/_app/seances/'
     | '/_app/equipe/_gestion/calendrier'
     | '/_app/equipe/_gestion/classes'
@@ -639,6 +663,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMessagesConversationIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/open-hours/': {
+      id: '/_app/open-hours/'
+      path: '/open-hours'
+      fullPath: '/open-hours/'
+      preLoaderRoute: typeof AppOpenHoursIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/open-hours/nouvelle': {
+      id: '/_app/open-hours/nouvelle'
+      path: '/open-hours/nouvelle'
+      fullPath: '/open-hours/nouvelle'
+      preLoaderRoute: typeof AppOpenHoursNouvelleRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/seances/': {
       id: '/_app/seances/'
       path: '/seances'
@@ -782,9 +820,11 @@ interface AppRouteChildren {
   AppGroupesGroupIdRoute: typeof AppGroupesGroupIdRoute
   AppGroupesNouveauRoute: typeof AppGroupesNouveauRoute
   AppMessagesConversationIdRoute: typeof AppMessagesConversationIdRoute
+  AppOpenHoursNouvelleRoute: typeof AppOpenHoursNouvelleRoute
   AppSeancesLessonIdRoute: typeof AppSeancesLessonIdRoute
   AppGroupesIndexRoute: typeof AppGroupesIndexRoute
   AppMessagesIndexRoute: typeof AppMessagesIndexRoute
+  AppOpenHoursIndexRoute: typeof AppOpenHoursIndexRoute
   AppSeancesIndexRoute: typeof AppSeancesIndexRoute
 }
 
@@ -802,9 +842,11 @@ const AppRouteChildren: AppRouteChildren = {
   AppGroupesGroupIdRoute: AppGroupesGroupIdRoute,
   AppGroupesNouveauRoute: AppGroupesNouveauRoute,
   AppMessagesConversationIdRoute: AppMessagesConversationIdRoute,
+  AppOpenHoursNouvelleRoute: AppOpenHoursNouvelleRoute,
   AppSeancesLessonIdRoute: AppSeancesLessonIdRoute,
   AppGroupesIndexRoute: AppGroupesIndexRoute,
   AppMessagesIndexRoute: AppMessagesIndexRoute,
+  AppOpenHoursIndexRoute: AppOpenHoursIndexRoute,
   AppSeancesIndexRoute: AppSeancesIndexRoute,
 }
 

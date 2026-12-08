@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronRightIcon } from "lucide-react";
 
+import { OPEN_HOURS_NAME } from "@/shared/open-hours-name";
 import { useViewer } from "@/web/features/session";
 import { Badge } from "@/web/lib/ui/badge";
 
@@ -21,7 +22,8 @@ export function LessonRow({ lesson }: { lesson: LessonCard }) {
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="font-medium tabular-nums">{lessonWhen(lesson)}</span>
         <span className="truncate">
-          {lesson.subjectName} · {lesson.chapterTitle ?? lesson.groupName}
+          {lesson.subjectName} ·{" "}
+          {lesson.chapterTitle ?? lesson.groupName ?? (lesson.openHour ? OPEN_HOURS_NAME : "")}
         </span>
         <span className="truncate text-muted-foreground text-sm">
           {lesson.roomName ?? "Salle à venir"} · {lessonPeople(lesson, viewer.id)}

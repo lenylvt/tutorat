@@ -9,10 +9,12 @@ import {
   LockIcon,
 } from "lucide-react";
 
+import { OPEN_HOURS_NAME } from "@/shared/open-hours-name";
 import { canTutor, isTeam } from "@/shared/roles";
 import { BecomeTutorButton, useCanBecomeTutor } from "@/web/features/become-tutor";
 import { inboxCount, inboxQuery } from "@/web/features/inbox";
 import { LessonRow, myLessonsQuery } from "@/web/features/lessons";
+import { OpenHourRow, visibleOpenHoursQuery } from "@/web/features/open-hours";
 import { PushPrompt } from "@/web/features/push";
 import { RequestRow, myRequestsQuery } from "@/web/features/requests";
 import { useViewer } from "@/web/features/session";
@@ -59,6 +61,30 @@ function NextLessons() {
       )}
       {lessons.data?.slice(0, 3).map((lesson) => (
         <LessonRow key={lesson.id} lesson={lesson} />
+      ))}
+    </Section>
+  );
+}
+
+function OpenHoursForMe() {
+  const cards = useQuery(visibleOpenHoursQuery);
+
+  if (!cards.data || cards.data.length === 0) {
+    return null;
+  }
+
+  return (
+    <Section
+      action={
+        <Button render={<Link to="/open-hours" />} size="sm" variant="ghost">
+          Tout voir
+        </Button>
+      }
+      isFlush
+      title={OPEN_HOURS_NAME}
+    >
+      {cards.data.slice(0, 3).map((card) => (
+        <OpenHourRow card={card} key={card.id} />
       ))}
     </Section>
   );
@@ -171,6 +197,7 @@ export function HomePage() {
       {!isStudent && !isTutor && !isTeam(viewer.roles) && <NoRole />}
       {(isStudent || isTutor) && <NextLessons />}
       {isStudent && <OpenRequests />}
+      {isStudent && <OpenHoursForMe />}
     </Page>
   );
 }
