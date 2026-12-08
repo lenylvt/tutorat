@@ -10,6 +10,7 @@ import {
 import type { LiveTopic } from "../../../shared/live";
 import type { NotificationEvent } from "../../../shared/notification-events";
 import type { Db } from "../../lib/db";
+import { inList } from "../../lib/in-list";
 import { sendMail } from "../../lib/mail";
 import { renderMail } from "../../lib/render-mail";
 import { sendPush } from "../../lib/web-push";
@@ -31,31 +32,53 @@ const EVENT_TOPICS = {
 
 type NotificationContent = { title: string; body: string; link?: string };
 
-async function deliver(
-  env: Env,
-  db: Db,
-  userId: string,
-  event: NotificationEvent,
-  content: NotificationContent,
-) {
-  const [preference] = await db
-    .select()
-    .from(notificationPreferences)
-    .where(
-      and(eq(notificationPreferences.userId, userId), eq(notificationPreferences.event, event)),
-    );
+type Recipient = {
+  userId: string;
+  email: string | null;
+  isPushEnabled: boolean;
+  isEmailEnabled: boolean;
+  subscriptions: Array<typeof pushSubscriptions.$inferSelect>;
+};
 
-  const isPushEnabled = preference?.isPushEnabled ?? true;
-  const isEmailEnabled = preference?.isEmailEnabled ?? true;
+/**
+ * What delivery needs about each person, in three queries however many they are: a broadcast
+ * reaches hundreds, and D1 caps the queries one Worker invocation may run.
+ */
+async function loadRecipients(db: Db, userIds: ReadonlyArray<string>, event: NotificationEvent) {
+  const [preferences, subscriptions, people] = await Promise.all([
+    db
+      .select()
+      .from(notificationPreferences)
+      .where(
+        and(
+          eq(notificationPreferences.event, event),
+          inList(notificationPreferences.userId, userIds),
+        ),
+      ),
+    db.select().from(pushSubscriptions).where(inList(pushSubscriptions.userId, userIds)),
+    db.select({ id: users.id, email: users.email }).from(users).where(inList(users.id, userIds)),
+  ]);
+
+  const preferenceOf = new Map(preferences.map((preference) => [preference.userId, preference]));
+  const emailOf = new Map(people.map((person) => [person.id, person.email]));
+
+  return userIds.map(
+    (userId) =>
+      ({
+        userId,
+        email: emailOf.get(userId) ?? null,
+        isPushEnabled: preferenceOf.get(userId)?.isPushEnabled ?? true,
+        isEmailEnabled: preferenceOf.get(userId)?.isEmailEnabled ?? true,
+        subscriptions: subscriptions.filter((subscription) => subscription.userId === userId),
+      }) satisfies Recipient,
+  );
+}
+
+async function deliver(env: Env, db: Db, recipient: Recipient, content: NotificationContent) {
   let isPushed = false;
 
-  if (isPushEnabled) {
-    const subscriptions = await db
-      .select()
-      .from(pushSubscriptions)
-      .where(eq(pushSubscriptions.userId, userId));
-
-    for (const subscription of subscriptions) {
+  if (recipient.isPushEnabled) {
+    for (const subscription of recipient.subscriptions) {
       const result = await sendPush(env, subscription.endpoint);
 
       if (result === "gone") {
@@ -67,25 +90,21 @@ async function deliver(
   }
 
   // Mail is the fallback, to the address the person signs in with.
-  if (!isPushed && isEmailEnabled) {
-    const [user] = await db.select({ email: users.email }).from(users).where(eq(users.id, userId));
-
-    if (user) {
-      await sendMail(env, {
-        to: user.email,
-        subject: content.title,
-        ...renderMail({
-          heading: content.title,
-          paragraphs: [content.body],
-          action: {
-            label: "Ouvrir le tutorat",
-            url: new URL(content.link ?? "/", env.APP_URL).href,
-          },
-          footnote:
-            "Vous recevez ce mail car l’app n’a pas pu vous prévenir. Réglez vos notifications dans votre profil.",
-        }),
-      });
-    }
+  if (!isPushed && recipient.isEmailEnabled && recipient.email !== null) {
+    await sendMail(env, {
+      to: recipient.email,
+      subject: content.title,
+      ...renderMail({
+        heading: content.title,
+        paragraphs: [content.body],
+        action: {
+          label: "Ouvrir le tutorat",
+          url: new URL(content.link ?? "/", env.APP_URL).href,
+        },
+        footnote:
+          "Vous recevez ce mail car l’app n’a pas pu vous prévenir. Réglez vos notifications dans votre profil.",
+      }),
+    });
   }
 }
 
@@ -119,7 +138,9 @@ export async function notify(
   await publishLive(env, recipients, ["notifications", ...EVENT_TOPICS[event]]);
 
   const results = await Promise.allSettled(
-    recipients.map(async (userId) => deliver(env, db, userId, event, content)),
+    (await loadRecipients(db, recipients, event)).map(async (recipient) =>
+      deliver(env, db, recipient, content),
+    ),
   );
 
   for (const result of results) {
