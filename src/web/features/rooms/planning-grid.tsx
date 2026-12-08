@@ -56,12 +56,14 @@ function LessonChip({ lesson, periods, onOpen }: LessonChipProps) {
 
 type PlanningGridProps = {
   planning: RoomPlanning;
+  /** The columns: on most days only the rooms in use, so the grid stays readable. */
+  rooms: RoomPlanning["rooms"];
   onOpen: (lesson: Lesson) => void;
   onDrop: (placement: Placement) => void;
 };
 
 /** Rooms across, the day's periods down: drag a lesson card to another cell to move it. */
-export function PlanningGrid({ planning, onOpen, onDrop }: PlanningGridProps) {
+export function PlanningGrid({ planning, rooms, onOpen, onDrop }: PlanningGridProps) {
   const [overCell, setOverCell] = useState<string | null>(null);
 
   const unplaced = planning.lessons.filter(
@@ -72,7 +74,9 @@ export function PlanningGrid({ planning, onOpen, onDrop }: PlanningGridProps) {
     <div className="flex flex-col gap-4">
       {unplaced.length > 0 && (
         <div className="flex flex-col gap-2 rounded-xl border border-warning/40 bg-warning/8 p-3">
-          <span className="font-medium text-sm">À placer ({unplaced.length})</span>
+          <span className="font-medium text-sm">
+            À placer ({unplaced.length}) · touchez une séance pour lui choisir une salle
+          </span>
           <div className="grid gap-2 sm:grid-cols-3">
             {unplaced.map((lesson) => (
               <LessonChip
@@ -92,11 +96,11 @@ export function PlanningGrid({ planning, onOpen, onDrop }: PlanningGridProps) {
               <th className="sticky left-0 w-20 bg-muted p-2 text-left font-normal text-muted-foreground">
                 Heure
               </th>
-              {planning.rooms.map((room) => (
+              {rooms.map((room) => (
                 <th className="min-w-44 border-l p-2 text-left font-medium" key={room.id}>
-                  {room.name}{" "}
-                  <span className="font-normal text-muted-foreground tabular-nums">
-                    · {room.capacity}
+                  {room.name}
+                  <span className="block font-normal text-muted-foreground text-xs tabular-nums">
+                    {room.capacity} places
                   </span>
                 </th>
               ))}
@@ -111,7 +115,7 @@ export function PlanningGrid({ planning, onOpen, onDrop }: PlanningGridProps) {
                     {formatClock(period.endsAt)}
                   </span>
                 </td>
-                {planning.rooms.map((room) => {
+                {rooms.map((room) => {
                   const key = `${room.id}-${period.number}`;
 
                   const here = planning.lessons.filter(
