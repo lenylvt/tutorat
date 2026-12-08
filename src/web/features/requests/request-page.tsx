@@ -56,6 +56,7 @@ function AddSlots({ request }: { request: MyRequest }) {
       title="Ajouter des créneaux"
     >
       {slots.isPending && <LoadingRows count={3} />}
+      {slots.isError && <ErrorState error={slots.error} onRetry={() => void slots.refetch()} />}
       {slots.data && free.length === 0 && (
         <p className="text-muted-foreground">Aucun autre créneau libre pour l’instant.</p>
       )}
