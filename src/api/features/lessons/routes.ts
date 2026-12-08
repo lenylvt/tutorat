@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, lt, ne, or } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lte, ne, or } from "drizzle-orm";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 
@@ -39,7 +39,8 @@ export const lessonRoutes = new Hono<AppEnv>()
   .get("/mine", validate("query", lessonScopeSchema), async (c) => {
     const viewer = requireViewer(c);
     const db = c.get("db");
-    const today = parisDate(new Date());
+    const now = new Date();
+    const today = parisDate(now);
     const isUpcoming = c.req.valid("query").scope === "upcoming";
 
     const asStudent = await db
@@ -61,7 +62,7 @@ export const lessonRoutes = new Hono<AppEnv>()
           ),
           isUpcoming
             ? and(gte(lessons.date, today), eq(lessons.status, "scheduled"))
-            : lt(lessons.date, today),
+            : lte(lessons.date, today),
         ),
       )
       .orderBy(isUpcoming ? asc(lessons.date) : desc(lessons.date))
@@ -73,7 +74,13 @@ export const lessonRoutes = new Hono<AppEnv>()
       rows.map((row) => row.id),
     );
 
-    return c.json(isUpcoming ? cards : cards.toReversed());
+    // Today's lessons move to the past once they end, not at midnight: that is when a student
+    // looks for the notes or wants to report a problem.
+    const past = cards.filter((card) =>
+      card.endsAt === null ? card.date < today : card.endsAt <= now,
+    );
+
+    return c.json(isUpcoming ? cards.filter((card) => !past.includes(card)) : past.toReversed());
   })
   .get("/:id", async (c) => {
     const viewer = requireViewer(c);
