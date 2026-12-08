@@ -1,4 +1,5 @@
-import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/sqlite-core";
 
 import { formatDay } from "../../../shared/calendar/format-day";
 import {
@@ -50,18 +51,26 @@ export async function summarizeConversations(
     .innerJoin(users, eq(users.id, conversationMembers.userId))
     .where(inArray(conversationMembers.conversationId, ids));
 
-  const lastMessages = await Promise.all(
-    ids.map(async (id) => {
-      const [last] = await db
-        .select({ body: messages.body, createdAt: messages.createdAt, authorId: messages.authorId })
-        .from(messages)
-        .where(and(eq(messages.conversationId, id), isNull(messages.deletedAt)))
-        .orderBy(desc(messages.createdAt))
-        .limit(1);
+  // One query for every conversation's newest message, each found through the
+  // (conversation, date) index; one query per conversation ran up to 90 at each refresh.
+  const newest = alias(messages, "newest");
 
-      return { id, last };
-    }),
-  );
+  const lastMessages = await db
+    .select({
+      id: messages.conversationId,
+      body: messages.body,
+      createdAt: messages.createdAt,
+      authorId: messages.authorId,
+    })
+    .from(conversations)
+    .innerJoin(
+      messages,
+      eq(
+        messages.id,
+        sql`(select ${newest.id} from ${messages} ${newest} where ${newest.conversationId} = ${conversations.id} and ${newest.deletedAt} is null order by ${newest.createdAt} desc limit 1)`,
+      ),
+    )
+    .where(inArray(conversations.id, ids));
 
   return rows
     .map((row) => {
@@ -75,7 +84,7 @@ export async function summarizeConversations(
         (member) => member.conversationId === conversation.id && member.userId === viewerId,
       );
 
-      const last = lastMessages.find((entry) => entry.id === conversation.id)?.last;
+      const last = lastMessages.find((entry) => entry.id === conversation.id);
 
       const titles = {
         lesson: `${row.subjectName ?? "Séance"}${row.lessonDate ? ` · ${formatDay(row.lessonDate)}` : ""}`,
