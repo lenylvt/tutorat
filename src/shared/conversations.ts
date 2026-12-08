@@ -23,3 +23,14 @@ export const chatRequestSchema = z.object({
 });
 
 export const chatRequestResponseSchema = z.object({ isAccepted: z.boolean() });
+
+/**
+ * What a conversation's WebSocket carries: a new message, to re-read the thread, or a member who
+ * just read it, so a direct chat's "Vu" follows.
+ */
+export const roomEventSchema = z.union([
+  z.object({ type: z.literal("message") }),
+  z.object({ type: z.literal("read"), readerId: z.string() }),
+]);
+
+export type RoomEvent = z.infer<typeof roomEventSchema>;

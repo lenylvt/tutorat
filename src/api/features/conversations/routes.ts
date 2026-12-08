@@ -18,6 +18,7 @@ import { createConversation } from "./create-conversation";
 import { findOrCreateDirect, haveMet } from "./direct-conversations";
 import { postMessage } from "./post-message";
 import { recentConversationIds } from "./recent-conversation-ids";
+import { relayToRoom } from "./relay-to-room";
 
 export const conversationRoutes = new Hono<AppEnv>()
   .get("/", async (c) => {
@@ -107,6 +108,14 @@ export const conversationRoutes = new Hono<AppEnv>()
       .innerJoin(users, eq(users.id, conversationMembers.userId))
       .where(eq(conversationMembers.conversationId, access.conversation.id));
 
+    const readUpTo = people.find((person) => person.id === viewer.id)?.lastReadAt ?? null;
+
+    // Only a chat between two says "Vu": in a group, who read what stays with each person.
+    const other =
+      access.isMember && access.conversation.type === "direct"
+        ? people.find((person) => person.id !== viewer.id)
+        : undefined;
+
     if (access.isMember) {
       await db
         .update(conversationMembers)
@@ -117,13 +126,28 @@ export const conversationRoutes = new Hono<AppEnv>()
             eq(conversationMembers.userId, viewer.id),
           ),
         );
+
+      const hasReadNew = rows.some(
+        ({ message }) =>
+          message.authorId !== viewer.id && (readUpTo === null || message.createdAt > readUpTo),
+      );
+
+      // Only when something new was read: the other side's re-read then finds nothing new, so
+      // the two apps never wake each other in a loop.
+      if (other && hasReadNew) {
+        inBackground(
+          c,
+          relayToRoom(c.env, access.conversation.id, { type: "read", readerId: viewer.id }),
+        );
+      }
     }
 
     return c.json({
       ...summary,
       canWrite: access.canWrite,
       canDelete: isTeam(viewer.roles),
-      readUpTo: people.find((person) => person.id === viewer.id)?.lastReadAt ?? null,
+      readUpTo,
+      seenUpTo: other?.lastReadAt ?? null,
       members: people.map(({ id, name }) => ({ id, name })),
       messages: rows.map(({ message, authorName }) => ({
         ...message,

@@ -11,6 +11,7 @@ import type { messageSchema } from "../../../shared/conversations";
 import type { Db } from "../../lib/db";
 import type { Viewer } from "../../lib/viewer";
 import { linkFiles, linkedFiles } from "../files/file-links";
+import { relayToRoom } from "./relay-to-room";
 import { publishLive } from "../live/publish-live";
 import { notify, teamRecipients } from "../notifications/notify";
 
@@ -93,12 +94,8 @@ export async function postMessage(
   return {
     message: outgoing,
     afterResponse: async () => {
-      const room = env.CONVERSATIONS.get(env.CONVERSATIONS.idFromName(conversation.id));
-
-      await room.fetch("https://conversation/broadcast", {
-        method: "POST",
-        body: JSON.stringify({ type: "message", message: outgoing }),
-      });
+      // The apps re-read the thread from the API, the one source of what a message looks like.
+      await relayToRoom(env, conversation.id, { type: "message" });
 
       const members = await db
         .select({ userId: conversationMembers.userId })

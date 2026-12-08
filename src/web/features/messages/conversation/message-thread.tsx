@@ -42,6 +42,18 @@ export function MessageThread({
   const [today] = useState(() => dayOf(new Date()));
   const [yesterday] = useState(() => dayOf(new Date(Date.now() - 86_400_000)));
   const count = conversation.messages.length;
+  const { seenUpTo } = conversation;
+
+  const lastSent = conversation.messages.findLast(
+    (message) => message.authorId === viewer.id && !message.id.startsWith("pending-"),
+  );
+
+  // Under the reader's latest message only, like any messenger: older ones were seen before it.
+  const seenId =
+    lastSent && seenUpTo !== null && new Date(seenUpTo) >= new Date(lastSent.createdAt)
+      ? lastSent.id
+      : null;
+
   const isGroupChat = conversation.members.length > 2 || conversation.type !== "direct";
 
   if (count === 0) {
@@ -105,6 +117,7 @@ export function MessageThread({
                   {last && (
                     <span className="px-1 text-muted-foreground text-xs tabular-nums">
                       {sendStatus(last.id, waitingIds) ?? formatClock(last.createdAt)}
+                      {last.id === seenId && " · Vu"}
                     </span>
                   )}
                 </div>
