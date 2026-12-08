@@ -1,5 +1,6 @@
 import { buildIcs } from "@/shared/calendar/ics";
 import { lessonIcsEvent } from "@/shared/calendar/lesson-ics-event";
+import { downloadFile } from "@/web/lib/download/download-file";
 
 type AgendaLesson = Parameters<typeof lessonIcsEvent>[0] & { date: string };
 
@@ -14,16 +15,8 @@ export function downloadLessonIcs(lesson: AgendaLesson, viewerId: string) {
     return;
   }
 
-  const file = new Blob([buildIcs("Tutorat", [event], new Date())], { type: "text/calendar" });
-  const url = URL.createObjectURL(file);
-  const link = document.createElement("a");
-
-  link.href = url;
-
-  link.download = `seance-${lesson.date}.ics`;
-
-  link.click();
-
-  // The download starts from the click; the address can go once that task is over.
-  window.setTimeout(() => URL.revokeObjectURL(url));
+  downloadFile(
+    new Blob([buildIcs("Tutorat", [event], new Date())], { type: "text/calendar" }),
+    `seance-${lesson.date}.ics`,
+  );
 }
