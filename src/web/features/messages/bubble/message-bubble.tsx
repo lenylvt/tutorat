@@ -5,7 +5,7 @@ import { FileRow } from "@/web/features/files";
 import { cn } from "@/web/lib/cn";
 import { Button } from "@/web/lib/ui/button";
 
-import type { ChatMessage } from "./message-queries";
+import type { ChatMessage } from "../message-queries";
 
 const LINK_CLASS = "font-medium underline underline-offset-4";
 
