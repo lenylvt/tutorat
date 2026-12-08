@@ -5,6 +5,7 @@ import type { Db } from "../../lib/db";
 import { getSettings } from "../../lib/settings";
 import { notify, teamRecipients } from "../notifications/notify";
 import { notifyMatchingTutors } from "../requests/notify-tutors";
+import { unansweredDigest } from "./unanswered-digest";
 
 /**
  * Two follow-ups on open requests: once a tutor's exclusivity ends, every matching tutor hears of it;
@@ -69,12 +70,6 @@ export async function followUpRequests(env: Env, db: Db) {
       .insert(alerts)
       .values({ kind: "request_unanswered", targetType: "request", targetId: request.id, body });
 
-    await notify(env, db, team, "team_alert", {
-      title: "Demande sans réponse",
-      body,
-      link: "/equipe/activite?onglet=demandes&statut=open",
-    });
-
     await notify(env, db, [request.studentId], "request_waiting", {
       title: request.kind === "chat" ? "Pas encore de réponse" : "Pas encore de tuteur",
       body:
@@ -84,4 +79,9 @@ export async function followUpRequests(env: Env, db: Db) {
       link: `/demandes/${request.id}`,
     });
   }
+
+  await notify(env, db, team, "team_alert", {
+    ...unansweredDigest(unanswered),
+    link: "/equipe/activite?onglet=demandes&statut=open",
+  });
 }
