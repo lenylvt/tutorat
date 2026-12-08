@@ -1,3 +1,4 @@
+import { FileRow } from "@/web/features/files";
 import { formatShortDay, formatTimeRange } from "@/web/lib/format";
 import { Badge } from "@/web/lib/ui/badge";
 import { Button } from "@/web/lib/ui/button";
@@ -49,6 +50,9 @@ export function LessonRequestCard({ card }: { card: InboxCard }) {
                   {request.message}
                 </p>
               )}
+              {request.files.map((file) => (
+                <FileRow file={file} key={file.id} />
+              ))}
             </li>
           ))}
         </ul>

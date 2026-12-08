@@ -17,6 +17,7 @@ import { MessageStep } from "./message-step";
 import { clearRequestDraft, loadRequestDraft, saveRequestDraft } from "./request-draft";
 import { openSlotsQuery } from "../request-queries";
 import { parseSlotKeys, slotKey } from "../slot-keys";
+import { RequestFilesField } from "./request-files-field";
 import { SlotsField } from "./slots-field";
 import { STEPS, STEP_COPY } from "./request-steps";
 import type { StepKey } from "./request-steps";
@@ -82,6 +83,7 @@ export function RequestForm({
     message: "",
     targetTutorId: null,
     slots: [],
+    fileIds: [],
   };
 
   const form = useForm({
@@ -295,6 +297,18 @@ export function RequestForm({
           <form.Field name="message">
             {(field) => (
               <MessageStep
+                attachments={
+                  <form.Field name="fileIds">
+                    {(files) => (
+                      <RequestFilesField
+                        error={files.state.meta.errors[0]?.message}
+                        fileIds={files.state.value}
+                        onChange={files.handleChange}
+                        subjectId={subjectId}
+                      />
+                    )}
+                  </form.Field>
+                }
                 error={field.state.meta.errors[0]?.message}
                 kind={kind}
                 onBlur={field.handleBlur}

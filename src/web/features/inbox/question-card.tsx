@@ -1,5 +1,6 @@
 import { MessageCircleIcon } from "lucide-react";
 
+import { FileRow } from "@/web/features/files";
 import { formatAgo } from "@/web/lib/format";
 import { Badge } from "@/web/lib/ui/badge";
 import { Button } from "@/web/lib/ui/button";
@@ -32,6 +33,13 @@ export function QuestionCard({ question }: { question: InboxQuestion }) {
         <blockquote className="whitespace-pre-wrap rounded-xl bg-muted px-4 py-3">
           {question.question}
         </blockquote>
+        {question.files.length > 0 && (
+          <div className="flex flex-col divide-y">
+            {question.files.map((file) => (
+              <FileRow file={file} key={file.id} />
+            ))}
+          </div>
+        )}
         <div className="flex flex-wrap gap-2">
           <Button disabled={answer.isPending} onClick={() => answer.mutate(question.id)}>
             <MessageCircleIcon aria-hidden="true" />

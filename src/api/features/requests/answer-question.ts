@@ -12,6 +12,7 @@ import {
 import type { Db } from "../../lib/db";
 import type { Viewer } from "../../lib/viewer";
 import { findOrCreateDirect } from "../conversations/direct-conversations";
+import { copyFileLinks } from "../files/file-links";
 import { publishLive } from "../live/publish-live";
 import { notify } from "../notifications/notify";
 import { publishRequestChange } from "./publish-request-change";
@@ -80,7 +81,15 @@ export async function answerQuestion(env: Env, db: Db, viewer: Viewer, requestId
       linkType: "chapter",
       linkId: request.chapterId,
     })
-    .returning({ createdAt: messages.createdAt });
+    .returning({ id: messages.id, createdAt: messages.createdAt });
+
+  if (first) {
+    await copyFileLinks(
+      db,
+      { targetType: "request", targetId: requestId },
+      { targetType: "message", targetId: first.id },
+    );
+  }
 
   await db
     .update(conversations)

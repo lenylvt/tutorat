@@ -11,6 +11,8 @@ const draftSchema = z.object({
   message: z.string(),
   targetTutorId: z.string().nullable(),
   slots: z.array(slotSchema),
+  // Drafts saved before files could be attached have none.
+  fileIds: z.array(z.string()).default([]),
 });
 
 // Per tab and per person, like a message draft: on a shared school computer, the next student

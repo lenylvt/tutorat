@@ -16,6 +16,7 @@ import { eligibleTutors } from "../../lib/schedule/eligible-tutors";
 import type { SchoolCalendarData, Slot } from "../../lib/schedule/school-calendar";
 import { getSettings } from "../../lib/settings";
 import type { Viewer } from "../../lib/viewer";
+import { linkFiles } from "../files/file-links";
 import { isRequestableSlot } from "./open-slots";
 
 type NewRequest = z.infer<typeof createRequestSchema>;
@@ -107,10 +108,15 @@ export async function createRequest(
     (isLesson ? await findJoinableTutor(db, chapter.id, slots, tutorIds) : null);
 
   const now = new Date();
+  const requestId = crypto.randomUUID();
+
+  // Linked first: a file no longer in the library refuses the request before it exists.
+  await linkFiles(db, viewer.id, input.fileIds, "request", requestId);
 
   const [request] = await db
     .insert(requests)
     .values({
+      id: requestId,
       studentId: viewer.id,
       chapterId: chapter.id,
       kind: input.kind,

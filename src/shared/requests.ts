@@ -21,6 +21,8 @@ export const createRequestSchema = z
     message: z.string().trim().max(1000),
     targetTutorId: z.string().min(1).nullable(),
     slots: z.array(slotSchema).max(20),
+    // A photo of the exercise says in a glance what a message takes lines to.
+    fileIds: z.array(z.string().min(1)).max(5, "5 fichiers au plus."),
   })
   .superRefine((request, context) => {
     if (request.kind === "lesson" && request.slots.length === 0) {

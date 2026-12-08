@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import type { RequestKind } from "@/shared/requests";
 import { Field, FieldError, FieldLabel } from "@/web/lib/ui/field";
 import { Textarea } from "@/web/lib/ui/textarea";
@@ -10,10 +12,19 @@ type MessageStepProps = {
   error: string | undefined;
   onChange: (message: string) => void;
   onBlur: () => void;
+  attachments: ReactNode;
 };
 
 /** The last step: the lesson request's optional message, or the chat question itself. */
-export function MessageStep({ kind, summary, value, error, onChange, onBlur }: MessageStepProps) {
+export function MessageStep({
+  kind,
+  summary,
+  value,
+  error,
+  onChange,
+  onBlur,
+  attachments,
+}: MessageStepProps) {
   const isQuestion = kind === "chat";
 
   return (
@@ -42,6 +53,7 @@ export function MessageStep({ kind, summary, value, error, onChange, onBlur }: M
         />
         {error && <FieldError match>{error}</FieldError>}
       </Field>
+      {attachments}
     </div>
   );
 }

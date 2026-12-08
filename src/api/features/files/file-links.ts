@@ -5,9 +5,9 @@ import { fileLinks, files } from "../../../shared/db/schema";
 import type { Db } from "../../lib/db";
 import { inList } from "../../lib/in-list";
 
-type TargetType = "lesson" | "message" | "group";
+type TargetType = (typeof fileLinks.$inferSelect)["targetType"];
 
-/** Attaches files from the owner's library to a lesson, a message or a group. */
+/** Attaches files from the owner's library to a lesson, a message, a group or a request. */
 export async function linkFiles(
   db: Db,
   ownerId: string,
@@ -62,4 +62,20 @@ export async function linkedFiles(
         isNull(files.deletedAt),
       ),
     );
+}
+
+/** Puts what was attached to one thing on another too: a question's photo on its first message. */
+export async function copyFileLinks(
+  db: Db,
+  from: { targetType: TargetType; targetId: string },
+  to: { targetType: TargetType; targetId: string },
+) {
+  const links = await db
+    .select({ fileId: fileLinks.fileId })
+    .from(fileLinks)
+    .where(and(eq(fileLinks.targetType, from.targetType), eq(fileLinks.targetId, from.targetId)));
+
+  if (links.length > 0) {
+    await db.insert(fileLinks).values(links.map((link) => ({ fileId: link.fileId, ...to })));
+  }
 }

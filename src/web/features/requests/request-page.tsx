@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { dayOfWeek } from "@/shared/calendar/iso-date";
 import { formatPeriod } from "@/shared/calendar/format-period";
+import { FileRow } from "@/web/features/files";
 import { CancelDialog } from "@/web/features/lessons";
 import { useSchool } from "@/web/features/session";
 import { formatDateTime, formatShortDay } from "@/web/lib/format";
@@ -168,6 +169,16 @@ function RequestDetail({ request }: { request: MyRequest }) {
               <>
                 <dt className="text-muted-foreground">Message</dt>
                 <dd className="whitespace-pre-wrap">{request.message}</dd>
+              </>
+            )}
+            {request.files.length > 0 && (
+              <>
+                <dt className="text-muted-foreground">Fichiers</dt>
+                <dd className="flex min-w-0 flex-col divide-y">
+                  {request.files.map((file) => (
+                    <FileRow file={file} key={file.id} />
+                  ))}
+                </dd>
               </>
             )}
             {!isChat && (

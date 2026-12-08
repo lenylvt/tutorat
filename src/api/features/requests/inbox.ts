@@ -17,6 +17,7 @@ import type { Db } from "../../lib/db";
 import type { SchoolCalendarData } from "../../lib/schedule/school-calendar";
 import { loadTutorAvailability } from "../../lib/schedule/tutor-availability";
 import type { Viewer } from "../../lib/viewer";
+import { linkedFiles } from "../files/file-links";
 import { isVisibleTo } from "./request-visibility";
 import { inList } from "../../lib/in-list";
 
@@ -73,6 +74,16 @@ export async function buildInbox(db: Db, calendar: SchoolCalendarData, viewer: V
       !declined.some((offer) => offer.requestId === row.request.id),
   );
 
+  const attached = await linkedFiles(
+    db,
+    "request",
+    visible.map((row) => row.request.id),
+  );
+
+  function filesOf(requestId: string) {
+    return attached.filter((file) => file.targetId === requestId);
+  }
+
   const questions = visible
     .filter((row) => row.request.kind === "chat")
     .map((row) => ({
@@ -83,6 +94,7 @@ export async function buildInbox(db: Db, calendar: SchoolCalendarData, viewer: V
       studentName: row.studentName,
       classCode: row.classCode,
       question: row.request.message ?? "",
+      files: filesOf(row.request.id),
       askedAt: row.request.createdAt,
       isForMe: row.request.targetTutorId === viewer.id,
     }))
@@ -158,6 +170,7 @@ export async function buildInbox(db: Db, calendar: SchoolCalendarData, viewer: V
         studentName: string;
         classCode: string | null;
         message: string | null;
+        files: ReturnType<typeof filesOf>;
         isForMe: boolean;
       }>;
     }
@@ -204,6 +217,7 @@ export async function buildInbox(db: Db, calendar: SchoolCalendarData, viewer: V
       studentName: row.studentName,
       classCode: row.classCode,
       message: row.request.message,
+      files: filesOf(row.request.id),
       isForMe: row.request.targetTutorId === viewer.id,
     });
 

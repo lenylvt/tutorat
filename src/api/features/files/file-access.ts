@@ -8,12 +8,46 @@ import {
   lessonStudents,
   lessons,
   messages,
+  requests,
+  tutorChapters,
 } from "../../../shared/db/schema";
-import { isTeam } from "../../../shared/roles";
+import { canTutor, isTeam } from "../../../shared/roles";
 import type { Db } from "../../lib/db";
 import type { Viewer } from "../../lib/viewer";
+import { isVisibleTo } from "../requests/request-visibility";
 
-/** A file is readable by its owner, the team, and anyone in a lesson, group or chat it is attached to. */
+// A request's files help a tutor decide: whoever has it in their inbox, or took it, may open them.
+async function canSeeRequest(db: Db, viewer: Viewer, requestId: string) {
+  const [request] = await db.select().from(requests).where(eq(requests.id, requestId));
+
+  if (!request) {
+    return false;
+  }
+
+  if (request.lessonId) {
+    const [lesson] = await db.select().from(lessons).where(eq(lessons.id, request.lessonId));
+
+    return lesson?.tutorId === viewer.id;
+  }
+
+  if (request.status !== "open" || !canTutor(viewer.roles)) {
+    return false;
+  }
+
+  const [teaches] = await db
+    .select()
+    .from(tutorChapters)
+    .where(
+      and(eq(tutorChapters.tutorId, viewer.id), eq(tutorChapters.chapterId, request.chapterId)),
+    );
+
+  return teaches !== undefined && isVisibleTo(request, viewer.id, new Date());
+}
+
+/**
+ * A file is readable by its owner, the team, anyone in a lesson, group or chat it is attached to,
+ * and the tutors a request it is attached to is offered to.
+ */
 export async function canReadFile(db: Db, viewer: Viewer, file: { id: string; ownerId: string }) {
   if (file.ownerId === viewer.id || isTeam(viewer.roles)) {
     return true;
@@ -54,6 +88,10 @@ export async function canReadFile(db: Db, viewer: Viewer, file: { id: string; ow
       if (group?.tutorId === viewer.id || member) {
         return true;
       }
+    }
+
+    if (link.targetType === "request" && (await canSeeRequest(db, viewer, link.targetId))) {
+      return true;
     }
 
     if (link.targetType === "message") {

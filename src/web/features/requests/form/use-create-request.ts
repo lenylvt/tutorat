@@ -3,6 +3,7 @@ import type { z } from "zod";
 import { pendingId } from "@/web/lib/pending-id";
 
 import type { createRequestSchema } from "@/shared/requests";
+import { libraryQuery } from "@/web/features/files";
 import { useSchool } from "@/web/features/session";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
@@ -27,6 +28,7 @@ export function useCreateRequest() {
       const chapter = school.chapters.find((candidate) => candidate.id === request.chapterId);
       const now = new Date().toISOString();
       const temporaryId = pendingId();
+      const library = queryClient.getQueryData(libraryQuery.queryKey) ?? [];
 
       const optimistic: MyRequest = {
         id: temporaryId,
@@ -51,6 +53,16 @@ export function useCreateRequest() {
           requestId: temporaryId,
           ...slot,
         })),
+        files: library
+          .filter((file) => request.fileIds.includes(file.id))
+          .map(({ id, name, contentType, size }) => ({
+            id,
+            name,
+            contentType,
+            size,
+            ownerId: "",
+            targetId: temporaryId,
+          })),
       };
 
       queryClient.setQueryData(myRequestsQuery.queryKey, (current) => [

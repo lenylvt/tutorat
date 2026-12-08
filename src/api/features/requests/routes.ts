@@ -31,6 +31,7 @@ import { loadSchoolCalendar } from "../../lib/schedule/school-calendar";
 import { getSettings } from "../../lib/settings";
 import { validate } from "../../lib/validate";
 import { requireActive, requireRole, requireTutoring, requireViewer } from "../../lib/viewer";
+import { linkedFiles } from "../files/file-links";
 import { createRequest } from "./create";
 import { buildInbox } from "./inbox";
 import { notify } from "../notifications/notify";
@@ -136,6 +137,12 @@ export const requestRoutes = new Hono<AppEnv>()
           .orderBy(asc(requestSlots.date), asc(requestSlots.periodNumber))
       : [];
 
+    const attached = await linkedFiles(
+      db,
+      "request",
+      rows.map((row) => row.request.id),
+    );
+
     return c.json(
       rows.map((row) => ({
         ...row.request,
@@ -143,6 +150,7 @@ export const requestRoutes = new Hono<AppEnv>()
         subjectName: row.subjectName,
         targetTutorName: row.tutorName,
         slots: slots.filter((slot) => slot.requestId === row.request.id),
+        files: attached.filter((file) => file.targetId === row.request.id),
       })),
     );
   })

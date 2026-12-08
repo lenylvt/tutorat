@@ -616,7 +616,7 @@ export const fileLinks = sqliteTable(
     fileId: text("file_id")
       .notNull()
       .references(() => files.id, { onDelete: "cascade" }),
-    targetType: text("target_type", { enum: ["lesson", "message", "group"] }).notNull(),
+    targetType: text("target_type", { enum: ["lesson", "message", "group", "request"] }).notNull(),
     targetId: text("target_id").notNull(),
   },
   (table) => [index("file_links_target_idx").on(table.targetType, table.targetId)],
