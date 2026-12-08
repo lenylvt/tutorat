@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FolderIcon, Trash2Icon } from "lucide-react";
-import { useState } from "react";
+import { FolderIcon, Trash2Icon } from "@/web/lib/icons";
 
 import { canTutor } from "@/shared/roles";
 import { useViewer } from "@/web/features/session";
@@ -27,12 +26,13 @@ import { Button } from "@/web/lib/ui/button";
 
 import { FileRow } from "./file-row";
 import { libraryQuery } from "./files-query";
+import type { FilesSearch } from "./files-search";
 import type { LibraryFile } from "./files-query";
 import { UploadButton } from "./upload-button";
 
 const VIEWS = [
-  { value: "subject", label: "Par matière" },
-  { value: "lesson", label: "Par séance" },
+  { value: "matiere", label: "Par matière" },
+  { value: "seance", label: "Par séance" },
 ] as const;
 
 function DeleteFile({ file }: { file: LibraryFile }) {
@@ -117,16 +117,26 @@ function groupFiles(files: ReadonlyArray<LibraryFile>, view: "subject" | "lesson
   return [...groups.values()];
 }
 
+type FilesPageProps = {
+  search: FilesSearch;
+  onSearchChange: (search: FilesSearch) => void;
+};
+
 /** Every file I own or that was shared with me, by subject or by lesson. */
-export function FilesPage() {
+export function FilesPage({ search, onSearchChange }: FilesPageProps) {
   const viewer = useViewer();
   const library = useQuery(libraryQuery);
-  const [view, setView] = useState<"subject" | "lesson">("subject");
+  const view = search.ranger ?? "matiere";
   const title = canTutor(viewer.roles) ? "Bibliothèque" : "Fichiers";
 
   return (
     <Page actions={<UploadButton />} title={title}>
-      <Segmented label="Ranger" onChange={setView} options={VIEWS} value={view} />
+      <Segmented
+        label="Ranger"
+        onChange={(ranger) => onSearchChange({ ranger })}
+        options={VIEWS}
+        value={view}
+      />
       {library.isPending && <LoadingRows count={5} />}
       {library.isError && (
         <ErrorState error={library.error} onRetry={() => void library.refetch()} />
@@ -139,7 +149,7 @@ export function FilesPage() {
         />
       )}
       {library.data &&
-        groupFiles(library.data, view).map((group) => (
+        groupFiles(library.data, view === "seance" ? "lesson" : "subject").map((group) => (
           <Section
             action={
               group.lessonId ? (
