@@ -6,12 +6,30 @@ import { Button } from "@/web/lib/ui/button";
 
 import { useSendMessage } from "./use-send-message";
 
-/** A pill at the bottom of the screen: attach, write, send. Enter sends, Shift+Enter adds a line. */
+// Kept per tab, not per device: on a shared school computer the next person must not find it.
+function draftKey(conversationId: string) {
+  return `tutorat-draft-${conversationId}`;
+}
+
+/**
+ * A pill at the bottom of the screen: attach, write, send. Enter sends, Shift+Enter adds a line.
+ * An unsent message waits for the person's return to the conversation.
+ */
 export function MessageComposer({ conversationId }: { conversationId: string }) {
   const send = useSendMessage(conversationId);
-  const [body, setBody] = useState("");
+  const [body, setBody] = useState(() => sessionStorage.getItem(draftKey(conversationId)) ?? "");
   const [fileIds, setFileIds] = useState<Array<string>>([]);
   const isEmpty = body.trim() === "" && fileIds.length === 0;
+
+  function changeBody(next: string) {
+    setBody(next);
+
+    if (next === "") {
+      sessionStorage.removeItem(draftKey(conversationId));
+    } else {
+      sessionStorage.setItem(draftKey(conversationId), next);
+    }
+  }
 
   function submit() {
     if (isEmpty) {
@@ -20,7 +38,7 @@ export function MessageComposer({ conversationId }: { conversationId: string }) 
 
     send.mutate({ body: body.trim(), fileIds, linkType: null, linkId: null });
 
-    setBody("");
+    changeBody("");
 
     setFileIds([]);
   }
@@ -58,7 +76,7 @@ export function MessageComposer({ conversationId }: { conversationId: string }) 
           aria-label="Message"
           className="field-sizing-content max-h-40 min-h-9 flex-1 resize-none bg-transparent px-1 py-1.5 text-base outline-none placeholder:text-muted-foreground/72 sm:min-h-8 sm:py-1 sm:text-sm"
           maxLength={4000}
-          onChange={(event) => setBody(event.target.value)}
+          onChange={(event) => changeBody(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
               event.preventDefault();

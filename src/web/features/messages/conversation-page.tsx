@@ -41,7 +41,7 @@ export function ConversationPage({ conversationId }: { conversationId: string })
           />
           <div className="sticky bottom-0 bg-background/92 px-3 pt-2 pb-[max(--spacing(3),env(safe-area-inset-bottom))] backdrop-blur-md lg:px-8">
             {data.canWrite ? (
-              <MessageComposer conversationId={conversationId} />
+              <MessageComposer conversationId={conversationId} key={conversationId} />
             ) : (
               <p className="py-2 text-center text-muted-foreground text-sm">
                 {data.isArchived
