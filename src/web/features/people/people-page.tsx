@@ -72,6 +72,7 @@ export function PeoplePage({ filters, onFiltersChange }: PeoplePageProps) {
           <BulkActions onDone={() => setSelected(new Set())} userIds={[...selected]} />
         ) : undefined
       }
+      description="Les élèves, les tuteurs et l’équipe : ouvrez une fiche pour la modifier, ou sélectionnez plusieurs personnes pour agir sur toutes."
       title="Personnes"
     >
       <Tabs
