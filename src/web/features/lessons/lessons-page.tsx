@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { CalendarIcon } from "lucide-react";
-import { useState } from "react";
 
 import { useViewer } from "@/web/features/session";
 import { Page } from "@/web/lib/screen/page";
@@ -12,21 +11,24 @@ import { Button } from "@/web/lib/ui/button";
 
 import { myLessonsQuery } from "./lesson-queries";
 import { LessonRow } from "./lesson-row";
+import type { LessonsTab } from "./lessons-search";
 
-const SCOPES = [
-  { value: "upcoming", label: "À venir" },
-  { value: "past", label: "Passées" },
+const TABS = [
+  { value: "a-venir", label: "À venir" },
+  { value: "passees", label: "Passées" },
 ] as const;
 
-export function LessonsPage() {
+type LessonsPageProps = { tab?: LessonsTab; onTabChange: (next: LessonsTab) => void };
+
+export function LessonsPage({ tab = "a-venir", onTabChange }: LessonsPageProps) {
   const viewer = useViewer();
-  const [scope, setScope] = useState<"upcoming" | "past">("upcoming");
+  const scope = tab === "passees" ? "past" : "upcoming";
   const lessons = useQuery(myLessonsQuery(scope));
   const canAsk = viewer.roles.includes("student");
 
   return (
     <Page title="Mes séances">
-      <Segmented label="Période" onChange={setScope} options={SCOPES} value={scope} />
+      <Segmented label="Période" onChange={onTabChange} options={TABS} value={tab} />
       {lessons.isPending && <LoadingRows count={4} />}
       {lessons.isError && (
         <ErrorState error={lessons.error} onRetry={() => void lessons.refetch()} />
