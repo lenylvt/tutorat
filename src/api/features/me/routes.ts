@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, count, desc, eq, isNull } from "drizzle-orm";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 
@@ -186,17 +186,24 @@ export const meRoutes = new Hono<AppEnv>()
 
     return c.body(null, 204);
   })
-  // Read by the service worker when a payload-less push wakes it.
+  // Read by the service worker when a payload-less push wakes it; the unread count goes on the
+  // home-screen icon, which the app can only update while it is open.
   .get("/notifications/latest", async (c) => {
     const viewer = requireViewer(c);
+    const db = c.get("db");
 
-    const [latest] = await c
-      .get("db")
-      .select()
-      .from(notifications)
-      .where(eq(notifications.userId, viewer.id))
-      .orderBy(desc(notifications.createdAt))
-      .limit(1);
+    const [[latest], [unread]] = await Promise.all([
+      db
+        .select()
+        .from(notifications)
+        .where(eq(notifications.userId, viewer.id))
+        .orderBy(desc(notifications.createdAt))
+        .limit(1),
+      db
+        .select({ total: count() })
+        .from(notifications)
+        .where(and(eq(notifications.userId, viewer.id), isNull(notifications.readAt))),
+    ]);
 
-    return c.json(latest ?? null);
+    return c.json(latest ? { ...latest, unreadCount: unread?.total ?? 0 } : null);
   });

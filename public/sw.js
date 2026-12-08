@@ -21,6 +21,14 @@ async function showLatest() {
     tag: latest?.id ?? "tutorat",
     data: { link: latest?.link ?? "/accueil" },
   });
+
+  if (latest && "setAppBadge" in self.navigator) {
+    try {
+      await self.navigator.setAppBadge(latest.unreadCount);
+    } catch (error) {
+      console.warn("App badge unavailable.", error);
+    }
+  }
 }
 
 self.addEventListener("push", (event) => {
