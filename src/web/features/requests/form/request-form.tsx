@@ -302,7 +302,7 @@ export function RequestForm({
                     {(files) => (
                       <RequestFilesField
                         error={files.state.meta.errors[0]?.message}
-                        fileIds={files.state.value}
+                        fileIds={files.state.value ?? []}
                         onChange={files.handleChange}
                         subjectId={subjectId}
                       />

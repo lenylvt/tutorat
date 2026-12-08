@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { createRequestSchema } from "./requests";
 
-const base = { chapterId: "chapter", message: "", targetTutorId: null, slots: [] };
+const base = { chapterId: "chapter", message: "", targetTutorId: null, slots: [], fileIds: [] };
 
 describe("createRequestSchema", () => {
   it("asks a lesson for at least one slot", () => {

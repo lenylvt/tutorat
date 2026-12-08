@@ -111,7 +111,7 @@ export async function createRequest(
   const requestId = crypto.randomUUID();
 
   // Linked first: a file no longer in the library refuses the request before it exists.
-  await linkFiles(db, viewer.id, input.fileIds, "request", requestId);
+  await linkFiles(db, viewer.id, input.fileIds ?? [], "request", requestId);
 
   const [request] = await db
     .insert(requests)

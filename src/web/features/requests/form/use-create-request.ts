@@ -54,7 +54,7 @@ export function useCreateRequest() {
           ...slot,
         })),
         files: library
-          .filter((file) => request.fileIds.includes(file.id))
+          .filter((file) => request.fileIds?.includes(file.id) === true)
           .map(({ id, name, contentType, size }) => ({
             id,
             name,
