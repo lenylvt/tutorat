@@ -10,6 +10,7 @@ import { captureInstallPrompt } from "../features/onboarding/install-prompt";
 import { listenForOpenLink } from "../features/push/listen-for-open-link";
 import { RouteError } from "../features/shell/route-error";
 import { applySystemTheme } from "../lib/theme";
+import { registerServiceWorker } from "./register-service-worker";
 import { ToastProvider } from "../lib/ui/toast";
 import { routeTree } from "../route-tree.gen";
 
@@ -26,6 +27,8 @@ const router = createRouter({
 });
 
 listenForOpenLink((href) => void router.navigate({ href }));
+
+void registerServiceWorker();
 
 declare module "@tanstack/react-router" {
   interface Register {

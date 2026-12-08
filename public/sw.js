@@ -9,6 +9,92 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(self.clients.claim());
 });
 
+// The installed app has no reload button: offline, it must still open, then load its data once the
+// network is back. Pages come from the network first and fall back to the last app shell; build
+// files carry a hash in their name and never change, so they come from the cache first.
+const SHELL_CACHE = "tutorat-shell";
+const BUILD_CACHE = "tutorat-build";
+const MAX_BUILD_FILES = 150;
+
+function isAppPage(request, url) {
+  return (
+    request.mode === "navigate" &&
+    url.origin === self.location.origin &&
+    !url.pathname.startsWith("/api/") &&
+    !url.pathname.startsWith("/cdn-cgi/")
+  );
+}
+
+async function keepShell(response) {
+  const cache = await caches.open(SHELL_CACHE);
+
+  // Every page of the app is the same index.html: one copy serves them all.
+  await cache.put("/", response);
+}
+
+async function appPage(event) {
+  try {
+    const response = await fetch(event.request);
+
+    if (response.ok && response.headers.get("content-type")?.includes("text/html")) {
+      event.waitUntil(keepShell(response.clone()));
+    }
+
+    return response;
+  } catch (error) {
+    const shell = await caches.match("/", { cacheName: SHELL_CACHE });
+
+    if (shell) {
+      return shell;
+    }
+
+    throw error;
+  }
+}
+
+async function keepBuildFile(request, response) {
+  const cache = await caches.open(BUILD_CACHE);
+
+  await cache.put(request, response);
+
+  // Each release adds new names: the oldest files go first.
+  const keys = await cache.keys();
+
+  await Promise.all(
+    keys.slice(0, Math.max(0, keys.length - MAX_BUILD_FILES)).map((key) => cache.delete(key)),
+  );
+}
+
+async function buildFile(event) {
+  const cached = await caches.match(event.request, { cacheName: BUILD_CACHE });
+
+  if (cached) {
+    return cached;
+  }
+
+  const response = await fetch(event.request);
+
+  if (response.ok) {
+    event.waitUntil(keepBuildFile(event.request, response.clone()));
+  }
+
+  return response;
+}
+
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") {
+    return;
+  }
+
+  const url = new URL(event.request.url);
+
+  if (isAppPage(event.request, url)) {
+    event.respondWith(appPage(event));
+  } else if (url.origin === self.location.origin && url.pathname.startsWith("/assets/")) {
+    event.respondWith(buildFile(event));
+  }
+});
+
 async function updateBadge(unreadCount) {
   if (typeof unreadCount !== "number" || !("setAppBadge" in self.navigator)) {
     return;
