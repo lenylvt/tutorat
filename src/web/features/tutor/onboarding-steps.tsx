@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { AvailabilityGrid, ChapterPicker } from "@/web/features/tutor-offer";
 import { useViewer } from "@/web/features/session";
-import { LoadingRows } from "@/web/lib/screen/status-views";
+import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 import { Alert, AlertDescription, AlertTitle } from "@/web/lib/ui/alert";
 import { Button } from "@/web/lib/ui/button";
 import { CardPanel } from "@/web/lib/ui/card";
@@ -52,11 +52,17 @@ function ChaptersEditor({ initial, onDone }: StepProps & { initial: ReadonlyArra
 export function TutorChaptersStep({ onDone }: StepProps) {
   const chapters = useQuery(tutorChaptersQuery);
 
-  return chapters.data ? (
-    <ChaptersEditor initial={chapters.data} onDone={onDone} />
-  ) : (
+  if (chapters.data) {
+    return <ChaptersEditor initial={chapters.data} onDone={onDone} />;
+  }
+
+  return (
     <CardPanel>
-      <LoadingRows count={4} />
+      {chapters.isError ? (
+        <ErrorState error={chapters.error} onRetry={() => void chapters.refetch()} />
+      ) : (
+        <LoadingRows count={4} />
+      )}
     </CardPanel>
   );
 }
@@ -86,11 +92,17 @@ function AvailabilityEditor({
 export function TutorAvailabilityStep({ onDone }: StepProps) {
   const availability = useQuery(availabilityQuery);
 
-  return availability.data ? (
-    <AvailabilityEditor initial={availability.data.slots} onDone={onDone} />
-  ) : (
+  if (availability.data) {
+    return <AvailabilityEditor initial={availability.data.slots} onDone={onDone} />;
+  }
+
+  return (
     <CardPanel>
-      <LoadingRows count={4} />
+      {availability.isError ? (
+        <ErrorState error={availability.error} onRetry={() => void availability.refetch()} />
+      ) : (
+        <LoadingRows count={4} />
+      )}
     </CardPanel>
   );
 }
