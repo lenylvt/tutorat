@@ -32,7 +32,7 @@ export function KindChoice({ value, onChange }: KindChoiceProps) {
   return (
     <RadioGroup
       aria-label="Type d’aide"
-      className="grid gap-3 sm:grid-cols-2"
+      className="grid grid-cols-1 gap-3 sm:grid-cols-2"
       onValueChange={(next) => {
         const kind = KINDS.find((candidate) => candidate.value === next);
 

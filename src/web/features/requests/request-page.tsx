@@ -10,6 +10,7 @@ import { useSchool } from "@/web/features/session";
 import { formatDateTime, formatShortDay } from "@/web/lib/format";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
+import { ActionRow } from "@/web/lib/screen/action-row";
 import { Page } from "@/web/lib/screen/page";
 import { Section } from "@/web/lib/screen/section";
 import { EmptyState, ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
@@ -51,7 +52,7 @@ function AddSlots({ request }: { request: MyRequest }) {
 
   return (
     <Section
-      description="Plus vous en proposez, plus vite un tuteur pourra accepter."
+      hint="Plus vous en proposez, plus vite un tuteur pourra accepter."
       title="Ajouter des créneaux"
     >
       {slots.isPending && <LoadingRows count={3} />}
@@ -186,7 +187,19 @@ function RequestDetail({ request }: { request: MyRequest }) {
             <dt className="text-muted-foreground">Envoyée</dt>
             <dd>{formatDateTime(request.createdAt)}</dd>
           </dl>
-          <div className="flex flex-wrap gap-2">
+          <ActionRow
+            danger={
+              isOpen && (
+                <CancelDialog
+                  confirmLabel={isChat ? "Annuler la question" : "Annuler la demande"}
+                  description="Les tuteurs ne la verront plus."
+                  onConfirm={(note) => cancel.mutate(note)}
+                  title={isChat ? "Annuler la question ?" : "Annuler la demande ?"}
+                  triggerLabel={isChat ? "Annuler la question" : "Annuler la demande"}
+                />
+              )
+            }
+          >
             {request.lessonId && (
               <Button
                 render={<Link params={{ lessonId: request.lessonId }} to="/seances/$lessonId" />}
@@ -197,6 +210,7 @@ function RequestDetail({ request }: { request: MyRequest }) {
             )}
             {request.conversationId && (
               <Button
+                variant={request.lessonId ? "outline" : "default"}
                 render={
                   <Link
                     params={{ conversationId: request.conversationId }}
@@ -213,16 +227,7 @@ function RequestDetail({ request }: { request: MyRequest }) {
                 Demander plutôt une séance
               </Button>
             )}
-            {isOpen && (
-              <CancelDialog
-                confirmLabel={isChat ? "Annuler la question" : "Annuler la demande"}
-                description="Les tuteurs ne la verront plus."
-                onConfirm={(note) => cancel.mutate(note)}
-                title={isChat ? "Annuler la question ?" : "Annuler la demande ?"}
-                triggerLabel={isChat ? "Annuler la question" : "Annuler la demande"}
-              />
-            )}
-          </div>
+          </ActionRow>
         </div>
       </Section>
       {isOpen && !isChat && <AddSlots request={request} />}

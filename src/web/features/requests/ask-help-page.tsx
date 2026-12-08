@@ -10,10 +10,7 @@ export function AskHelpPage() {
   const viewer = useViewer();
 
   return (
-    <Page
-      description="Une séance au lycée, ou une question rapide par chat."
-      title="Demander de l’aide"
-    >
+    <Page title="Demander de l’aide">
       {viewer.suspension ? (
         <EmptyState
           description={viewer.suspension.messageToUser}
