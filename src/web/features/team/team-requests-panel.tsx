@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { ChapterLink, PersonLink } from "@/web/features/links";
-import { formatAgo } from "@/web/lib/format";
+import { formatAgo, formatCountOf } from "@/web/lib/format";
 import { matchesText } from "@/web/lib/matches-text";
 import { Panel } from "@/web/lib/screen/panel";
 import { SearchInput } from "@/web/lib/controls/search-input";
@@ -70,7 +70,7 @@ export function TeamRequestsPanel({ status, onStatusChange }: TeamRequestsPanelP
         <ErrorState error={requests.error} onRetry={() => void requests.refetch()} />
       )}
       {requests.data && (
-        <Section isFlush title={`${shown.length} demande${shown.length > 1 ? "s" : ""}`}>
+        <Section isFlush title={formatCountOf(shown.length, "demande")}>
           {shown.length === 0 && (
             <p className="px-4 py-3 text-muted-foreground">Aucune demande ne correspond.</p>
           )}

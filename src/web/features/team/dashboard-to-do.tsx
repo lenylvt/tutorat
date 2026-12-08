@@ -1,0 +1,60 @@
+import { Link } from "@tanstack/react-router";
+
+import { ChapterLink, PersonLink } from "@/web/features/links";
+import { formatAgo } from "@/web/lib/format";
+import { Section } from "@/web/lib/screen/section";
+import { Button } from "@/web/lib/ui/button";
+
+import { AlertRow } from "./alert-row";
+import type { Dashboard } from "./dashboard-query";
+
+/** What the team must handle: the open alerts and the requests still without a tutor. */
+export function DashboardToDo({ overview }: { overview: Dashboard }) {
+  return (
+    <div className="grid items-start gap-5 lg:grid-cols-2">
+      <Section isFlush title="Alertes">
+        {overview.alerts.length === 0 && (
+          <p className="px-4 py-3 text-muted-foreground">Rien à traiter.</p>
+        )}
+        {overview.alerts.map((alert) => (
+          <AlertRow alert={alert} key={alert.id} />
+        ))}
+      </Section>
+      <Section
+        action={
+          <Button
+            render={<Link search={{ onglet: "demandes", statut: "open" }} to="/equipe/activite" />}
+            size="sm"
+            variant="ghost"
+          >
+            Toutes les demandes
+          </Button>
+        }
+        description="Les demandes encore sans tuteur, les plus anciennes en premier."
+        isFlush
+        title="Demandes sans tuteur"
+      >
+        {overview.unanswered.length === 0 && (
+          <p className="px-4 py-3 text-muted-foreground">
+            Toutes les demandes ont trouvé un tuteur.
+          </p>
+        )}
+        {overview.unanswered.map((request) => (
+          <div className="flex flex-col gap-0.5 px-4 py-3" key={request.id}>
+            <span>
+              <PersonLink id={request.studentId} name={request.studentName} />
+              {request.classCode && (
+                <span className="text-muted-foreground"> ({request.classCode})</span>
+              )}
+            </span>
+            <span className="text-muted-foreground text-sm">
+              {request.subjectName} ·{" "}
+              <ChapterLink id={request.chapterId} title={request.chapterTitle} /> ·{" "}
+              {formatAgo(request.createdAt)}
+            </span>
+          </div>
+        ))}
+      </Section>
+    </div>
+  );
+}

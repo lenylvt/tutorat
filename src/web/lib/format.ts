@@ -61,3 +61,8 @@ export function formatAgo(at: string, now = new Date()) {
 export function formatCount(value: number) {
   return numberFormat.format(value);
 }
+
+/** "3 élèves", "1 créneau": the count in the user's locale, then the word in the right number. */
+export function formatCountOf(value: number, singular: string, plural = `${singular}s`) {
+  return `${numberFormat.format(value)} ${value > 1 ? plural : singular}`;
+}

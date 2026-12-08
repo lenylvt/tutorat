@@ -5,7 +5,9 @@ import { useMemo } from "react";
 import { canAdminister } from "@/shared/roles";
 import { useViewer } from "@/web/features/session";
 import { ChoiceSelect } from "@/web/lib/controls/choice-select";
+import { FILTER_SELECT_CLASS } from "@/web/lib/controls/filter-select-class";
 import { SearchInput } from "@/web/lib/controls/search-input";
+import { formatCountOf } from "@/web/lib/format";
 import { matchesText } from "@/web/lib/matches-text";
 import { Page } from "@/web/lib/screen/page";
 import { PageTabs } from "@/web/lib/screen/page-tabs";
@@ -15,13 +17,13 @@ import { VirtualRows } from "@/web/lib/screen/virtual-rows";
 import { Button } from "@/web/lib/ui/button";
 
 import { RoomDialog } from "./room-dialog";
-import { roomsQuery, useRoomMutations } from "./room-queries";
+import { roomsQuery } from "./room-queries";
+import { useRoomMutations } from "./use-room-mutations";
 import { RoomRow } from "./room-row";
+import { sortRooms } from "./sort-rooms";
 import type { RoomsSearch } from "./rooms-search";
 
 const ALL = "all";
-// Two selects share a row on a phone; from sm they keep one width side by side.
-const SELECT_CLASS = "min-w-40 flex-1 sm:w-48 sm:flex-none";
 
 const ACCESS_OPTIONS = [
   { value: ALL, label: "Tous les accès" },
@@ -34,8 +36,6 @@ const OPENING_OPTIONS = [
   { value: "avec", label: "Avec créneaux" },
   { value: "sans", label: "Sans créneau" },
 ] as const;
-
-const nameOrder = new Intl.Collator("fr", { numeric: true });
 
 type RoomsPageProps = {
   search: RoomsSearch;
@@ -59,15 +59,7 @@ export function RoomsPage({ search, onSearchChange }: RoomsPageProps) {
     return counts;
   }, [rooms.data]);
 
-  const all = useMemo(
-    () =>
-      (rooms.data?.rooms ?? []).toSorted(
-        (left, right) =>
-          Number(right.isDefault) - Number(left.isDefault) ||
-          nameOrder.compare(left.name, right.name),
-      ),
-    [rooms.data],
-  );
+  const all = useMemo(() => sortRooms(rooms.data?.rooms ?? []), [rooms.data]);
 
   const open = all.filter((room) => room.active);
   const hasFilter = Boolean(search.q || search.acces || search.creneaux);
@@ -132,7 +124,7 @@ export function RoomsPage({ search, onSearchChange }: RoomsPageProps) {
             />
             <ChoiceSelect
               ariaLabel="Accès"
-              className={SELECT_CLASS}
+              className={FILTER_SELECT_CLASS}
               onChange={(acces) =>
                 onSearchChange({ ...search, acces: acces === ALL ? undefined : acces })
               }
@@ -142,7 +134,7 @@ export function RoomsPage({ search, onSearchChange }: RoomsPageProps) {
             />
             <ChoiceSelect
               ariaLabel="Créneaux"
-              className={SELECT_CLASS}
+              className={FILTER_SELECT_CLASS}
               onChange={(creneaux) =>
                 onSearchChange({ ...search, creneaux: creneaux === ALL ? undefined : creneaux })
               }
@@ -156,7 +148,7 @@ export function RoomsPage({ search, onSearchChange }: RoomsPageProps) {
               </Button>
             )}
           </div>
-          <Section isFlush title={`${shown.length} salle${shown.length > 1 ? "s" : ""}`}>
+          <Section isFlush title={formatCountOf(shown.length, "salle")}>
             {shown.length === 0 && (
               <p className="px-4 py-3 text-muted-foreground">
                 {hasFilter

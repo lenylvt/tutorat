@@ -4,6 +4,7 @@ import { PencilIcon } from "lucide-react";
 import { TRACK_LABELS } from "@/shared/levels";
 import type { School } from "@/web/features/session";
 import { cn } from "@/web/lib/cn";
+import { formatCountOf } from "@/web/lib/format";
 import { DeleteButton } from "@/web/lib/controls/delete-button";
 import { SortableList } from "@/web/lib/controls/sortable-list";
 import { Section } from "@/web/lib/screen/section";
@@ -18,7 +19,7 @@ type SchoolClass = School["classes"][number];
 
 type ClassesSectionProps = {
   classes: Array<SchoolClass>;
-  studentCounts: ReadonlyMap<string, number>;
+  studentCounts: ReadonlyMap<string, number> | undefined;
   canEdit: boolean;
   /** Off while a search is on: dragging a filtered list would reorder classes out of sight. */
   canReorder: boolean;
@@ -44,7 +45,7 @@ export function ClassesSection({
       active: schoolClass.active,
     };
 
-    const students = studentCounts.get(schoolClass.id) ?? 0;
+    const students = studentCounts && (studentCounts.get(schoolClass.id) ?? 0);
     // "Tous", not "Élèves": terminale pupils are usually tutors.
     const peopleSearch = { tab: "all", classId: schoolClass.id } as const;
 
@@ -62,14 +63,17 @@ export function ClassesSection({
             {schoolClass.name} <span className="text-muted-foreground">({schoolClass.code})</span>
           </Link>
           <span className="text-muted-foreground text-sm tabular-nums">
-            {schoolClass.track ? `${TRACK_LABELS[schoolClass.track]} · ` : ""}
-            <Link
-              className="underline-offset-4 hover:underline"
-              search={peopleSearch}
-              to="/equipe/personnes"
-            >
-              {students} élève{students > 1 ? "s" : ""}
-            </Link>
+            {schoolClass.track && TRACK_LABELS[schoolClass.track]}
+            {schoolClass.track && students !== undefined && " · "}
+            {students !== undefined && (
+              <Link
+                className="underline-offset-4 hover:underline"
+                search={peopleSearch}
+                to="/equipe/personnes"
+              >
+                {formatCountOf(students, "élève")}
+              </Link>
+            )}
           </span>
         </div>
         {!schoolClass.active && <Badge variant="secondary">Masquée</Badge>}
@@ -112,7 +116,7 @@ export function ClassesSection({
           : "Une classe masquée n’est plus proposée aux élèves."
       }
       isFlush
-      title={`${classes.length} classe${classes.length > 1 ? "s" : ""}`}
+      title={formatCountOf(classes.length, "classe")}
     >
       {classes.length === 0 && <p className="px-4 py-3 text-muted-foreground">{emptyMessage}</p>}
       {canEdit && canReorder ? (

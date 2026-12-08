@@ -1,64 +1,20 @@
 import { useState } from "react";
 
 import { formatClock } from "@/shared/calendar/format-day";
-
 import { cn } from "@/web/lib/cn";
+import { formatCount, formatCountOf } from "@/web/lib/format";
 import { Badge } from "@/web/lib/ui/badge";
 
+import { LESSON_TYPE, LessonChip } from "./lesson-chip";
+import { lessonsDuring, seatCount } from "./room-load";
 import type { RoomPlanning } from "./room-queries";
 import type { Placement } from "./use-move-lesson";
-
-type Lesson = RoomPlanning["lessons"][number];
-
-const LESSON_TYPE = "application/x-tutorat-lesson";
-
-function seatCount(lessons: Array<Lesson>) {
-  return lessons.reduce(
-    (total, lesson) => total + lesson.students.filter((student) => !student.isCancelled).length + 1,
-    0,
-  );
-}
-
-type LessonChipProps = {
-  lesson: Lesson;
-  periods: RoomPlanning["periods"];
-  onOpen: () => void;
-};
-
-function LessonChip({ lesson, periods, onOpen }: LessonChipProps) {
-  const first = periods.find((period) => period.number === lesson.periodNumber);
-
-  const last = periods.find(
-    (period) => period.number === lesson.periodNumber + lesson.periodCount - 1,
-  );
-
-  return (
-    <button
-      className="flex w-full cursor-grab flex-col items-start rounded-md border bg-card px-2 py-1.5 text-left text-xs shadow-xs/5 focus-visible:outline-2 focus-visible:outline-ring active:cursor-grabbing"
-      draggable
-      onClick={onOpen}
-      onDragStart={(event) => {
-        event.dataTransfer.setData(LESSON_TYPE, lesson.id);
-
-        event.dataTransfer.effectAllowed = "move";
-      }}
-      type="button"
-    >
-      <span className="font-medium">{lesson.subjectName}</span>
-      <span className="text-muted-foreground">
-        {lesson.tutor.name} · {lesson.students.filter((student) => !student.isCancelled).length}{" "}
-        élève(s)
-        {first && last ? ` · ${formatClock(first.startsAt)} – ${formatClock(last.endsAt)}` : ""}
-      </span>
-    </button>
-  );
-}
 
 type PlanningGridProps = {
   planning: RoomPlanning;
   /** The columns: on most days only the rooms in use, so the grid stays readable. */
   rooms: RoomPlanning["rooms"];
-  onOpen: (lesson: Lesson) => void;
+  onOpen: (lesson: RoomPlanning["lessons"][number]) => void;
   onDrop: (placement: Placement) => void;
 };
 
@@ -100,7 +56,7 @@ export function PlanningGrid({ planning, rooms, onOpen, onDrop }: PlanningGridPr
                 <th className="min-w-44 border-l p-2 text-left font-medium" key={room.id}>
                   {room.name}
                   <span className="block font-normal text-muted-foreground text-xs tabular-nums">
-                    {room.capacity} places
+                    {formatCountOf(room.capacity, "place")}
                   </span>
                 </th>
               ))}
@@ -118,12 +74,7 @@ export function PlanningGrid({ planning, rooms, onOpen, onDrop }: PlanningGridPr
                 {rooms.map((room) => {
                   const key = `${room.id}-${period.number}`;
 
-                  const here = planning.lessons.filter(
-                    (lesson) =>
-                      lesson.roomId === room.id &&
-                      lesson.periodNumber <= period.number &&
-                      period.number < lesson.periodNumber + lesson.periodCount,
-                  );
+                  const here = lessonsDuring(planning, room.id, period.number);
 
                   const seats = seatCount(here);
                   const isFull = seats > room.capacity;
@@ -168,7 +119,7 @@ export function PlanningGrid({ planning, rooms, onOpen, onDrop }: PlanningGridPr
                             className="self-start tabular-nums"
                             variant={isFull ? "warning" : "outline"}
                           >
-                            {seats} / {room.capacity}
+                            {formatCount(seats)} / {formatCount(room.capacity)}
                             {isFull ? " · trop plein" : ""}
                           </Badge>
                         )}

@@ -5,6 +5,7 @@ import { ConversationRow } from "@/web/features/messages";
 import { matchesText } from "@/web/lib/matches-text";
 import { Panel } from "@/web/lib/screen/panel";
 import { SearchInput } from "@/web/lib/controls/search-input";
+import { formatCountOf } from "@/web/lib/format";
 import { Section } from "@/web/lib/screen/section";
 import { Segmented } from "@/web/lib/controls/segmented";
 import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
@@ -71,7 +72,7 @@ export function TeamConversationsPanel({
         <ErrorState error={conversations.error} onRetry={() => void conversations.refetch()} />
       )}
       {conversations.data && (
-        <Section isFlush title={`${shown.length} conversation${shown.length > 1 ? "s" : ""}`}>
+        <Section isFlush title={formatCountOf(shown.length, "conversation")}>
           {shown.length === 0 && (
             <p className="px-4 py-3 text-muted-foreground">
               {isSupportInbox ? "Aucun message au support." : "Aucune conversation ne correspond."}

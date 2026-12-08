@@ -1,6 +1,6 @@
 import { CalendarIcon, PencilIcon } from "lucide-react";
 
-import { formatShortDay } from "@/web/lib/format";
+import { formatCountOf, formatShortDay } from "@/web/lib/format";
 import { DeleteButton } from "@/web/lib/controls/delete-button";
 import { Section } from "@/web/lib/screen/section";
 import { EmptyState } from "@/web/lib/screen/status-views";
@@ -25,7 +25,7 @@ export function YearsSection({
     <Section
       description="L’année en cours fixe les dates où les élèves peuvent demander de l’aide."
       isFlush
-      title={`${years.length} année${years.length > 1 ? "s" : ""}`}
+      title={formatCountOf(years.length, "année")}
     >
       {years.length === 0 && (
         <EmptyState

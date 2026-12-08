@@ -6,6 +6,7 @@ import { canAdminister } from "@/shared/roles";
 import { LessonRow } from "@/web/features/lessons";
 import { useViewer } from "@/web/features/session";
 import { DeleteButton } from "@/web/lib/controls/delete-button";
+import { formatCountOf } from "@/web/lib/format";
 import { Page } from "@/web/lib/screen/page";
 import { PageTabs } from "@/web/lib/screen/page-tabs";
 import { Section } from "@/web/lib/screen/section";
@@ -16,7 +17,8 @@ import { Button } from "@/web/lib/ui/button";
 import { AccessSection } from "./access-section";
 import { OpeningsSection } from "./openings-section";
 import { RoomDialog } from "./room-dialog";
-import { roomQuery, useRoomMutations } from "./room-queries";
+import { roomQuery } from "./room-queries";
+import { useRoomMutations } from "./use-room-mutations";
 import type { RoomTab } from "./room-search";
 
 type RoomPageProps = {
@@ -25,7 +27,7 @@ type RoomPageProps = {
   onTabChange: (tab: RoomTab) => void;
 };
 
-/** A room's file: its figures, then when it opens, who may offer it, and what is booked in it. */
+/** A room's file: when it opens, who may offer it, and what is booked in it. */
 export function RoomPage({ roomId, tab = "creneaux", onTabChange }: RoomPageProps) {
   const file = useQuery(roomQuery(roomId));
   const canEdit = canAdminister(useViewer().roles);
@@ -88,7 +90,7 @@ export function RoomPage({ roomId, tab = "creneaux", onTabChange }: RoomPageProp
       }
       description={
         room
-          ? `${room.capacity} places · ${room.isOpenToAll ? "ouverte à tous les tuteurs" : "tuteurs choisis"}`
+          ? `${formatCountOf(room.capacity, "place")} · ${room.isOpenToAll ? "ouverte à tous les tuteurs" : "tuteurs choisis"}`
           : undefined
       }
       title={room?.name ?? "Salle"}

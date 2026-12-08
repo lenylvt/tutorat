@@ -1,6 +1,10 @@
+import type { periods as periodsTable } from "../db/schema";
 import { formatClock } from "./format-day";
 
-type Period = { dayOfWeek: number; number: number; startsAt: string; endsAt: string };
+type Period = Pick<
+  typeof periodsTable.$inferSelect,
+  "dayOfWeek" | "number" | "startsAt" | "endsAt"
+>;
 
 // Without a day, the first day that has this period stands for all: the bell schedule is the same every day.
 function findPeriod(periods: ReadonlyArray<Period>, number: number, dayOfWeek?: number) {

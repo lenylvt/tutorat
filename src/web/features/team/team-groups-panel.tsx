@@ -5,6 +5,7 @@ import { GroupLink, PersonLink } from "@/web/features/links";
 import { matchesText } from "@/web/lib/matches-text";
 import { Panel } from "@/web/lib/screen/panel";
 import { SearchInput } from "@/web/lib/controls/search-input";
+import { formatCountOf } from "@/web/lib/format";
 import { Section } from "@/web/lib/screen/section";
 import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 import { Badge } from "@/web/lib/ui/badge";
@@ -31,7 +32,7 @@ export function TeamGroupsPanel() {
       {groups.isPending && <LoadingRows count={5} />}
       {groups.isError && <ErrorState error={groups.error} onRetry={() => void groups.refetch()} />}
       {groups.data && (
-        <Section isFlush title={`${shown.length} groupe${shown.length > 1 ? "s" : ""}`}>
+        <Section isFlush title={formatCountOf(shown.length, "groupe")}>
           {shown.length === 0 && (
             <p className="px-4 py-3 text-muted-foreground">Aucun groupe ne correspond.</p>
           )}
@@ -41,7 +42,7 @@ export function TeamGroupsPanel() {
                 <GroupLink id={group.id} name={group.name} />
                 <span className="text-muted-foreground text-sm">
                   {group.subjectName} · <PersonLink id={group.tutorId} name={group.tutorName} /> ·{" "}
-                  {group.memberCount} élève{group.memberCount > 1 ? "s" : ""}
+                  {formatCountOf(group.memberCount, "élève")}
                 </span>
               </div>
               {group.archivedAt && <Badge variant="secondary">Fermé</Badge>}

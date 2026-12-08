@@ -2,6 +2,7 @@ import { PencilIcon } from "lucide-react";
 
 import { TRACK_LABELS } from "@/shared/levels";
 import { cn } from "@/web/lib/cn";
+import { formatCountOf } from "@/web/lib/format";
 import { Section } from "@/web/lib/screen/section";
 import { SortableList } from "@/web/lib/controls/sortable-list";
 import { DeleteButton } from "@/web/lib/controls/delete-button";
@@ -19,13 +20,8 @@ type SubjectsSectionProps = {
   subjects: Array<Subject>;
   chapters: Catalog["chapters"];
   canEdit: boolean;
-  /** Opens the subject's chapters. */
   onOpen: (id: string) => void;
 };
-
-function plural(count: number, word: string) {
-  return `${count} ${word}${count > 1 ? "s" : ""}`;
-}
 
 /** Every subject, in the order students see them, with what it holds. */
 export function SubjectsSection({ subjects, chapters, canEdit, onOpen }: SubjectsSectionProps) {
@@ -51,7 +47,7 @@ export function SubjectsSection({ subjects, chapters, canEdit, onOpen }: Subject
             {subject.isOrientation && <Badge variant="outline">Orientation</Badge>}
           </span>
           <span className="text-muted-foreground text-sm tabular-nums">
-            {plural(own.length, "chapitre")} · {plural(requests, "demande")}
+            {formatCountOf(own.length, "chapitre")} · {formatCountOf(requests, "demande")}
           </span>
         </button>
         {!subject.active && <Badge variant="secondary">Masquée</Badge>}
@@ -105,7 +101,7 @@ export function SubjectsSection({ subjects, chapters, canEdit, onOpen }: Subject
           : "Touchez une matière pour voir ses chapitres."
       }
       isFlush
-      title={plural(subjects.length, "matière")}
+      title={formatCountOf(subjects.length, "matière")}
     >
       {subjects.length === 0 && (
         <p className="px-4 py-3 text-muted-foreground">

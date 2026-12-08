@@ -34,10 +34,15 @@ export function ClassesPage({ search, onSearchChange }: ClassesPageProps) {
   const tab = search.onglet ?? "2nde";
   const level = tab === "acces" ? "2nde" : tab;
 
+  // Undefined while the people load, so a class never shows a false "0 élève".
   const studentCounts = useMemo(() => {
+    if (!people.data) {
+      return undefined;
+    }
+
     const counts = new Map<string, number>();
 
-    for (const person of people.data ?? []) {
+    for (const person of people.data) {
       // Every pupil counts: in terminale they are often tutors, not students.
       if (person.classId) {
         counts.set(person.classId, (counts.get(person.classId) ?? 0) + 1);

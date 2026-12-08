@@ -1,6 +1,7 @@
 import { LEVEL_LABELS, TRACK_LABELS, hasTrack } from "@/shared/levels";
 import { useSchool } from "@/web/features/session";
 import { ChoiceSelect } from "@/web/lib/controls/choice-select";
+import { FILTER_SELECT_CLASS } from "@/web/lib/controls/filter-select-class";
 import { SearchInput } from "@/web/lib/controls/search-input";
 import { Button } from "@/web/lib/ui/button";
 
@@ -8,8 +9,6 @@ import type { PeopleFilters } from "./people-filters";
 import { tabDefinition } from "./people-tabs";
 
 const ALL = "all";
-// Two selects share a row on a phone; from sm they keep one width side by side.
-const SELECT_CLASS = "min-w-40 flex-1 sm:w-48 sm:flex-none";
 
 type PeopleFilterBarProps = {
   filters: PeopleFilters;
@@ -45,7 +44,7 @@ export function PeopleFilterBar({ filters, onChange }: PeopleFilterBarProps) {
       {shown.includes("level") && (
         <ChoiceSelect
           ariaLabel="Niveau"
-          className={SELECT_CLASS}
+          className={FILTER_SELECT_CLASS}
           onChange={(level) =>
             onChange({
               level: level === ALL ? undefined : level,
@@ -67,7 +66,7 @@ export function PeopleFilterBar({ filters, onChange }: PeopleFilterBarProps) {
       {isTrackShown && (
         <ChoiceSelect
           ariaLabel="Voie"
-          className={SELECT_CLASS}
+          className={FILTER_SELECT_CLASS}
           onChange={(track) =>
             onChange({ track: track === ALL ? undefined : track, classId: undefined })
           }
@@ -83,7 +82,7 @@ export function PeopleFilterBar({ filters, onChange }: PeopleFilterBarProps) {
       {shown.includes("classId") && (
         <ChoiceSelect
           ariaLabel="Classe"
-          className={SELECT_CLASS}
+          className={FILTER_SELECT_CLASS}
           onChange={(classId) => onChange({ classId: classId === ALL ? undefined : classId })}
           options={[{ value: ALL, label: "Toutes les classes" }, ...classOptions]}
           placeholder="Toutes les classes"
@@ -93,7 +92,7 @@ export function PeopleFilterBar({ filters, onChange }: PeopleFilterBarProps) {
       {shown.includes("subjectId") && (
         <ChoiceSelect
           ariaLabel="Matière"
-          className={SELECT_CLASS}
+          className={FILTER_SELECT_CLASS}
           onChange={(subjectId) =>
             onChange({ subjectId: subjectId === ALL ? undefined : subjectId })
           }

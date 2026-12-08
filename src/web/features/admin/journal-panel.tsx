@@ -6,7 +6,7 @@ import { ChapterLink, GroupLink, LessonLink, PersonLink, RoomLink } from "@/web/
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
 import { auditLabel } from "@/web/lib/audit-labels";
-import { formatDateTime } from "@/web/lib/format";
+import { formatCountOf, formatDateTime } from "@/web/lib/format";
 import { matchesText } from "@/web/lib/matches-text";
 import { Panel } from "@/web/lib/screen/panel";
 import { SearchInput } from "@/web/lib/controls/search-input";
@@ -101,7 +101,7 @@ export function JournalPanel() {
         />
       )}
       {journal.data && entries.length > 0 && (
-        <Section isFlush title={`${shown.length} entrée${shown.length > 1 ? "s" : ""}`}>
+        <Section isFlush title={formatCountOf(shown.length, "entrée")}>
           {shown.map((entry) => (
             <details className="group px-4 py-3" key={entry.id}>
               <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-2 gap-y-0.5">

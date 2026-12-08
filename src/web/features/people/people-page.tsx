@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
+import { formatCountOf } from "@/web/lib/format";
 import { Page } from "@/web/lib/screen/page";
 import { Section } from "@/web/lib/screen/section";
 import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
@@ -126,7 +127,7 @@ export function PeoplePage({ filters, onFiltersChange }: PeoplePageProps) {
             )
           }
           isFlush
-          title={`${shown.length} personne${shown.length > 1 ? "s" : ""}`}
+          title={formatCountOf(shown.length, "personne")}
         >
           {shown.length === 0 && (
             <p className="px-4 py-3 text-muted-foreground">{EMPTY_MESSAGES[tab]}</p>

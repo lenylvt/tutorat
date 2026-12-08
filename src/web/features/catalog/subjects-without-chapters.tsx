@@ -4,10 +4,11 @@ import { LEVEL_LABELS } from "@/shared/levels";
 import { Section } from "@/web/lib/screen/section";
 
 import type { Catalog } from "./catalog-queries";
+import type { ProgrammeLevel } from "./programmes-search";
 
 type SubjectsWithoutChaptersProps = {
   subjects: Array<Catalog["subjects"][number]>;
-  level: "2nde" | "1re" | "tle";
+  level: ProgrammeLevel;
   canEdit: boolean;
   onOpen: (subjectId: string) => void;
 };

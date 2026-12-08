@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronRightIcon } from "lucide-react";
 
+import { formatCountOf } from "@/web/lib/format";
 import { Badge } from "@/web/lib/ui/badge";
 
-type RoomRowProps = {
-  room: { id: string; name: string; capacity: number; isOpenToAll: boolean; isDefault: boolean };
-  openingCount: number;
-};
+import type { Room } from "./room-queries";
+
+type RoomRowProps = { room: Room; openingCount: number };
 
 /** One room: its name, then seats, open hours and who may offer it. */
 export function RoomRow({ room, openingCount }: RoomRowProps) {
@@ -19,10 +19,10 @@ export function RoomRow({ room, openingCount }: RoomRowProps) {
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-medium">{room.name}</span>
         <span className="truncate text-muted-foreground text-sm tabular-nums">
-          {room.capacity} places ·{" "}
+          {formatCountOf(room.capacity, "place")} ·{" "}
           {openingCount === 0
             ? "aucun créneau ouvert"
-            : `${openingCount} créneau${openingCount > 1 ? "x" : ""} ouvert${openingCount > 1 ? "s" : ""}`}{" "}
+            : formatCountOf(openingCount, "créneau ouvert", "créneaux ouverts")}{" "}
           · {room.isOpenToAll ? "tous les tuteurs" : "tuteurs choisis"}
         </span>
       </span>

@@ -1,3 +1,4 @@
+import { formatCount } from "@/web/lib/format";
 import { Tabs, TabsList, TabsTab } from "@/web/lib/ui/tabs";
 
 type PageTab<T extends string> = { value: T; label: string; count?: number };
@@ -28,7 +29,7 @@ export function PageTabs<T extends string>({ tabs, value, onChange }: PageTabsPr
             <TabsTab key={tab.value} value={tab.value}>
               {tab.label}
               {tab.count !== undefined && tab.count > 0 && (
-                <span className="text-muted-foreground tabular-nums">{tab.count}</span>
+                <span className="text-muted-foreground tabular-nums">{formatCount(tab.count)}</span>
               )}
             </TabsTab>
           ))}

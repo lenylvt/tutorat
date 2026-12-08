@@ -41,7 +41,7 @@ export function ArchivePanel() {
     onSettled: async () => queryClient.invalidateQueries(),
   });
 
-  const data = summary.data;
+  const yearSummary = summary.data;
 
   return (
     <Panel description="À faire une fois, après le dernier jour de cours.">
@@ -49,27 +49,27 @@ export function ArchivePanel() {
       {summary.isError && (
         <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
       )}
-      {data && data.yearLabel === null && (
+      {yearSummary && yearSummary.yearLabel === null && (
         <Section title="Aucune année en cours">
           <p className="text-muted-foreground">
             Créez ou choisissez l’année en cours dans Calendrier avant d’archiver.
           </p>
         </Section>
       )}
-      {data && data.yearLabel !== null && (
+      {yearSummary && yearSummary.yearLabel !== null && (
         <>
           <Section title="Ce qui se passe">
             <ul className="flex list-disc flex-col gap-1.5 ps-5 tabular-nums">
-              <li>{formatCount(data.files)} fichiers supprimés définitivement.</li>
+              <li>{formatCount(yearSummary.files)} fichiers supprimés définitivement.</li>
               <li>
-                {formatCount(data.lessons)} séances, {formatCount(data.conversations)} conversations
-                et {formatCount(data.reports)} signalements archivés : l’équipe les garde, les
-                élèves ne les voient plus.
+                {formatCount(yearSummary.lessons)} séances, {formatCount(yearSummary.conversations)}{" "}
+                conversations et {formatCount(yearSummary.reports)} signalements archivés : l’équipe
+                les garde, les élèves ne les voient plus.
               </li>
               {PROMOTED.map((level) => (
                 <li key={level}>
-                  {formatCount(data.students[level] ?? 0)} en {LEVEL_LABELS[level]} passent en{" "}
-                  {LEVEL_LABELS[NEXT_LEVEL[level]]}.
+                  {formatCount(yearSummary.students[level] ?? 0)} en {LEVEL_LABELS[level]} passent
+                  en {LEVEL_LABELS[NEXT_LEVEL[level]]}.
                 </li>
               ))}
               <li>Chacun choisira sa nouvelle classe à sa prochaine visite.</li>
@@ -85,7 +85,7 @@ export function ArchivePanel() {
               }}
             >
               <Field>
-                <FieldLabel>Tapez « {data.yearLabel} » pour confirmer</FieldLabel>
+                <FieldLabel>Tapez « {yearSummary.yearLabel} » pour confirmer</FieldLabel>
                 <Input
                   autoComplete="off"
                   onChange={(event) => setConfirmation(event.target.value)}
@@ -97,11 +97,11 @@ export function ArchivePanel() {
               </Field>
               <Button
                 className="self-start"
-                disabled={confirmation !== data.yearLabel || archive.isPending}
+                disabled={confirmation !== yearSummary.yearLabel || archive.isPending}
                 type="submit"
                 variant="destructive"
               >
-                {archive.isPending ? "Archivage…" : `Archiver ${data.yearLabel}`}
+                {archive.isPending ? "Archivage…" : `Archiver ${yearSummary.yearLabel}`}
               </Button>
             </form>
           </Section>

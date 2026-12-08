@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { addDays, mondayOf } from "@/shared/calendar/iso-date";
 import { LessonRow } from "@/web/features/lessons";
-import { formatShortDay } from "@/web/lib/format";
+import { formatCountOf, formatShortDay } from "@/web/lib/format";
 import { matchesText } from "@/web/lib/matches-text";
 import { Panel } from "@/web/lib/screen/panel";
 import { SearchInput } from "@/web/lib/controls/search-input";
@@ -88,7 +88,7 @@ export function TeamLessonsPanel({ week, onWeekChange }: TeamLessonsPanelProps) 
         <ErrorState error={lessons.error} onRetry={() => void lessons.refetch()} />
       )}
       {lessons.data && (
-        <Section isFlush title={`${shown.length} séance${shown.length > 1 ? "s" : ""}`}>
+        <Section isFlush title={formatCountOf(shown.length, "séance")}>
           {shown.length === 0 && (
             <p className="px-4 py-3 text-muted-foreground">Aucune séance ne correspond.</p>
           )}

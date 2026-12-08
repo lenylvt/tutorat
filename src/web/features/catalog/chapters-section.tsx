@@ -2,6 +2,7 @@ import { PencilIcon, PlusIcon } from "lucide-react";
 
 import { LEVEL_LABELS, TRACK_LABELS } from "@/shared/levels";
 import { ChapterLink } from "@/web/features/links";
+import { formatCount, formatCountOf } from "@/web/lib/format";
 import { Section } from "@/web/lib/screen/section";
 import { SortableList } from "@/web/lib/controls/sortable-list";
 import { DeleteButton } from "@/web/lib/controls/delete-button";
@@ -12,6 +13,7 @@ import { ActiveSwitch } from "./active-switch";
 import { useChapterMutations } from "./catalog-mutations";
 import type { Catalog } from "./catalog-queries";
 import { ChapterDialog } from "./chapter-dialog";
+import type { ProgrammeLevel } from "./programmes-search";
 
 type Chapter = Catalog["chapters"][number];
 
@@ -19,15 +21,11 @@ type ChaptersSectionProps = {
   subject: Catalog["subjects"][number];
   /** The chapters of this subject at this level, already searched. */
   chapters: Array<Chapter>;
-  level: "2nde" | "1re" | "tle";
+  level: ProgrammeLevel;
   canEdit: boolean;
   /** Off while a search is on: dragging a filtered list would reorder chapters out of sight. */
   canReorder: boolean;
 };
-
-function plural(count: number, word: string) {
-  return `${count} ${word}${count > 1 ? "s" : ""}`;
-}
 
 /** The chapters of one subject at one level, in the order students see them. */
 export function ChaptersSection({
@@ -61,7 +59,8 @@ export function ChaptersSection({
             <ChapterLink id={chapter.id} title={chapter.title} />
           )}
           <span className="text-muted-foreground text-sm tabular-nums">
-            {plural(chapter.tutorCount, "tuteur")} · {plural(chapter.requestCount, "demande")}
+            {formatCountOf(chapter.tutorCount, "tuteur")} ·{" "}
+            {formatCountOf(chapter.requestCount, "demande")}
             {chapter.track && ` · ${TRACK_LABELS[chapter.track]}`}
           </span>
         </div>
@@ -123,7 +122,7 @@ export function ChaptersSection({
           />
         )
       }
-      description={`${plural(chapters.length, "chapitre")}${withoutTutor > 0 ? ` · ${withoutTutor} sans tuteur` : ""}`}
+      description={`${formatCountOf(chapters.length, "chapitre")}${withoutTutor > 0 ? ` · ${formatCount(withoutTutor)} sans tuteur` : ""}`}
       isFlush
       title={subject.name}
     >

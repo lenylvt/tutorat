@@ -25,8 +25,8 @@ export function CalendarPage({ tab = "annees", onTabChange }: CalendarPageProps)
   const calendar = useQuery(teamCalendarQuery);
   const canEdit = canAdminister(useViewer().roles);
   const { createYear } = useCalendarMutations();
-  const data = calendar.data;
-  const currentYear = data?.years.find((year) => year.isCurrent);
+  const schoolCalendar = calendar.data;
+  const currentYear = schoolCalendar?.years.find((year) => year.isCurrent);
 
   return (
     <Page
@@ -54,26 +54,31 @@ export function CalendarPage({ tab = "annees", onTabChange }: CalendarPageProps)
       {calendar.isError && (
         <ErrorState error={calendar.error} onRetry={() => void calendar.refetch()} />
       )}
-      {data && (
+      {schoolCalendar && (
         <>
           <PageTabs
             onChange={onTabChange}
             tabs={[
-              { value: "annees", label: "Années", count: data.years.length },
+              { value: "annees", label: "Années", count: schoolCalendar.years.length },
               {
                 value: "vacances",
                 label: "Vacances",
-                count: data.holidays.filter((holiday) => holiday.schoolYearId === currentYear?.id)
-                  .length,
+                count: schoolCalendar.holidays.filter(
+                  (holiday) => holiday.schoolYearId === currentYear?.id,
+                ).length,
               },
               { value: "horaires", label: "Horaires" },
             ]}
             value={tab}
           />
-          {tab === "annees" && <YearsSection canEdit={canEdit} years={data.years} />}
+          {tab === "annees" && <YearsSection canEdit={canEdit} years={schoolCalendar.years} />}
           {tab === "vacances" &&
             (currentYear ? (
-              <HolidaysSection canEdit={canEdit} holidays={data.holidays} year={currentYear} />
+              <HolidaysSection
+                canEdit={canEdit}
+                holidays={schoolCalendar.holidays}
+                year={currentYear}
+              />
             ) : (
               <EmptyState
                 action={
@@ -86,7 +91,9 @@ export function CalendarPage({ tab = "annees", onTabChange }: CalendarPageProps)
                 title="Aucune année en cours"
               />
             ))}
-          {tab === "horaires" && <BellScheduleSection canEdit={canEdit} periods={data.periods} />}
+          {tab === "horaires" && (
+            <BellScheduleSection canEdit={canEdit} periods={schoolCalendar.periods} />
+          )}
         </>
       )}
     </Page>

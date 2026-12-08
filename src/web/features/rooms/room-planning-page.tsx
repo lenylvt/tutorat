@@ -3,7 +3,7 @@ import { CalendarOffIcon, ChevronLeftIcon, ChevronRightIcon, DoorOpenIcon } from
 import { useState } from "react";
 
 import { addDays } from "@/shared/calendar/iso-date";
-import { formatShortDay } from "@/web/lib/format";
+import { formatCount, formatCountOf, formatShortDay } from "@/web/lib/format";
 import { Page } from "@/web/lib/screen/page";
 import { PageTabs } from "@/web/lib/screen/page-tabs";
 import { EmptyState, ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
@@ -15,34 +15,11 @@ import { Input } from "@/web/lib/ui/input";
 import { MoveDialog } from "./move-dialog";
 import { PlanningGrid } from "./planning-grid";
 import type { PlanningSearch } from "./planning-search";
+import { countFullRooms } from "./room-load";
 import { roomPlanningQuery } from "./room-queries";
 import type { RoomPlanning } from "./room-queries";
+import { sortRooms } from "./sort-rooms";
 import { useMoveLesson } from "./use-move-lesson";
-
-const nameOrder = new Intl.Collator("fr", { numeric: true });
-
-function seatsIn(lessons: RoomPlanning["lessons"]) {
-  return lessons.reduce(
-    (total, lesson) => total + lesson.students.filter((student) => !student.isCancelled).length + 1,
-    0,
-  );
-}
-
-/** Rooms with too many people on at least one period of the day. */
-function countFullRooms(planning: RoomPlanning) {
-  return planning.rooms.filter((room) =>
-    planning.periods.some((period) => {
-      const here = planning.lessons.filter(
-        (lesson) =>
-          lesson.roomId === room.id &&
-          lesson.periodNumber <= period.number &&
-          period.number < lesson.periodNumber + lesson.periodCount,
-      );
-
-      return seatsIn(here) > room.capacity;
-    }),
-  ).length;
-}
 
 type RoomPlanningPageProps = {
   search: PlanningSearch;
@@ -57,24 +34,21 @@ export function RoomPlanningPage({ search, onSearchChange }: RoomPlanningPagePro
   const planning = useQuery(roomPlanningQuery(date));
   const move = useMoveLesson(date);
   const [opened, setOpened] = useState<RoomPlanning["lessons"][number] | null>(null);
-  const data = planning.data;
+  const day = planning.data;
 
-  const sortedRooms = (data?.rooms ?? []).toSorted(
-    (left, right) =>
-      Number(right.isDefault) - Number(left.isDefault) || nameOrder.compare(left.name, right.name),
-  );
+  const sortedRooms = sortRooms(day?.rooms ?? []);
 
   // The default room always shows: it is where new lessons land first.
   const usedRooms = sortedRooms.filter(
-    (room) => room.isDefault || data?.lessons.some((lesson) => lesson.roomId === room.id),
+    (room) => room.isDefault || day?.lessons.some((lesson) => lesson.roomId === room.id),
   );
 
   const unplaced =
-    data?.lessons.filter(
-      (lesson) => lesson.roomId === null || !data.rooms.some((room) => room.id === lesson.roomId),
+    day?.lessons.filter(
+      (lesson) => lesson.roomId === null || !day.rooms.some((room) => room.id === lesson.roomId),
     ).length ?? 0;
 
-  const fullRooms = data ? countFullRooms(data) : 0;
+  const fullRooms = day ? countFullRooms(day) : 0;
   const setDate = (next: string) => onSearchChange({ ...search, date: next });
 
   return (
@@ -116,16 +90,16 @@ export function RoomPlanningPage({ search, onSearchChange }: RoomPlanningPagePro
     >
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium first-letter:uppercase">{formatShortDay(date)}</span>
-        {data?.week && <Badge variant="outline">Semaine {data.week}</Badge>}
-        {data && data.periods.length > 0 && (
+        {day?.week && <Badge variant="outline">Semaine {day.week}</Badge>}
+        {day && day.periods.length > 0 && (
           <span className="text-muted-foreground text-sm tabular-nums">
-            {data.lessons.length} séance{data.lessons.length > 1 ? "s" : ""}
+            {formatCountOf(day.lessons.length, "séance")}
           </span>
         )}
-        {unplaced > 0 && <Badge variant="warning">{unplaced} à placer</Badge>}
+        {unplaced > 0 && <Badge variant="warning">{formatCount(unplaced)} à placer</Badge>}
         {fullRooms > 0 && (
           <Badge variant="warning">
-            {fullRooms} salle{fullRooms > 1 ? "s" : ""} trop pleine{fullRooms > 1 ? "s" : ""}
+            {formatCountOf(fullRooms, "salle trop pleine", "salles trop pleines")}
           </Badge>
         )}
       </div>
@@ -133,14 +107,14 @@ export function RoomPlanningPage({ search, onSearchChange }: RoomPlanningPagePro
       {planning.isError && (
         <ErrorState error={planning.error} onRetry={() => void planning.refetch()} />
       )}
-      {data && data.periods.length === 0 && (
+      {day && day.periods.length === 0 && (
         <EmptyState
           description="Pas d’heure de cours ce jour-là. Choisissez un autre jour, ou complétez les horaires dans Calendrier."
           icon={CalendarOffIcon}
           title="Pas de cours"
         />
       )}
-      {data && data.periods.length > 0 && (
+      {day && day.periods.length > 0 && (
         <>
           <PageTabs
             onChange={(onglet) => onSearchChange({ ...search, onglet })}
@@ -160,7 +134,7 @@ export function RoomPlanningPage({ search, onSearchChange }: RoomPlanningPagePro
             <PlanningGrid
               onDrop={(placement) => move.mutate(placement)}
               onOpen={setOpened}
-              planning={data}
+              planning={day}
               rooms={tab === "occupees" ? usedRooms : sortedRooms}
             />
           )}
@@ -168,7 +142,7 @@ export function RoomPlanningPage({ search, onSearchChange }: RoomPlanningPagePro
             lesson={opened}
             onClose={() => setOpened(null)}
             onMove={(placement) => move.mutate(placement)}
-            planning={data}
+            planning={day}
           />
         </>
       )}
