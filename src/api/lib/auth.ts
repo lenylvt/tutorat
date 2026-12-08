@@ -48,8 +48,14 @@ export function createAuth({ env, db, baseURL, collector }: AuthOptions) {
       provider: "sqlite",
       schema: { user: users, session: sessions, account: accounts, verification: verifications },
     }),
-    // A year, renewed at each visit: students sign in once on their phone.
-    session: { expiresIn: YEAR_IN_SECONDS, updateAge: 60 * 60 * 24 },
+    // A year, renewed at each visit: students sign in once on their phone. The signed cookie
+    // cache spares the session lookups of a page's burst of requests; a revoked session lasts
+    // at most its minute (roles and suspensions are read from D1 at every request anyway).
+    session: {
+      expiresIn: YEAR_IN_SECONDS,
+      updateAge: 60 * 60 * 24,
+      cookieCache: { enabled: true, maxAge: 60 },
+    },
     advanced: { cookiePrefix: "tutorat" },
     hooks: {
       // The access list applies to Better Auth's own endpoint too, not only to /api/session.

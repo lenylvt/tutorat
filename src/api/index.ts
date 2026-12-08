@@ -37,17 +37,37 @@ app.use("/api/*", async (c, next) => {
 
   await ensureSeeded(db);
 
-  if (!c.req.path.startsWith("/api/auth/")) {
-    const session = await authFor(c).api.getSession({ headers: c.req.raw.headers });
+  if (c.req.path.startsWith("/api/auth/")) {
+    await next();
 
-    if (session) {
-      c.set("viewer", await loadViewer(db, session.user.id));
+    return;
+  }
 
-      c.set("impersonatedBy", session.session.impersonatedBy ?? null);
-    }
+  const { headers, response: session } = await authFor(c).api.getSession({
+    headers: c.req.raw.headers,
+    returnHeaders: true,
+  });
+
+  if (session) {
+    c.set("viewer", await loadViewer(db, session.user.id));
+
+    c.set("impersonatedBy", session.session.impersonatedBy ?? null);
   }
 
   await next();
+
+  // The session cookie cache, refreshed once its minute is up: without it every request would
+  // look the session up in D1 again.
+  const cookies = headers.getSetCookie();
+
+  if (cookies.length > 0) {
+    // A copy: some responses (a proxied fetch, a redirect) have read-only headers.
+    c.res = new Response(c.res.body, c.res);
+
+    for (const cookie of cookies) {
+      c.res.headers.append("Set-Cookie", cookie);
+    }
+  }
 });
 
 app.on(["GET", "POST"], "/api/auth/*", async (c) => authFor(c).handler(c.req.raw));
