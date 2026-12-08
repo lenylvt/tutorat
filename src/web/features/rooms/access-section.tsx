@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { XIcon } from "lucide-react";
 
 import { PersonLink } from "@/web/features/links";
-import { PeopleSearch } from "@/web/features/messages";
+import { PersonCombobox } from "@/web/features/messages";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
 import { Section } from "@/web/lib/screen/section";
@@ -55,7 +55,7 @@ export function AccessSection({
 
   return (
     <Section
-      description="Seuls ces tuteurs peuvent proposer cette salle."
+      hint="Seuls ces tuteurs peuvent proposer cette salle."
       isFlush
       title="Tuteurs autorisés"
     >
@@ -83,7 +83,7 @@ export function AccessSection({
       ))}
       {canEdit && (
         <div className="px-4 py-3">
-          <PeopleSearch
+          <PersonCombobox
             label="Ajouter un tuteur"
             onPick={(person) => {
               if (!access.some((tutor) => tutor.id === person.id)) {

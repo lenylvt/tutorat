@@ -4,6 +4,6 @@ export { ConversationRow } from "./conversation-row";
 
 export { MessagesPage } from "./messages-page";
 
-export { PeopleSearch } from "./people-search";
+export { PersonCombobox } from "./person-combobox";
 
-export type { FoundPerson } from "./people-search";
+export type { FoundPerson } from "./person-combobox";

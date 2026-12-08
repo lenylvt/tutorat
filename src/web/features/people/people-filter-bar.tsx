@@ -1,5 +1,6 @@
 import { LEVEL_LABELS, TRACK_LABELS, hasTrack } from "@/shared/levels";
 import { useSchool } from "@/web/features/session";
+import { ChoiceCombobox } from "@/web/lib/controls/choice-combobox";
 import { ChoiceSelect } from "@/web/lib/controls/choice-select";
 import { FILTER_SELECT_CLASS } from "@/web/lib/controls/filter-select-class";
 import { SearchInput } from "@/web/lib/controls/search-input";
@@ -80,7 +81,7 @@ export function PeopleFilterBar({ filters, onChange }: PeopleFilterBarProps) {
         />
       )}
       {shown.includes("classId") && (
-        <ChoiceSelect
+        <ChoiceCombobox
           ariaLabel="Classe"
           className={FILTER_SELECT_CLASS}
           onChange={(classId) => onChange({ classId: classId === ALL ? undefined : classId })}
@@ -90,7 +91,7 @@ export function PeopleFilterBar({ filters, onChange }: PeopleFilterBarProps) {
         />
       )}
       {shown.includes("subjectId") && (
-        <ChoiceSelect
+        <ChoiceCombobox
           ariaLabel="Matière"
           className={FILTER_SELECT_CLASS}
           onChange={(subjectId) =>

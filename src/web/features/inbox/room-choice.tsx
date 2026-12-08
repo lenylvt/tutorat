@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
-import { ChoiceSelect } from "@/web/lib/controls/choice-select";
+import { ChoiceCombobox } from "@/web/lib/controls/choice-combobox";
 import { Field, FieldDescription, FieldLabel } from "@/web/lib/ui/field";
 
 type RoomChoiceProps = {
@@ -41,7 +41,7 @@ export function RoomChoice({ slot, periodCount, students, value, onChange }: Roo
   return (
     <Field>
       <FieldLabel>Salle</FieldLabel>
-      <ChoiceSelect
+      <ChoiceCombobox
         ariaLabel="Salle"
         onChange={(next) => onChange(next === DEFAULT_ROOM ? null : next)}
         options={[

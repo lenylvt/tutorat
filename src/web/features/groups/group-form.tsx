@@ -6,11 +6,11 @@ import { useState } from "react";
 import type { z } from "zod";
 
 import { groupSchema } from "@/shared/groups";
-import { PeopleSearch } from "@/web/features/messages";
+import { PersonCombobox } from "@/web/features/messages";
 import { useSchool } from "@/web/features/session";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
-import { ChoiceSelect } from "@/web/lib/controls/choice-select";
+import { ChoiceCombobox } from "@/web/lib/controls/choice-combobox";
 import { toastError, toastSuccess } from "@/web/lib/toast-error";
 import { Button } from "@/web/lib/ui/button";
 import { Checkbox } from "@/web/lib/ui/checkbox";
@@ -105,7 +105,7 @@ export function GroupForm({ groupId, initial, initialStudents = [] }: GroupFormP
           return (
             <Field invalid={message !== undefined}>
               <FieldLabel>Matière</FieldLabel>
-              <ChoiceSelect
+              <ChoiceCombobox
                 ariaLabel="Matière"
                 onChange={(subjectId) => {
                   field.handleChange(subjectId);
@@ -203,7 +203,7 @@ export function GroupForm({ groupId, initial, initialStudents = [] }: GroupFormP
             ))}
           </ul>
         )}
-        <PeopleSearch
+        <PersonCombobox
           label="Inviter un élève"
           onPick={(person) =>
             setStudents((current) =>

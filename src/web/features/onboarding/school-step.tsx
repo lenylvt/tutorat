@@ -3,7 +3,7 @@ import { useForm } from "@tanstack/react-form";
 import { LEVEL_LABELS, TRACK_LABELS, hasTrack } from "@/shared/levels";
 import { schoolProfileSchema } from "@/shared/me";
 import { useSchool, useSession, useViewer } from "@/web/features/session";
-import { ChoiceSelect } from "@/web/lib/controls/choice-select";
+import { ChoiceCombobox } from "@/web/lib/controls/choice-combobox";
 import { Segmented } from "@/web/lib/controls/segmented";
 import { Button } from "@/web/lib/ui/button";
 import { CardPanel } from "@/web/lib/ui/card";
@@ -132,7 +132,7 @@ export function SchoolStep({ onDone }: { onDone: () => void }) {
                 return (
                   <Field invalid={message !== undefined}>
                     <FieldLabel>Classe</FieldLabel>
-                    <ChoiceSelect
+                    <ChoiceCombobox
                       ariaLabel="Classe"
                       onChange={(classId) => {
                         field.handleChange(classId);

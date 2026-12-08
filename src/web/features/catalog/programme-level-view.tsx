@@ -1,4 +1,4 @@
-import { ChoiceSelect } from "@/web/lib/controls/choice-select";
+import { ChoiceCombobox } from "@/web/lib/controls/choice-combobox";
 import { FILTER_SELECT_CLASS } from "@/web/lib/controls/filter-select-class";
 import { SearchInput } from "@/web/lib/controls/search-input";
 import { matchesText } from "@/web/lib/matches-text";
@@ -58,7 +58,7 @@ export function ProgrammeLevelView({
           onChange={(q) => onSearchChange({ ...search, q: q === "" ? undefined : q })}
           value={text}
         />
-        <ChoiceSelect
+        <ChoiceCombobox
           ariaLabel="Matière"
           className={FILTER_SELECT_CLASS}
           onChange={(matiere) =>

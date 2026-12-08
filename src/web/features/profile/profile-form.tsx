@@ -6,7 +6,7 @@ import { profileSchema } from "@/shared/me";
 import { sessionQuery, useSchool, useViewer } from "@/web/features/session";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
-import { ChoiceSelect } from "@/web/lib/controls/choice-select";
+import { ChoiceCombobox } from "@/web/lib/controls/choice-combobox";
 import { toastError, toastSuccess } from "@/web/lib/toast-error";
 import { Button } from "@/web/lib/ui/button";
 import { Field, FieldError, FieldLabel } from "@/web/lib/ui/field";
@@ -84,7 +84,7 @@ export function ProfileForm() {
           {(field) => (
             <Field>
               <FieldLabel>Classe</FieldLabel>
-              <ChoiceSelect
+              <ChoiceCombobox
                 ariaLabel="Classe"
                 onChange={field.handleChange}
                 options={school.classes

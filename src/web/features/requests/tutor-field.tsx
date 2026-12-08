@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { useSession } from "@/web/features/session";
-import { ChoiceSelect } from "@/web/lib/controls/choice-select";
+import { ChoiceCombobox } from "@/web/lib/controls/choice-combobox";
 import { Field, FieldDescription, FieldLabel } from "@/web/lib/ui/field";
 
 import { chapterTutorsQuery } from "./request-queries";
@@ -26,14 +26,15 @@ export function TutorField({ chapterId, value, onChange }: TutorFieldProps) {
   return (
     <Field>
       <FieldLabel>Tuteur (facultatif)</FieldLabel>
-      <ChoiceSelect
+      <ChoiceCombobox
         ariaLabel="Tuteur"
         onChange={(next) => onChange(next === ANY_TUTOR ? null : next)}
         options={[
           { value: ANY_TUTOR, label: "N’importe quel tuteur" },
           ...tutors.data.map((tutor) => ({
             value: tutor.id,
-            label: tutor.hasMet ? `${tutor.name} · déjà vu` : tutor.name,
+            label: tutor.name,
+            hint: tutor.hasMet ? "Déjà vu en séance" : undefined,
           })),
         ]}
         placeholder="N’importe quel tuteur"

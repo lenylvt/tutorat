@@ -3,6 +3,7 @@ import { useState } from "react";
 import { formatClock } from "@/shared/calendar/format-day";
 
 import { LessonLink } from "@/web/features/links";
+import { ChoiceCombobox } from "@/web/lib/controls/choice-combobox";
 import { ChoiceSelect } from "@/web/lib/controls/choice-select";
 import { Button } from "@/web/lib/ui/button";
 import {
@@ -62,7 +63,8 @@ export function MoveDialog({ lesson, planning, onClose, onMove }: MoveDialogProp
         <DialogPanel className="flex flex-col gap-4">
           <Field>
             <FieldLabel>Salle</FieldLabel>
-            <ChoiceSelect
+            <ChoiceCombobox
+              ariaLabel="Salle"
               onChange={setRoomId}
               options={planning.rooms.map((room) => ({
                 value: room.id,

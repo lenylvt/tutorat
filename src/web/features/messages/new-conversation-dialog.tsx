@@ -21,8 +21,8 @@ import { Field, FieldLabel } from "@/web/lib/ui/field";
 import { Spinner } from "@/web/lib/ui/spinner";
 import { Textarea } from "@/web/lib/ui/textarea";
 
-import { PeopleSearch } from "./people-search";
-import type { FoundPerson } from "./people-search";
+import { PersonCombobox } from "./person-combobox";
+import type { FoundPerson } from "./person-combobox";
 
 /** A direct chat opens at once with someone already met; otherwise it sends a chat request. */
 export function NewConversationDialog() {
@@ -97,7 +97,7 @@ export function NewConversationDialog() {
               />
             </Field>
           ) : (
-            <PeopleSearch onPick={(person) => open.mutate(person)} />
+            <PersonCombobox onPick={(person) => open.mutate(person)} />
           )}
         </DialogPanel>
         {needsRequest && (
