@@ -1,5 +1,6 @@
-import { and, count, desc, eq, gte, lte } from "drizzle-orm";
+import { and, count, desc, eq, gte, isNull, lte } from "drizzle-orm";
 import { Hono } from "hono";
+import { z } from "zod";
 
 import { addDays, mondayOf } from "../../../shared/calendar/iso-date";
 import { parisDate } from "../../../shared/calendar/paris-time";
@@ -14,11 +15,16 @@ import {
   users,
 } from "../../../shared/db/schema";
 import type { AppEnv } from "../../lib/app-env";
+import { inList } from "../../lib/in-list";
 import { requireTeam } from "../../lib/require-team";
 import { loadSchoolCalendar } from "../../lib/schedule/school-calendar";
 import { getSettings } from "../../lib/settings";
+import { validate } from "../../lib/validate";
 import { loadLessonCards } from "../lessons/lesson-cards";
 import { loadOpenAlerts } from "./open-alerts";
+
+// The dashboard lists at most 50 alerts, so "Tout traiter" never sends more.
+const resolveAlertsSchema = z.object({ ids: z.array(z.string().min(1)).min(1).max(50) });
 
 export const teamDashboardRoutes = new Hono<AppEnv>()
   .get("/", async (c) => {
@@ -106,14 +112,14 @@ export const teamDashboardRoutes = new Hono<AppEnv>()
           ?.total ?? 0,
     });
   })
-  .post("/alerts/:id/resolve", async (c) => {
+  .post("/alerts/resolve", validate("json", resolveAlertsSchema), async (c) => {
     requireTeam(c);
 
     await c
       .get("db")
       .update(alerts)
       .set({ resolvedAt: new Date() })
-      .where(eq(alerts.id, c.req.param("id")));
+      .where(and(inList(alerts.id, c.req.valid("json").ids), isNull(alerts.resolvedAt)));
 
     return c.body(null, 204);
   });

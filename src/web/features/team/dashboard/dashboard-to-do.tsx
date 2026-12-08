@@ -5,8 +5,20 @@ import { formatAgo } from "@/web/lib/format";
 import { Section } from "@/web/lib/screen/section";
 import { Button } from "@/web/lib/ui/button";
 
+import { AlertGroup } from "./alert-group";
+import type { AlertKind } from "./alert-kind";
 import { AlertRow } from "./alert-row";
 import type { Dashboard } from "./dashboard-query";
+
+function groupByKind(alerts: Dashboard["alerts"]) {
+  const groups = new Map<AlertKind, Dashboard["alerts"]>();
+
+  for (const alert of alerts) {
+    groups.set(alert.kind, [...(groups.get(alert.kind) ?? []), alert]);
+  }
+
+  return [...groups];
+}
 
 /** What the team must handle: the open alerts and the requests still without a tutor. */
 export function DashboardToDo({ overview }: { overview: Dashboard }) {
@@ -16,9 +28,15 @@ export function DashboardToDo({ overview }: { overview: Dashboard }) {
         {overview.alerts.length === 0 && (
           <p className="px-4 py-3 text-muted-foreground">Rien à traiter.</p>
         )}
-        {overview.alerts.map((alert) => (
-          <AlertRow alert={alert} key={alert.id} />
-        ))}
+        {groupByKind(overview.alerts).map(([kind, alerts]) => {
+          const [only] = alerts;
+
+          return alerts.length === 1 && only ? (
+            <AlertRow alert={only} key={only.id} />
+          ) : (
+            <AlertGroup alerts={alerts} key={kind} kind={kind} />
+          );
+        })}
       </Section>
       <Section
         action={
