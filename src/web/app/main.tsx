@@ -7,6 +7,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { captureInstallPrompt } from "../features/onboarding/install-prompt";
+import { listenForOpenLink } from "../features/push/listen-for-open-link";
 import { applySystemTheme } from "../lib/theme";
 import { ToastProvider } from "../lib/ui/toast";
 import { routeTree } from "../route-tree.gen";
@@ -17,6 +18,8 @@ captureInstallPrompt();
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
 const router = createRouter({ routeTree, context: { queryClient } });
+
+listenForOpenLink((href) => void router.navigate({ href }));
 
 declare module "@tanstack/react-router" {
   interface Register {

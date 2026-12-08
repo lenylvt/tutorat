@@ -193,8 +193,28 @@ export const meRoutes = new Hono<AppEnv>()
 
     return c.body(null, 204);
   })
-  // Read by the service worker when a payload-less push wakes it; the unread count goes on the
-  // home-screen icon, which the app can only update while it is open.
+  // Tapping a notification on the phone reads it, as opening it from the bell does.
+  .post("/notifications/:id/read", async (c) => {
+    const viewer = requireViewer(c);
+
+    await c
+      .get("db")
+      .update(notifications)
+      .set({ readAt: new Date() })
+      .where(
+        and(
+          eq(notifications.id, c.req.param("id")),
+          eq(notifications.userId, viewer.id),
+          isNull(notifications.readAt),
+        ),
+      );
+
+    inBackground(c, publishLive(c.env, [viewer.id], ["notifications"]));
+
+    return c.body(null, 204);
+  })
+  // For a push sent without content (before pushes carried their notification): the service
+  // worker reads the newest one, and the unread count goes on the home-screen icon.
   .get("/notifications/latest", async (c) => {
     const viewer = requireViewer(c);
     const db = c.get("db");

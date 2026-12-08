@@ -64,20 +64,33 @@ self.addEventListener("push", (event) => {
   event.waitUntil(notification ? show(notification) : showLatest());
 });
 
+async function openLink(link) {
+  const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+
+  const open = windows.find((client) => new URL(client.url).origin === self.location.origin);
+
+  if (open) {
+    // The open app moves inside itself: navigate() would reload it, and it rejects for a page
+    // this worker does not control.
+    open.postMessage({ type: "open-link", link });
+
+    return open.focus();
+  }
+
+  return self.clients.openWindow(new URL(link, self.location.origin).href);
+}
+
+async function markRead(id) {
+  await fetch(`/api/me/notifications/${encodeURIComponent(id)}/read`, {
+    method: "POST",
+    credentials: "include",
+  });
+}
+
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
 
-  const link = new URL(event.notification.data?.link ?? "/accueil", self.location.origin).href;
+  const { id, link = "/accueil" } = event.notification.data ?? {};
 
-  event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
-      const open = windows.find((client) => new URL(client.url).origin === self.location.origin);
-
-      if (open) {
-        return open.navigate(link).then((client) => (client ?? open).focus());
-      }
-
-      return self.clients.openWindow(link);
-    }),
-  );
+  event.waitUntil(Promise.all([openLink(link), id ? markRead(id) : undefined]));
 });
