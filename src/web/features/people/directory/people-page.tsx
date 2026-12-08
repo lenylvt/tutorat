@@ -10,6 +10,7 @@ import { VirtualRows } from "@/web/lib/screen/virtual-rows";
 import { Button } from "@/web/lib/ui/button";
 
 import { BulkActions } from "./bulk-actions";
+import { ExportPeopleButton } from "./export-people-button";
 import { PeopleFilterBar } from "./people-filter-bar";
 import type { PEOPLE_TABS } from "./people-filters";
 import type { PeopleFilters } from "./people-filters";
@@ -101,15 +102,20 @@ export function PeoplePage({ filters, onFiltersChange }: PeoplePageProps) {
         <Section
           action={
             shown.length > 0 && (
-              <Button
-                onClick={() =>
-                  setSelected(isAllSelected ? new Set() : new Set(shown.map((person) => person.id)))
-                }
-                size="sm"
-                variant="ghost"
-              >
-                {isAllSelected ? "Tout désélectionner" : "Tout sélectionner"}
-              </Button>
+              <div className="flex flex-wrap gap-1">
+                <ExportPeopleButton people={shown} />
+                <Button
+                  onClick={() =>
+                    setSelected(
+                      isAllSelected ? new Set() : new Set(shown.map((person) => person.id)),
+                    )
+                  }
+                  size="sm"
+                  variant="ghost"
+                >
+                  {isAllSelected ? "Tout désélectionner" : "Tout sélectionner"}
+                </Button>
+              </div>
             )
           }
           isFlush
