@@ -5,11 +5,17 @@ import { call } from "@/web/lib/api-call";
 
 const lists = api.api.team.lists;
 
+async function fetchTeamLessons(from: string, to: string) {
+  return call(lists.lessons.$get({ query: { from, to } }));
+}
+
 export const teamLessonsQuery = (from: string, to: string) =>
   queryOptions({
     queryKey: ["team", "lessons", from, to],
-    queryFn: async () => call(lists.lessons.$get({ query: { from, to } })),
+    queryFn: async () => fetchTeamLessons(from, to),
   });
+
+export type TeamLesson = Awaited<ReturnType<typeof fetchTeamLessons>>[number];
 
 export const teamRequestsQuery = (status: "open" | "accepted" | "cancelled" | undefined) =>
   queryOptions({

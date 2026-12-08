@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon } from "@/web/lib/icons";
 import { useState } from "react";
 
 import { addDays, mondayOf } from "@/shared/calendar/iso-date";
@@ -15,6 +15,7 @@ import { todayInParis } from "@/web/lib/today";
 import { Button } from "@/web/lib/ui/button";
 import { VirtualRows } from "@/web/lib/screen/virtual-rows";
 
+import { ExportLessonsButton } from "./export-lessons-button";
 import { teamLessonsQuery } from "./team-queries";
 
 const STATUSES = [
@@ -94,7 +95,11 @@ export function TeamLessonsPanel({ week, onWeekChange }: TeamLessonsPanelProps) 
         <ErrorState error={lessons.error} onRetry={() => void lessons.refetch()} />
       )}
       {lessons.data && (
-        <Section isFlush title={formatCountOf(shown.length, "séance")}>
+        <Section
+          action={<ExportLessonsButton lessons={shown} monday={monday} />}
+          isFlush
+          title={formatCountOf(shown.length, "séance")}
+        >
           {shown.length === 0 && (
             <p className="px-4 py-3 text-muted-foreground">Aucune séance ne correspond.</p>
           )}
