@@ -7,7 +7,7 @@ Peer tutoring for one lycée: students ask for help on a chapter, tutors offer l
 ```bash
 vp install
 cp .dev.vars.example .dev.vars   # then fill in the secrets
-vpx wrangler d1 migrations apply tutorat-db --local
+vpx wrangler d1 migrations apply tutorat-db-eu --local
 vp dev
 ```
 
@@ -18,7 +18,7 @@ In dev (`DEV_SHOW_MAGIC_LINK=true`) the login screen shows the magic link, and t
 - `vp dev`: UI and API together on the Workers runtime.
 - `vp build`, `vp check`, `vp test`.
 - `vp run typegen`: regenerate `worker-configuration.d.ts` after a `wrangler.jsonc` change.
-- `vpx drizzle-kit generate`: write a migration after a schema change, then `vpx wrangler d1 migrations apply tutorat-db --local` (or `--remote`).
+- `vpx drizzle-kit generate`: write a migration after a schema change, then `vpx wrangler d1 migrations apply tutorat-db-eu --local` (or `--remote`).
 
 ## Project structure
 
@@ -39,4 +39,4 @@ See `.dev.vars.example`. Production secrets go in with `vpx wrangler secret put 
 vp build && vpx wrangler deploy
 ```
 
-Production runs at https://tutorat.lenylvt.cc. After a schema change, apply the migrations first: `vpx wrangler d1 migrations apply tutorat-db --remote`. Secrets are set with `vpx wrangler secret put <NAME>` (see `.dev.vars.example`; never `DEV_SHOW_MAGIC_LINK`). E-mails leave from `tutorat@lenylvt.cc` through Cloudflare Email Service. The reference data (programmes, classes, bell schedule) seeds itself on the first request.
+Production runs at https://tutorat.lenylvt.cc. After a schema change, apply the migrations first: `vpx wrangler d1 migrations apply tutorat-db-eu --remote`. Secrets are set with `vpx wrangler secret put <NAME>` (see `.dev.vars.example`; never `DEV_SHOW_MAGIC_LINK`). E-mails leave from `tutorat@lenylvt.cc` through Cloudflare Email Service. The reference data (programmes, classes, bell schedule) seeds itself on the first request.

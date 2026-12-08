@@ -1,4 +1,5 @@
 import type { LiveTopic } from "../../../shared/live";
+import { inEu } from "../../lib/in-eu";
 
 /** Tells each person's open apps which data to re-read. Best effort: a failure is only logged. */
 export async function publishLive(
@@ -10,7 +11,9 @@ export async function publishLive(
 
   const results = await Promise.allSettled(
     recipients.map(async (userId) =>
-      env.LIVE.get(env.LIVE.idFromName(userId)).publish({ topics: [...topics] }),
+      inEu(env.LIVE)
+        .getByName(userId)
+        .publish({ topics: [...topics] }),
     ),
   );
 
@@ -24,9 +27,7 @@ export async function publishLive(
 /** Closes the open apps of people the team just signed out, so none keeps running on its socket. */
 export async function disconnectLive(env: Env, userIds: Iterable<string>) {
   const results = await Promise.allSettled(
-    [...new Set(userIds)].map(async (userId) =>
-      env.LIVE.get(env.LIVE.idFromName(userId)).disconnect(),
-    ),
+    [...new Set(userIds)].map(async (userId) => inEu(env.LIVE).getByName(userId).disconnect()),
   );
 
   for (const result of results) {

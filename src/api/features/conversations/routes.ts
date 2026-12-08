@@ -23,6 +23,7 @@ import { postMessage } from "./post-message";
 import { recentConversationIds } from "./recent-conversation-ids";
 import { loadReactions, setReaction } from "./reactions";
 import { relayToRoom } from "./relay-to-room";
+import { inEu } from "../../lib/in-eu";
 
 const reactionParamSchema = z.object({
   id: z.string().min(1),
@@ -271,7 +272,7 @@ export const conversationRoutes = new Hono<AppEnv>()
       throw new HTTPException(426, { message: "WebSocket attendu." });
     }
 
-    const room = c.env.CONVERSATIONS.get(c.env.CONVERSATIONS.idFromName(access.conversation.id));
+    const room = inEu(c.env.CONVERSATIONS).getByName(access.conversation.id);
     const headers = new Headers(c.req.raw.headers);
 
     // Always set here, so an app cannot pass itself off as someone else; encoded, since a header

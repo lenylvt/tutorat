@@ -36,6 +36,7 @@ import { cancelTodaysLessons } from "./cancel-today";
 import { lessonAsks } from "./lesson-asks";
 import { loadLessonCards } from "./lesson-cards";
 import { inList } from "../../lib/in-list";
+import { inEu } from "../../lib/in-eu";
 
 export const lessonRoutes = new Hono<AppEnv>()
   .get("/mine", validate("query", lessonScopeSchema), async (c) => {
@@ -178,7 +179,7 @@ export const lessonRoutes = new Hono<AppEnv>()
     const db = c.get("db");
 
     // Through the booking desk, so a tutor cannot add a student to a lesson being cancelled.
-    const desk = c.env.BOOKING.get(c.env.BOOKING.idFromName("school"));
+    const desk = inEu(c.env.BOOKING).getByName("school");
 
     const outcome = await desk.cancelLesson(viewer, c.req.param("id"), c.req.valid("json").note);
 
@@ -202,7 +203,7 @@ export const lessonRoutes = new Hono<AppEnv>()
   // "Finalement je viens": a student takes back the seat they cancelled.
   .post("/:id/rejoin", async (c) => {
     const viewer = requireActive(c);
-    const desk = c.env.BOOKING.get(c.env.BOOKING.idFromName("school"));
+    const desk = inEu(c.env.BOOKING).getByName("school");
 
     const outcome = await desk.rejoinLesson(viewer, c.req.param("id"));
 

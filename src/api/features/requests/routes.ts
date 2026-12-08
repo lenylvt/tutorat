@@ -37,6 +37,7 @@ import { notifyMatchingTutors } from "./notify-tutors";
 import { publishLive } from "../live/publish-live";
 import { publishRequestChange } from "./publish-request-change";
 import { findOpenSlots, isRequestableSlot } from "./open-slots";
+import { inEu } from "../../lib/in-eu";
 
 const chapterQuerySchema = z.object({ chapterId: z.string().min(1) });
 
@@ -271,7 +272,7 @@ export const requestRoutes = new Hono<AppEnv>()
     requireTutoring(c);
 
     // Through the school's single booking desk, so concurrent acceptances never double-book.
-    const desk = c.env.BOOKING.get(c.env.BOOKING.idFromName("school"));
+    const desk = inEu(c.env.BOOKING).getByName("school");
 
     const outcome = await desk.accept(viewer, c.req.valid("json"));
 
@@ -286,7 +287,7 @@ export const requestRoutes = new Hono<AppEnv>()
 
     requireTutoring(c);
 
-    const desk = c.env.BOOKING.get(c.env.BOOKING.idFromName("school"));
+    const desk = inEu(c.env.BOOKING).getByName("school");
 
     const outcome = await desk.answerQuestion(viewer, c.req.param("id"));
 

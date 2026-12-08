@@ -4,7 +4,7 @@ Site du lycée qui met en relation des tuteurs (terminales) avec des élèves de
 
 **Principe : aucune pression.** Pas de moyennes, pas de notes, pas d'appel, pas de compteur d'absences, rien d'automatique qui bloque quelqu'un. L'équipe garde simplement l'historique pour savoir ce qui se passe, et agit à la main si besoin.
 
-Nom de travail : `tutorat` (Worker Cloudflare `tutorat`, D1 `tutorat-db`, R2 `tutorat-files`).
+Nom de travail : `tutorat` (Worker Cloudflare `tutorat`, D1 `tutorat-db-eu`, R2 `tutorat-files`, tout en juridiction UE).
 
 ---
 

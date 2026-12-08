@@ -5,6 +5,7 @@ import { lessons } from "../../../shared/db/schema";
 import type { Db } from "../../lib/db";
 import { loadSchoolCalendar } from "../../lib/schedule/school-calendar";
 import type { Viewer } from "../../lib/viewer";
+import { inEu } from "../../lib/in-eu";
 
 /**
  * "Je ne peux pas assurer aujourd’hui": every lesson this tutor still has today, the one under
@@ -39,7 +40,7 @@ export async function cancelTodaysLessons(env: Env, db: Db, viewer: Viewer, note
   });
 
   // The desk takes them one at a time anyway, so no booking slips in between.
-  const desk = env.BOOKING.get(env.BOOKING.idFromName("school"));
+  const desk = inEu(env.BOOKING).getByName("school");
 
   const outcomes = await Promise.all(
     remaining.map(async (lesson) => desk.cancelLesson(viewer, lesson.id, note)),

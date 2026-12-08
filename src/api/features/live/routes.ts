@@ -3,6 +3,7 @@ import { HTTPException } from "hono/http-exception";
 
 import type { AppEnv } from "../../lib/app-env";
 import { requireViewer } from "../../lib/viewer";
+import { inEu } from "../../lib/in-eu";
 
 export const liveRoutes = new Hono<AppEnv>().get("/", async (c) => {
   const viewer = requireViewer(c);
@@ -11,5 +12,5 @@ export const liveRoutes = new Hono<AppEnv>().get("/", async (c) => {
     throw new HTTPException(426, { message: "WebSocket attendu." });
   }
 
-  return c.env.LIVE.get(c.env.LIVE.idFromName(viewer.id)).fetch(c.req.raw);
+  return inEu(c.env.LIVE).getByName(viewer.id).fetch(c.req.raw);
 });
