@@ -11,7 +11,7 @@ import {
 
 import { isTeam } from "@/shared/roles";
 import { BecomeTutorButton, useCanBecomeTutor } from "@/web/features/become-tutor";
-import { inboxQuery } from "@/web/features/inbox";
+import { inboxCount, inboxQuery } from "@/web/features/inbox";
 import { LessonRow, myLessonsQuery } from "@/web/features/lessons";
 import { PushPrompt } from "@/web/features/push";
 import { RequestRow, myRequestsQuery } from "@/web/features/requests";
@@ -97,7 +97,7 @@ function TutorSummary() {
     );
   }
 
-  const count = inbox.data?.length ?? 0;
+  const count = inboxCount(inbox.data);
 
   return (
     <Button

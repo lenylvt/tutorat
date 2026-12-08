@@ -1,6 +1,5 @@
 import { formatShortDay, formatTimeRange } from "@/web/lib/format";
-import { Checkbox } from "@/web/lib/ui/checkbox";
-import { Label } from "@/web/lib/ui/label";
+import { Toggle } from "@/web/lib/ui/toggle";
 
 import type { OpenSlot } from "./request-queries";
 import { slotKey } from "./slot-keys";
@@ -11,7 +10,16 @@ type SlotPickerProps = {
   onChange: (next: Set<string>) => void;
 };
 
-/** Open slots by day, each with how many tutors are free then. */
+const timeFormat = new Intl.DateTimeFormat("fr-FR", {
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: "Europe/Paris",
+});
+
+/**
+ * Open slots by day, each a toggle showing its start time: four weeks of periods fit on a phone
+ * screen, where one checkbox row per period made a list too long to scan.
+ */
 export function SlotPicker({ slots, selected, onChange }: SlotPickerProps) {
   const days = [...new Set(slots.map((slot) => slot.date))];
 
@@ -28,38 +36,46 @@ export function SlotPicker({ slots, selected, onChange }: SlotPickerProps) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      {days.map((day) => (
-        <fieldset className="flex flex-col gap-1" key={day}>
-          <legend className="pb-1 font-medium">{formatShortDay(day)}</legend>
-          {slots
-            .filter((slot) => slot.date === day)
-            .map((slot) => {
-              const key = slotKey(slot);
-              const id = `slot-${key}`;
+    <div className="flex flex-col divide-y rounded-xl border">
+      {days.map((day) => {
+        const daySlots = slots.filter((slot) => slot.date === day);
+        const chosen = daySlots.filter((slot) => selected.has(slotKey(slot))).length;
 
-              return (
-                <Label
-                  className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-normal hover:bg-accent/50"
-                  htmlFor={id}
-                  key={key}
-                >
-                  <Checkbox
-                    checked={selected.has(key)}
-                    id={id}
-                    onCheckedChange={(isOn) => toggle(key, isOn)}
-                  />
-                  <span className="flex-1 tabular-nums">
-                    {formatTimeRange(slot.startsAt, slot.endsAt)}
+        return (
+          <fieldset className="flex flex-col gap-2 px-4 py-3" key={day}>
+            <legend className="contents">
+              <span className="flex items-center justify-between font-medium first-letter:uppercase">
+                {formatShortDay(day)}
+                {chosen > 0 && (
+                  <span className="font-normal text-muted-foreground text-sm tabular-nums">
+                    {chosen} choisi{chosen > 1 ? "s" : ""}
                   </span>
-                  <span className="text-muted-foreground text-sm tabular-nums">
-                    {slot.tutorCount} tuteur{slot.tutorCount > 1 ? "s" : ""}
-                  </span>
-                </Label>
-              );
-            })}
-        </fieldset>
-      ))}
+                )}
+              </span>
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              {daySlots.map((slot) => {
+                const key = slotKey(slot);
+                const tutors = `${slot.tutorCount} tuteur${slot.tutorCount > 1 ? "s" : ""} libre${slot.tutorCount > 1 ? "s" : ""}`;
+
+                return (
+                  <Toggle
+                    aria-label={`${formatShortDay(day)}, ${formatTimeRange(slot.startsAt, slot.endsAt)}, ${tutors}`}
+                    className="tabular-nums data-pressed:border-primary data-pressed:bg-primary data-pressed:text-primary-foreground"
+                    key={key}
+                    onPressedChange={(isOn) => toggle(key, isOn)}
+                    pressed={selected.has(key)}
+                    title={tutors}
+                    variant="outline"
+                  >
+                    {timeFormat.format(new Date(slot.startsAt))}
+                  </Toggle>
+                );
+              })}
+            </div>
+          </fieldset>
+        );
+      })}
     </div>
   );
 }

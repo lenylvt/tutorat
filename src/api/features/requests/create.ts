@@ -81,9 +81,12 @@ export async function createRequest(
     throw new HTTPException(400, { message: "Ce chapitre n’existe plus." });
   }
 
-  const slots = [
-    ...new Map(input.slots.map((slot) => [`${slot.date}:${slot.periodNumber}`, slot])).values(),
-  ];
+  // A question is answered in a chat, whenever a tutor sees it: it has no slot.
+  const isLesson = input.kind === "lesson";
+
+  const slots = isLesson
+    ? [...new Map(input.slots.map((slot) => [`${slot.date}:${slot.periodNumber}`, slot])).values()]
+    : [];
 
   if (!slots.every((slot) => isRequestableSlot(calendar, slot, settings.minRequestDelayHours))) {
     throw new HTTPException(400, {
@@ -100,7 +103,8 @@ export async function createRequest(
   }
 
   const targetTutorId =
-    input.targetTutorId ?? (await findJoinableTutor(db, chapter.id, slots, tutorIds));
+    input.targetTutorId ??
+    (isLesson ? await findJoinableTutor(db, chapter.id, slots, tutorIds) : null);
 
   const now = new Date();
 
@@ -109,6 +113,7 @@ export async function createRequest(
     .values({
       studentId: viewer.id,
       chapterId: chapter.id,
+      kind: input.kind,
       message: input.message === "" ? null : input.message,
       targetTutorId,
       exclusiveUntil: targetTutorId
@@ -122,7 +127,9 @@ export async function createRequest(
     throw new Error("Request not created");
   }
 
-  await db.insert(requestSlots).values(slots.map((slot) => ({ requestId: request.id, ...slot })));
+  if (slots.length > 0) {
+    await db.insert(requestSlots).values(slots.map((slot) => ({ requestId: request.id, ...slot })));
+  }
 
   return { request, onlyTutorId: targetTutorId ?? undefined };
 }

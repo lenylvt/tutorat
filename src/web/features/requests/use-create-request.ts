@@ -32,6 +32,8 @@ export function useCreateRequest() {
         id: temporaryId,
         studentId: "",
         chapterId: request.chapterId,
+        kind: request.kind,
+        conversationId: null,
         message: request.message === "" ? null : request.message,
         targetTutorId: request.targetTutorId,
         exclusiveUntil: null,
@@ -60,10 +62,12 @@ export function useCreateRequest() {
     },
     onSuccess: (_created, request) => {
       toastSuccess(
-        "Demande envoyée",
-        request.targetTutorId
-          ? "Le tuteur choisi est prévenu. Vous serez averti dès qu’il accepte."
-          : "Les tuteurs libres sont prévenus. Vous serez averti dès que l’un d’eux accepte.",
+        request.kind === "chat" ? "Question envoyée" : "Demande envoyée",
+        request.kind === "chat"
+          ? "Les tuteurs du chapitre sont prévenus. La réponse arrivera dans Messages."
+          : request.targetTutorId
+            ? "Le tuteur choisi est prévenu. Vous serez averti dès qu’il accepte."
+            : "Les tuteurs libres sont prévenus. Vous serez averti dès que l’un d’eux accepte.",
       );
     },
     onError: (error, request, context) => {

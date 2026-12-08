@@ -24,8 +24,8 @@ export function useAcceptRequests() {
 
       const previous = queryClient.getQueryData(inboxQuery.queryKey);
 
-      queryClient.setQueryData(inboxQuery.queryKey, (cards) =>
-        withoutRequests(cards, new Set(acceptance.requestIds)),
+      queryClient.setQueryData(inboxQuery.queryKey, (inbox) =>
+        withoutRequests(inbox, new Set(acceptance.requestIds)),
       );
 
       return { previous };
@@ -60,8 +60,8 @@ export function useDeclineRequest() {
 
       const previous = queryClient.getQueryData(inboxQuery.queryKey);
 
-      queryClient.setQueryData(inboxQuery.queryKey, (cards) =>
-        withoutRequests(cards, new Set([requestId])),
+      queryClient.setQueryData(inboxQuery.queryKey, (inbox) =>
+        withoutRequests(inbox, new Set([requestId])),
       );
 
       return { previous };
@@ -75,4 +75,40 @@ export function useDeclineRequest() {
   });
 
   return decline;
+}
+
+/** Taking a question: it leaves the inbox at once, and the chat opens once the server has it. */
+export function useAnswerQuestion() {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  const answer = useMutation({
+    mutationFn: async (requestId: string) =>
+      call(api.api.requests[":id"].answer.$post({ param: { id: requestId } })),
+    onMutate: async (requestId) => {
+      await queryClient.cancelQueries(inboxQuery);
+
+      const previous = queryClient.getQueryData(inboxQuery.queryKey);
+
+      queryClient.setQueryData(inboxQuery.queryKey, (inbox) =>
+        withoutRequests(inbox, new Set([requestId])),
+      );
+
+      return { previous };
+    },
+    onSuccess: ({ conversationId }) => {
+      void navigate({ to: "/messages/$conversationId", params: { conversationId } });
+    },
+    onError: (error, requestId, context) => {
+      queryClient.setQueryData(inboxQuery.queryKey, context?.previous);
+
+      toastError(error, () => answer.mutate(requestId));
+    },
+    onSettled: async () =>
+      queryClient
+        .invalidateQueries({ queryKey: ["requests"] })
+        .then(async () => queryClient.invalidateQueries({ queryKey: ["conversations"] })),
+  });
+
+  return answer;
 }

@@ -20,7 +20,8 @@ import type { Viewer } from "../../lib/viewer";
 import { isVisibleTo } from "./request-visibility";
 
 /**
- * The tutor's inbox: one card per chapter and slot, holding every request that fits it,
+ * The tutor's inbox. Questions come one by one, oldest first, the ones asked of this tutor on top.
+ * Lesson requests make one card per chapter and slot, holding every request that fits it,
  * so several students on the same chapter can be accepted together. A card that matches
  * one of the tutor's lessons with seats left offers to add the students to it.
  */
@@ -33,7 +34,7 @@ export async function buildInbox(db: Db, calendar: SchoolCalendarData, viewer: V
     .where(eq(tutorChapters.tutorId, viewer.id));
 
   if (myChapters.length === 0) {
-    return [];
+    return { questions: [], cards: [] };
   }
 
   const open = await db
@@ -71,8 +72,25 @@ export async function buildInbox(db: Db, calendar: SchoolCalendarData, viewer: V
       !declined.some((offer) => offer.requestId === row.request.id),
   );
 
-  if (visible.length === 0) {
-    return [];
+  const questions = visible
+    .filter((row) => row.request.kind === "chat")
+    .map((row) => ({
+      id: row.request.id,
+      chapterId: row.request.chapterId,
+      chapterTitle: row.chapterTitle,
+      subjectName: row.subjectName,
+      studentName: row.studentName,
+      classCode: row.classCode,
+      question: row.request.message ?? "",
+      askedAt: row.request.createdAt,
+      isForMe: row.request.targetTutorId === viewer.id,
+    }))
+    .toSorted(
+      (a, b) => Number(b.isForMe) - Number(a.isForMe) || a.askedAt.getTime() - b.askedAt.getTime(),
+    );
+
+  if (visible.every((row) => row.request.kind === "chat")) {
+    return { questions, cards: [] };
   }
 
   const slots = await db
@@ -191,12 +209,15 @@ export async function buildInbox(db: Db, calendar: SchoolCalendarData, viewer: V
     cards.set(key, card);
   }
 
-  return [...cards.values()]
-    .filter((card) => card.seatsLeft > 0)
-    .toSorted(
-      (a, b) =>
-        Number(b.lessonId !== null) - Number(a.lessonId !== null) ||
-        b.requests.length - a.requests.length ||
-        a.startsAt.getTime() - b.startsAt.getTime(),
-    );
+  return {
+    questions,
+    cards: [...cards.values()]
+      .filter((card) => card.seatsLeft > 0)
+      .toSorted(
+        (a, b) =>
+          Number(b.lessonId !== null) - Number(a.lessonId !== null) ||
+          b.requests.length - a.requests.length ||
+          a.startsAt.getTime() - b.startsAt.getTime(),
+      ),
+  };
 }

@@ -1,3 +1,3 @@
 export { InboxPage } from "./inbox-page";
 
-export { inboxQuery } from "./inbox-query";
+export { inboxCount, inboxQuery } from "./inbox-query";

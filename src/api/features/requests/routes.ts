@@ -182,7 +182,12 @@ export const requestRoutes = new Hono<AppEnv>()
       .select()
       .from(requests)
       .where(
-        and(eq(requests.id, id), eq(requests.studentId, viewer.id), eq(requests.status, "open")),
+        and(
+          eq(requests.id, id),
+          eq(requests.studentId, viewer.id),
+          eq(requests.status, "open"),
+          eq(requests.kind, "lesson"),
+        ),
       );
 
     if (!request) {
@@ -250,6 +255,21 @@ export const requestRoutes = new Hono<AppEnv>()
     }
 
     return c.json({ lessonId: outcome.lessonId }, 201);
+  })
+  .post("/:id/answer", async (c) => {
+    const viewer = requireActive(c);
+
+    requireRole(c, "tutor");
+
+    const desk = c.env.BOOKING.get(c.env.BOOKING.idFromName("school"));
+
+    const outcome = await desk.answerQuestion(viewer, c.req.param("id"));
+
+    if (!outcome.isDone) {
+      throw new HTTPException(outcome.status, { message: outcome.message });
+    }
+
+    return c.json({ conversationId: outcome.conversationId }, 201);
   })
   .post("/:id/decline", async (c) => {
     const viewer = requireRole(c, "tutor");

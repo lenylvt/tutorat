@@ -1,60 +1,43 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { HourglassIcon, InboxIcon } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { useViewer } from "@/web/features/session";
-import { formatShortDay, formatTimeRange } from "@/web/lib/format";
+import { formatCount } from "@/web/lib/format";
 import { Page } from "@/web/lib/screen/page";
-import { Section } from "@/web/lib/screen/section";
 import { EmptyState, ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
-import { Badge } from "@/web/lib/ui/badge";
 import { Button } from "@/web/lib/ui/button";
 
-import { AcceptDialog } from "./accept-dialog";
-import { inboxQuery } from "./inbox-query";
-import type { InboxCard } from "./inbox-query";
-import { useDeclineRequest } from "./use-inbox-actions";
+import { inboxCount, inboxQuery } from "./inbox-query";
+import { LessonRequestCard } from "./lesson-request-card";
+import { QuestionCard } from "./question-card";
 
-function RequestCard({ card }: { card: InboxCard }) {
-  const decline = useDeclineRequest();
-
+function Group({
+  title,
+  description,
+  count,
+  children,
+}: {
+  title: string;
+  description: string;
+  count: number;
+  children: ReactNode;
+}) {
   return (
-    <Section
-      action={card.lessonId ? <Badge variant="info">Séance déjà prévue</Badge> : undefined}
-      description={`${formatShortDay(card.date)} · ${formatTimeRange(card.startsAt, card.endsAt)}`}
-      title={`${card.subjectName} · ${card.chapterTitle}`}
-    >
-      <div className="flex flex-col gap-4">
-        <ul className="flex flex-col gap-3">
-          {card.requests.map((request) => (
-            <li className="flex flex-col gap-1" key={request.id}>
-              <span className="flex flex-wrap items-center gap-2">
-                <span className="font-medium">{request.studentName}</span>
-                {request.classCode && (
-                  <span className="text-muted-foreground">({request.classCode})</span>
-                )}
-                {request.isForMe && <Badge variant="success">Vous a choisi</Badge>}
-              </span>
-              {request.message && <p className="whitespace-pre-wrap text-sm">{request.message}</p>}
-              <Button
-                aria-label={`Refuser la demande de ${request.studentName}`}
-                className="self-start"
-                onClick={() => decline.mutate(request.id)}
-                size="sm"
-                variant="ghost"
-              >
-                Pas pour moi
-              </Button>
-            </li>
-          ))}
-        </ul>
-        <AcceptDialog card={card} />
+    <section aria-label={title} className="flex flex-col gap-3">
+      <div>
+        <h2 className="font-semibold text-lg">
+          {title} <span className="text-muted-foreground tabular-nums">{formatCount(count)}</span>
+        </h2>
+        <p className="text-muted-foreground text-sm">{description}</p>
       </div>
-    </Section>
+      {children}
+    </section>
   );
 }
 
-/** Requests matching the tutor's chapters and free slots, grouped so several can be taken at once. */
+/** Questions to answer by chat first (quick to take), then lesson requests grouped by slot. */
 export function InboxPage() {
   const viewer = useViewer();
   const inbox = useQuery({ ...inboxQuery, enabled: viewer.tutorStatus === "active" });
@@ -72,24 +55,46 @@ export function InboxPage() {
   }
 
   return (
-    <Page title="Demandes reçues">
+    <Page
+      description="Sur vos chapitres, et pour les séances sur vos heures libres."
+      title="Demandes reçues"
+    >
       {inbox.isPending && <LoadingRows count={4} />}
       {inbox.isError && <ErrorState error={inbox.error} onRetry={() => void inbox.refetch()} />}
-      {inbox.data?.length === 0 && (
+      {inbox.data && inboxCount(inbox.data) === 0 && (
         <EmptyState
           action={
             <Button render={<Link to="/dispos" />} variant="outline">
               Revoir mes dispos
             </Button>
           }
-          description="Les demandes sur vos chapitres et vos créneaux libres arriveront ici."
+          description="Les questions et les demandes de séance sur vos chapitres arriveront ici."
           icon={InboxIcon}
           title="Aucune demande pour l’instant"
         />
       )}
-      {inbox.data?.map((card) => (
-        <RequestCard card={card} key={card.key} />
-      ))}
+      {inbox.data && inbox.data.questions.length > 0 && (
+        <Group
+          count={inbox.data.questions.length}
+          description="Le premier tuteur qui répond ouvre le chat avec l’élève."
+          title="Questions"
+        >
+          {inbox.data.questions.map((question) => (
+            <QuestionCard key={question.id} question={question} />
+          ))}
+        </Group>
+      )}
+      {inbox.data && inbox.data.cards.length > 0 && (
+        <Group
+          count={inbox.data.cards.length}
+          description="Les élèves sur un même créneau peuvent être pris ensemble."
+          title="Séances"
+        >
+          {inbox.data.cards.map((card) => (
+            <LessonRequestCard card={card} key={card.key} />
+          ))}
+        </Group>
+      )}
     </Page>
   );
 }

@@ -88,8 +88,10 @@ export function TeamRequestsPanel({ status, onStatusChange }: TeamRequestsPanelP
                   <span className="text-muted-foreground text-sm">
                     {request.subjectName} ·{" "}
                     <ChapterLink id={request.chapterId} title={request.chapterTitle} /> ·{" "}
-                    {request.slotCount ?? 0} créneau
-                    {(request.slotCount ?? 0) > 1 ? "x" : ""} · {formatAgo(request.createdAt)}
+                    {request.kind === "chat"
+                      ? "question par chat"
+                      : `${request.slotCount ?? 0} créneau${(request.slotCount ?? 0) > 1 ? "x" : ""}`}{" "}
+                    · {formatAgo(request.createdAt)}
                   </span>
                 </div>
                 <Badge variant={STATUS_BADGES[request.status].variant}>

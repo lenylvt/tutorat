@@ -1,18 +1,44 @@
 import { z } from "zod";
 
 import { isoDateSchema } from "./calendar/iso-date";
+import { REQUEST_KINDS } from "./db/schema";
 
 export const slotSchema = z.object({
   date: isoDateSchema,
   periodNumber: z.number().int().min(1).max(20),
 });
 
-export const createRequestSchema = z.object({
-  chapterId: z.string().min(1, "Choisissez un chapitre."),
-  message: z.string().trim().max(1000),
-  targetTutorId: z.string().min(1).nullable(),
-  slots: z.array(slotSchema).min(1, "Choisissez au moins un créneau.").max(20),
-});
+export type RequestKind = (typeof REQUEST_KINDS)[number];
+
+/**
+ * A lesson needs slots and may carry a message; a chat question needs the question and no slot.
+ * One object rather than a union, so the form keeps both answers while the student switches kind.
+ */
+export const createRequestSchema = z
+  .object({
+    kind: z.enum(REQUEST_KINDS),
+    chapterId: z.string().min(1, "Choisissez un chapitre."),
+    message: z.string().trim().max(1000),
+    targetTutorId: z.string().min(1).nullable(),
+    slots: z.array(slotSchema).max(20),
+  })
+  .superRefine((request, context) => {
+    if (request.kind === "lesson" && request.slots.length === 0) {
+      context.addIssue({
+        code: "custom",
+        path: ["slots"],
+        message: "Choisissez au moins un créneau.",
+      });
+    }
+
+    if (request.kind === "chat" && request.message.length < 10) {
+      context.addIssue({
+        code: "custom",
+        path: ["message"],
+        message: "Écrivez votre question en une phrase au moins.",
+      });
+    }
+  });
 
 export const addSlotsSchema = z.object({ slots: z.array(slotSchema).min(1).max(20) });
 

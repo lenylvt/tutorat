@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowRightIcon, SearchXIcon } from "lucide-react";
+import { ArrowRightIcon, MessageCircleIcon, SearchXIcon } from "lucide-react";
 import { useState } from "react";
 
 import { dayOfWeek } from "@/shared/calendar/iso-date";
@@ -73,6 +73,27 @@ function AddSlots({ request }: { request: MyRequest }) {
   );
 }
 
+// What happens next, in one line under the title.
+function nextStep(request: MyRequest) {
+  if (isExpired(request)) {
+    return "Tous ses créneaux sont passés. Ajoutez-en de nouveaux pour la relancer.";
+  }
+
+  if (request.status === "cancelled") {
+    return "Les tuteurs ne la voient plus.";
+  }
+
+  if (request.kind === "chat") {
+    return request.status === "accepted"
+      ? "Un tuteur a pris votre question : la conversation continue dans Messages."
+      : "Les tuteurs du chapitre la voient. Le premier qui répond ouvre un chat avec vous.";
+  }
+
+  return request.status === "accepted"
+    ? "Un tuteur a accepté : la séance est prévue."
+    : "Les tuteurs libres sur vos créneaux la voient. Vous serez prévenu dès qu’un tuteur accepte.";
+}
+
 function RequestDetail({ request }: { request: MyRequest }) {
   const school = useSchool();
   const queryClient = useQueryClient();
@@ -104,25 +125,33 @@ function RequestDetail({ request }: { request: MyRequest }) {
     onSettled: async () => queryClient.invalidateQueries({ queryKey: ["requests"] }),
   });
 
+  const isChat = request.kind === "chat";
+  const isOpen = request.status === "open";
+
   return (
     <>
-      <Section title="Demande">
-        <div className="flex flex-col gap-4">
-          <Badge className="self-start" variant={status.variant}>
+      <Section
+        action={
+          <Badge size="lg" variant={status.variant}>
             {status.label}
           </Badge>
-          {isExpired(request) && (
-            <p className="text-muted-foreground">
-              Tous ses créneaux sont passés. Ajoutez-en de nouveaux pour la relancer.
-            </p>
+        }
+        description={nextStep(request)}
+        title={isChat ? "Question par chat" : "Demande de séance"}
+      >
+        <div className="flex flex-col gap-5">
+          {isChat && request.message && (
+            <blockquote className="whitespace-pre-wrap rounded-xl bg-muted px-4 py-3">
+              {request.message}
+            </blockquote>
           )}
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3">
             {request.targetTutorName && (
               <>
                 <dt className="text-muted-foreground">Tuteur demandé</dt>
                 <dd>
                   {request.targetTutorName}
-                  {request.status === "open" &&
+                  {isOpen &&
                     request.exclusiveUntil &&
                     new Date(request.exclusiveUntil).getTime() > openedAt && (
                       <span className="block text-muted-foreground text-sm">
@@ -133,23 +162,29 @@ function RequestDetail({ request }: { request: MyRequest }) {
                 </dd>
               </>
             )}
-            {request.message && (
+            {!isChat && request.message && (
               <>
                 <dt className="text-muted-foreground">Message</dt>
                 <dd className="whitespace-pre-wrap">{request.message}</dd>
               </>
             )}
-            <dt className="text-muted-foreground">Créneaux</dt>
-            <dd>
-              <ul className="flex flex-col gap-1 tabular-nums">
-                {request.slots.map((slot) => (
-                  <li key={slotKey(slot)}>
-                    {formatShortDay(slot.date)},{" "}
-                    {formatPeriod(school.periods, slot.periodNumber, dayOfWeek(slot.date))}
-                  </li>
-                ))}
-              </ul>
-            </dd>
+            {!isChat && (
+              <>
+                <dt className="text-muted-foreground">Créneaux</dt>
+                <dd>
+                  <ul className="flex flex-col gap-1 tabular-nums">
+                    {request.slots.map((slot) => (
+                      <li className="first-letter:uppercase" key={slotKey(slot)}>
+                        {formatShortDay(slot.date)},{" "}
+                        {formatPeriod(school.periods, slot.periodNumber, dayOfWeek(slot.date))}
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </>
+            )}
+            <dt className="text-muted-foreground">Envoyée</dt>
+            <dd>{formatDateTime(request.createdAt)}</dd>
           </dl>
           <div className="flex flex-wrap gap-2">
             {request.lessonId && (
@@ -160,19 +195,37 @@ function RequestDetail({ request }: { request: MyRequest }) {
                 <ArrowRightIcon aria-hidden="true" />
               </Button>
             )}
-            {request.status === "open" && (
+            {request.conversationId && (
+              <Button
+                render={
+                  <Link
+                    params={{ conversationId: request.conversationId }}
+                    to="/messages/$conversationId"
+                  />
+                }
+              >
+                <MessageCircleIcon aria-hidden="true" />
+                Ouvrir le chat
+              </Button>
+            )}
+            {isOpen && isChat && (
+              <Button render={<Link to="/aide" />} variant="outline">
+                Demander plutôt une séance
+              </Button>
+            )}
+            {isOpen && (
               <CancelDialog
-                confirmLabel="Annuler la demande"
+                confirmLabel={isChat ? "Annuler la question" : "Annuler la demande"}
                 description="Les tuteurs ne la verront plus."
                 onConfirm={(note) => cancel.mutate(note)}
-                title="Annuler la demande ?"
-                triggerLabel="Annuler la demande"
+                title={isChat ? "Annuler la question ?" : "Annuler la demande ?"}
+                triggerLabel={isChat ? "Annuler la question" : "Annuler la demande"}
               />
             )}
           </div>
         </div>
       </Section>
-      {request.status === "open" && <AddSlots request={request} />}
+      {isOpen && !isChat && <AddSlots request={request} />}
     </>
   );
 }

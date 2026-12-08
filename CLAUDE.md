@@ -23,6 +23,7 @@ API (`src/api/features/`): one folder per domain; `live/` holds the `LiveChannel
 - Équipe = staff + référents + admin; "administer" = staff + admin. Référents follow students (dashboard, lists, people, suspensions, room planning, broadcast) but never see the school-data pages (`routes/_app/equipe/_gestion/`: programmes, classes, calendar, rooms, settings).
 - Langues: a language is a subject (Anglais, Espagnol…); there is no separate language list.
 - Rôles élève/tuteur come from the level and two feature switches (`roles-for-level.ts`). Flipping "Aide aux terminales" or "Tuteurs de première" rewrites the roles of everyone already signed up (`team/apply-feature-roles.ts`); turning terminales off cancels their open requests.
+- Demande: `kind` is `lesson` (slots, accepted into a lesson) or `chat` (a question, no slot; the first tutor to answer claims it in the BookingDesk and a direct chat opens with the question as the student's first message).
 - Exclusivité: the chosen tutor alone may accept for `exclusivityHours`.
 
 ## Traps

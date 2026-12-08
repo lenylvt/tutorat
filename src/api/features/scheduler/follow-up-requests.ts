@@ -38,6 +38,7 @@ export async function followUpRequests(env: Env, db: Db) {
       studentId: requests.studentId,
       studentName: users.name,
       chapterTitle: chapters.title,
+      kind: requests.kind,
     })
     .from(requests)
     .innerJoin(users, eq(users.id, requests.studentId))
@@ -75,8 +76,11 @@ export async function followUpRequests(env: Env, db: Db) {
     });
 
     await notify(env, db, [request.studentId], "request_accepted", {
-      title: "Pas encore de tuteur",
-      body: `Ajoutez des créneaux à votre demande en ${request.chapterTitle} pour trouver quelqu’un plus vite.`,
+      title: request.kind === "chat" ? "Pas encore de réponse" : "Pas encore de tuteur",
+      body:
+        request.kind === "chat"
+          ? `Votre question en ${request.chapterTitle} attend toujours. Vous pouvez aussi demander une séance.`
+          : `Ajoutez des créneaux à votre demande en ${request.chapterTitle} pour trouver quelqu’un plus vite.`,
       link: `/demandes/${request.id}`,
     });
   }

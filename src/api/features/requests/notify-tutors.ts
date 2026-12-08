@@ -50,7 +50,9 @@ export async function notifyMatchingTutors(
       tutor.id !== request.request.studentId &&
       (onlyTutorId === undefined || tutor.id === onlyTutorId) &&
       !declined.some((offer) => offer.tutorId === tutor.id) &&
-      slots.some((slot) => availability.isFree(tutor.id, slot)),
+      // A question needs no free period: any tutor of the chapter can answer in the chat.
+      (request.request.kind === "chat" ||
+        slots.some((slot) => availability.isFree(tutor.id, slot))),
   );
 
   await notify(
@@ -58,10 +60,16 @@ export async function notifyMatchingTutors(
     db,
     tutors.map((tutor) => tutor.id),
     "request_new",
-    {
-      title: onlyTutorId ? "Un élève vous demande" : "Nouvelle demande",
-      body: `${request.chapterTitle} · ${slots.length > 1 ? `${slots.length} créneaux possibles` : "1 créneau"}`,
-      link: "/demandes-recues",
-    },
+    request.request.kind === "chat"
+      ? {
+          title: onlyTutorId ? "Un élève vous pose une question" : "Nouvelle question",
+          body: `${request.chapterTitle} · ${request.request.message?.slice(0, 120) ?? ""}`,
+          link: "/demandes-recues",
+        }
+      : {
+          title: onlyTutorId ? "Un élève vous demande" : "Nouvelle demande",
+          body: `${request.chapterTitle} · ${slots.length > 1 ? `${slots.length} créneaux possibles` : "1 créneau"}`,
+          link: "/demandes-recues",
+        },
   );
 }

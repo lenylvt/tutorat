@@ -9,11 +9,13 @@ import { loadSchoolCalendar } from "../../lib/schedule/school-calendar";
 import type { Viewer } from "../../lib/viewer";
 import { cancelLesson } from "../lessons/cancel-lesson";
 import { acceptRequests } from "./accept";
+import { answerQuestion } from "./answer-question";
 
 type Refusal = { isDone: false; status: ContentfulStatusCode; message: string };
 
 /**
- * One for the whole school: acceptances and cancellations run here one after the other. Each
+ * One for the whole school: acceptances, answered questions and cancellations run here one
+ * after the other. Each
  * checks the tutor's time, the room's seats and the lesson's state before it writes, so two
  * people acting at the same second could otherwise both fill the last seats of a room, both take
  * the same request, or add a student to a lesson being cancelled.
@@ -37,6 +39,16 @@ export class BookingDesk extends DurableObject<Env> {
       this.afterTurn(result.afterResponse());
 
       return { isDone: true, lessonId: result.lessonId } as const;
+    });
+  }
+
+  async answerQuestion(viewer: Viewer, requestId: string) {
+    return this.inTurn(async () => {
+      const result = await answerQuestion(this.env, getDb(this.env.DB), viewer, requestId);
+
+      this.afterTurn(result.afterResponse());
+
+      return { isDone: true, conversationId: result.conversationId } as const;
     });
   }
 

@@ -31,6 +31,8 @@ export const WEEKS = ["A", "B"] as const;
 export const WEEK_RULES = ["A", "B", "both"] as const;
 export const TUTOR_STATUSES = ["none", "pending", "active"] as const;
 export const REQUEST_STATUSES = ["open", "accepted", "cancelled"] as const;
+// A lesson booked on a period, or a question answered in a chat by the first tutor who takes it.
+export const REQUEST_KINDS = ["lesson", "chat"] as const;
 export const LESSON_STATUSES = ["scheduled", "cancelled"] as const;
 export const INVITE_STATUSES = ["invited", "accepted", "declined"] as const;
 export const CONVERSATION_TYPES = ["lesson", "group", "direct", "support"] as const;
@@ -285,12 +287,15 @@ export const requests = sqliteTable(
     chapterId: text("chapter_id")
       .notNull()
       .references(() => chapters.id),
+    kind: text("kind", { enum: REQUEST_KINDS }).notNull().default("lesson"),
     message: text("message"),
     targetTutorId: text("target_tutor_id").references(() => users.id),
     // Until then only the requested tutor sees it.
     exclusiveUntil: integer("exclusive_until", { mode: "timestamp_ms" }),
     status: text("status", { enum: REQUEST_STATUSES }).notNull().default("open"),
     lessonId: text("lesson_id"),
+    // The chat a question was answered in.
+    conversationId: text("conversation_id"),
     // Set once the request is shown to every matching tutor (at creation, or when exclusivity ends).
     broadcastAt: integer("broadcast_at", { mode: "timestamp_ms" }),
     alertedAt: integer("alerted_at", { mode: "timestamp_ms" }),
