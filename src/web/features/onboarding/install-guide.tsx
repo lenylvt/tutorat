@@ -19,17 +19,19 @@ const GUIDES = {
     {
       icon: MonitorSmartphoneIcon,
       title: "Ouvrez le site dans Safari",
-      detail: "L’installation ne marche que depuis Safari.",
+      detail: "Ou dans Chrome, qui sait aussi l’installer.",
     },
     {
       icon: ShareIcon,
-      title: "Touchez Partager",
-      detail: "Le carré avec une flèche vers le haut, en bas de l’écran.",
+      title: "Touchez ⋯ puis Partager",
+      detail:
+        "Le bouton ⋯ est à côté de l’adresse. Si Partager est déjà en bas de l’écran, touchez-le.",
     },
     {
       icon: SquarePlusIcon,
       title: "Sur l’écran d’accueil",
-      detail: "Faites défiler la liste si besoin, puis touchez Ajouter.",
+      detail:
+        "Faites défiler si besoin, laissez « Ouvrir comme app web » activé, puis touchez Ajouter.",
     },
     {
       icon: CheckIcon,
