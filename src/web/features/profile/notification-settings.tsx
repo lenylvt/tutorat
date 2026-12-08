@@ -1,7 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { notificationPreferencesSchema } from "@/shared/me";
-import { EVENT_LABELS, NOTIFICATION_EVENTS } from "@/shared/notification-events";
+import {
+  EVENT_LABELS,
+  NOTIFICATION_EVENTS,
+  isEmailOnByDefault,
+} from "@/shared/notification-events";
 import type { NotificationEvent } from "@/shared/notification-events";
 import { canTutor, isTeam } from "@/shared/roles";
 import type { Role } from "@/shared/roles";
@@ -26,6 +30,10 @@ function eventsFor(roles: ReadonlyArray<Role>) {
   return NOTIFICATION_EVENTS.filter((event) => {
     if (event === "request_new") {
       return canTutor(roles);
+    }
+
+    if (event === "open_hour") {
+      return roles.includes("student");
     }
 
     return event !== "team_alert" || isTeam(roles);
@@ -65,7 +73,7 @@ export function NotificationSettings() {
       saved.data?.find((preference) => preference.event === event) ?? {
         event,
         isPushEnabled: true,
-        isEmailEnabled: true,
+        isEmailEnabled: isEmailOnByDefault(event),
       },
   );
 

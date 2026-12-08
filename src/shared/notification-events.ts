@@ -5,6 +5,7 @@ export const NOTIFICATION_EVENTS = [
   "lesson_content",
   "reminder",
   "group_invite",
+  "open_hour",
   "chat_request",
   "message",
   "team_alert",
@@ -20,8 +21,14 @@ export const EVENT_LABELS = {
   lesson_content: "Notes et fichiers d’une séance",
   reminder: "Rappels avant une séance",
   group_invite: "Invitation à un groupe",
+  open_hour: "Nouvelles Open Hours pour moi",
   chat_request: "Demande de chat",
   message: "Nouveaux messages",
   team_alert: "Alertes de l’équipe",
   team_broadcast: "Messages de l’équipe",
 } satisfies Record<NotificationEvent, string>;
+
+/** A new Open Hour reaches whole levels: by e-mail only for those who ask for it. */
+export function isEmailOnByDefault(event: NotificationEvent) {
+  return event !== "open_hour";
+}

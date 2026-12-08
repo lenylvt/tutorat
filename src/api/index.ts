@@ -10,6 +10,7 @@ import { chatRequestRoutes } from "./features/conversations/chat-request-routes"
 import { conversationRoutes } from "./features/conversations/routes";
 import { fileRoutes } from "./features/files/routes";
 import { groupRoutes } from "./features/groups/routes";
+import { openHourRoutes } from "./features/open-hours/routes";
 import { lessonRoutes } from "./features/lessons/routes";
 import { liveRoutes } from "./features/live/routes";
 import { meRoutes } from "./features/me/routes";
@@ -61,6 +62,7 @@ const routes = app
   .route("/api/lessons", lessonRoutes)
   .route("/api/rooms", roomRoutes)
   .route("/api/groups", groupRoutes)
+  .route("/api/open-hours", openHourRoutes)
   .route("/api/files", fileRoutes)
   .route("/api/conversations", conversationRoutes)
   .route("/api/chat-requests", chatRequestRoutes)

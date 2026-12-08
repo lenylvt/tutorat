@@ -10,6 +10,7 @@ export const LIVE_TOPICS = [
   "requests",
   "lessons",
   "groups",
+  "open-hours",
   "conversations",
   "chat-requests",
   "team",

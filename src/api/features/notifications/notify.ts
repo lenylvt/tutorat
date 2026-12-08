@@ -8,6 +8,7 @@ import {
   users,
 } from "../../../shared/db/schema";
 import type { LiveTopic } from "../../../shared/live";
+import { isEmailOnByDefault } from "../../../shared/notification-events";
 import type { NotificationEvent } from "../../../shared/notification-events";
 import type { Db } from "../../lib/db";
 import { inList } from "../../lib/in-list";
@@ -24,6 +25,7 @@ const EVENT_TOPICS = {
   lesson_content: ["lessons"],
   reminder: ["lessons"],
   group_invite: ["groups", "lessons"],
+  open_hour: ["open-hours"],
   chat_request: ["chat-requests", "conversations"],
   message: ["conversations"],
   team_alert: ["team"],
@@ -68,7 +70,7 @@ async function loadRecipients(db: Db, userIds: ReadonlyArray<string>, event: Not
         userId,
         email: emailOf.get(userId) ?? null,
         isPushEnabled: preferenceOf.get(userId)?.isPushEnabled ?? true,
-        isEmailEnabled: preferenceOf.get(userId)?.isEmailEnabled ?? true,
+        isEmailEnabled: preferenceOf.get(userId)?.isEmailEnabled ?? isEmailOnByDefault(event),
         subscriptions: subscriptions.filter((subscription) => subscription.userId === userId),
       }) satisfies Recipient,
   );

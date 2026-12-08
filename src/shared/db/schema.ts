@@ -23,6 +23,7 @@ import {
   CHAT_REQUEST_STATUSES,
   SUSPENSION_KINDS,
   REPORT_STATUSES,
+  OPEN_HOUR_AUDIENCE_KINDS,
 } from "./column-values";
 
 const id = () =>
@@ -471,6 +472,30 @@ export const lessonStudents = sqliteTable(
     primaryKey({ columns: [table.lessonId, table.studentId] }),
     index("lesson_students_student_idx").on(table.studentId),
   ],
+);
+
+// ── Open Hours ──
+
+// A teacher's lesson that any student in its audience joins by themself, up to the capacity.
+export const openHours = sqliteTable("open_hours", {
+  lessonId: text("lesson_id")
+    .primaryKey()
+    .references(() => lessons.id, { onDelete: "cascade" }),
+  capacity: integer("capacity").notNull(),
+  description: text("description"),
+  createdAt: createdAt(),
+});
+
+export const openHourAudiences = sqliteTable(
+  "open_hour_audiences",
+  {
+    lessonId: text("lesson_id")
+      .notNull()
+      .references(() => openHours.lessonId, { onDelete: "cascade" }),
+    kind: text("kind", { enum: OPEN_HOUR_AUDIENCE_KINDS }).notNull(),
+    value: text("value").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.lessonId, table.kind, table.value] })],
 );
 
 export const lessonContents = sqliteTable("lesson_contents", {
