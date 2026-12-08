@@ -9,6 +9,7 @@ import { ContextMenu, ContextMenuPopup, ContextMenuTrigger } from "@/web/lib/ui/
 import { Menu, MenuPopup, MenuTrigger } from "@/web/lib/ui/menu";
 
 import type { ChatMessage } from "../../message-queries";
+import { HighlightedText } from "../search/highlighted-text";
 import { MessageActions } from "./message-actions";
 import { ReactionBar } from "./reaction-bar";
 import { splitLinks } from "./split-links";
@@ -40,7 +41,12 @@ function MessageLink({ message }: { message: ChatMessage }) {
   ) : null;
 }
 
-function MessageContent({ message }: { message: ChatMessage }) {
+// The result the find bar is on: brought to the middle of the screen as it becomes current.
+function scrollIntoCenter(node: HTMLDivElement | null) {
+  node?.scrollIntoView({ block: "center" });
+}
+
+function MessageContent({ message, highlight }: { message: ChatMessage; highlight: string }) {
   if (message.deletedAt) {
     return <span className="italic opacity-72">Message supprimé</span>;
   }
@@ -58,10 +64,10 @@ function MessageContent({ message }: { message: ChatMessage }) {
                 rel="noreferrer"
                 target="_blank"
               >
-                {part.value}
+                <HighlightedText query={highlight} text={part.value} />
               </a>
             ) : (
-              part.value
+              <HighlightedText key={index} query={highlight} text={part.value} />
             ),
           )}
         </p>
@@ -80,13 +86,15 @@ type MessageBubbleProps = {
   /** Given for someone else's message, when the reader may write here. */
   onReact?: (reaction: Reaction, isOn: boolean) => void;
   onDelete?: () => void;
+  /** The words the find bar looks for, and whether this message is the result it is on. */
+  search?: { query: string; isCurrent: boolean };
 };
 
 /**
  * One message: text, its link and files, then its reactions. Its actions (react, copy, delete)
  * open from the hover button, a right click or a long press.
  */
-export function MessageBubble({ message, isMine, onReact, onDelete }: MessageBubbleProps) {
+export function MessageBubble({ message, isMine, onReact, onDelete, search }: MessageBubbleProps) {
   const isPending = message.id.startsWith("pending-");
 
   const hasActions =
@@ -98,12 +106,13 @@ export function MessageBubble({ message, isMine, onReact, onDelete }: MessageBub
     "flex max-w-[min(80%,36rem)] min-w-0 flex-col gap-1.5 rounded-2xl px-3.5 py-2",
     isMine ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
     isPending && "opacity-64",
+    search?.isCurrent && "outline-2 outline-warning outline-offset-2",
   );
 
   const actions = <MessageActions message={message} onDelete={onDelete} onReact={onReact} />;
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1" ref={search?.isCurrent ? scrollIntoCenter : undefined}>
       <div
         className={cn("group flex items-center gap-1", isMine ? "flex-row-reverse" : "flex-row")}
       >
@@ -111,13 +120,13 @@ export function MessageBubble({ message, isMine, onReact, onDelete }: MessageBub
           <ContextMenu>
             {/* A long press opens the actions on a phone, so it must not select the text. */}
             <ContextMenuTrigger className={cn(bubbleClass, "pointer-coarse:select-none")}>
-              <MessageContent message={message} />
+              <MessageContent highlight={search?.query ?? ""} message={message} />
             </ContextMenuTrigger>
             <ContextMenuPopup>{actions}</ContextMenuPopup>
           </ContextMenu>
         ) : (
           <div className={bubbleClass}>
-            <MessageContent message={message} />
+            <MessageContent highlight={search?.query ?? ""} message={message} />
           </div>
         )}
         {hasActions && (

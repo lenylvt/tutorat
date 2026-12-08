@@ -18,6 +18,8 @@ type MessageThreadProps = {
   onDelete?: (messageId: string) => void;
   /** Absent when the reader may not write here, so may not react either. */
   onReact?: (messageId: string, reaction: Reaction, isOn: boolean) => void;
+  /** What the find bar looks for and the message it is on, when it is open. */
+  search?: { query: string; currentId: string | null };
   /** Where the "Nouveaux messages" line goes, and the refs the thread follows by. */
   firstUnreadId: string | null;
   unreadRef: Ref<HTMLDivElement>;
@@ -38,6 +40,7 @@ export function MessageThread({
   waitingIds,
   onDelete,
   onReact,
+  search,
   firstUnreadId,
   unreadRef,
   endRef,
@@ -119,6 +122,12 @@ export function MessageThread({
                           onReact && !isMine
                             ? (reaction, isOn) => onReact(message.id, reaction, isOn)
                             : undefined
+                        }
+                        search={
+                          search && {
+                            query: search.query,
+                            isCurrent: message.id === search.currentId,
+                          }
                         }
                       />
                     ))}

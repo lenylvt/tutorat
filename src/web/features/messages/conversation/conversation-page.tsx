@@ -18,6 +18,8 @@ import { useReactToMessage } from "./use-react-to-message";
 import { useLiveConversation } from "./use-live-conversation";
 import { typingLabel } from "./typing-label";
 import { useThreadFollow } from "./use-thread-follow";
+import { ThreadSearchBar } from "./search/thread-search-bar";
+import { useThreadSearch } from "./search/use-thread-search";
 
 // Mounted once the thread is there, so it can open on the first message that is new.
 function ConversationBody({
@@ -35,15 +37,21 @@ function ConversationBody({
   const follow = useThreadFollow(messages, viewer.id, conversation.readUpTo);
   const live = useLiveConversation(conversationId);
   const typing = typingLabel(live.typingNames);
+  const search = useThreadSearch(messages);
 
   return (
     <>
-      <ConversationHeader conversation={conversation} />
+      <ConversationHeader
+        conversation={conversation}
+        onSearch={search.isOpen ? undefined : search.open}
+      />
+      {search.isOpen && <ThreadSearchBar search={search} />}
       <MessageThread
         conversation={{ ...conversation, messages }}
         endRef={follow.observeEnd}
         firstUnreadId={follow.firstUnreadId}
         onDelete={conversation.canDelete ? (messageId) => remove.mutate(messageId) : undefined}
+        search={search.isOpen ? { query: search.query, currentId: search.currentId } : undefined}
         onReact={
           conversation.canWrite
             ? (messageId, reaction, isOn) => react.mutate({ messageId, reaction, isOn })
