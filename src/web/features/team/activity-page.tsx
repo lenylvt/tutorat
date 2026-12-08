@@ -31,7 +31,11 @@ export function ActivityPage({ search, onSearchChange }: ActivityPageProps) {
       <PageTabs onChange={(onglet) => onSearchChange({ onglet })} tabs={tabs} value={tab} />
       {tab === "seances" && (
         <TeamLessonsPanel
+          onStatusChange={(etat) => onSearchChange({ ...search, etat })}
+          onTextChange={(q) => onSearchChange({ ...search, q: q === "" ? undefined : q })}
           onWeekChange={(semaine) => onSearchChange({ ...search, semaine })}
+          status={search.etat}
+          text={search.q ?? ""}
           week={search.semaine}
         />
       )}

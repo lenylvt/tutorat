@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/web/lib/icons";
-import { useState } from "react";
 
 import { addDays, mondayOf } from "@/shared/calendar/iso-date";
 import { LessonRow } from "@/web/features/lessons";
@@ -24,19 +23,33 @@ const STATUSES = [
   { value: "cancelled", label: "Annulées" },
 ] as const;
 
-type TeamLessonsPanelProps = { week: string | undefined; onWeekChange: (week: string) => void };
+type LessonStatus = "scheduled" | "cancelled";
 
-/** Every lesson of a week, filterable by text and status. */
-export function TeamLessonsPanel({ week, onWeekChange }: TeamLessonsPanelProps) {
+type TeamLessonsPanelProps = {
+  week: string | undefined;
+  onWeekChange: (week: string) => void;
+  status: LessonStatus | undefined;
+  onStatusChange: (status: LessonStatus | undefined) => void;
+  text: string;
+  onTextChange: (text: string) => void;
+};
+
+/** Every lesson of a week, filterable by text and status, all three kept in the URL. */
+export function TeamLessonsPanel({
+  week,
+  onWeekChange,
+  status,
+  onStatusChange,
+  text,
+  onTextChange,
+}: TeamLessonsPanelProps) {
   const monday = mondayOf(week ?? todayInParis());
   const lessons = useQuery(teamLessonsQuery(monday, addDays(monday, 6)));
-  const [text, setText] = useState("");
-  const [status, setStatus] = useState<"all" | "scheduled" | "cancelled">("all");
 
   const shown =
     lessons.data?.filter(
       (lesson) =>
-        (status === "all" || lesson.status === status) &&
+        (status === undefined || lesson.status === status) &&
         matchesText(
           text,
           lesson.subjectName,
@@ -79,15 +92,15 @@ export function TeamLessonsPanel({ week, onWeekChange }: TeamLessonsPanelProps) 
         <SearchInput
           className="max-w-sm"
           label="Matière, tuteur, élève, salle"
-          onChange={setText}
+          onChange={onTextChange}
           value={text}
         />
         <Segmented
           className="grow"
           label="Statut"
-          onChange={setStatus}
+          onChange={(next) => onStatusChange(next === "all" ? undefined : next)}
           options={STATUSES}
-          value={status}
+          value={status ?? "all"}
         />
       </div>
       {lessons.isPending && <LoadingRows count={6} />}
