@@ -67,7 +67,12 @@ export function ProgrammesPage({ search, onSearchChange }: ProgrammesPageProps) 
       )}
       {programme && (
         <>
-          <PageTabs onChange={(onglet) => onSearchChange({ onglet })} tabs={tabs} value={tab} />
+          <PageTabs
+            // The subject follows across levels; the search does not, titles differ by level.
+            onChange={(onglet) => onSearchChange({ onglet, matiere: search.matiere })}
+            tabs={tabs}
+            value={tab}
+          />
           {programme.subjects.length === 0 ? (
             <EmptyState
               description="Ajoutez la première matière pour commencer le programme."
