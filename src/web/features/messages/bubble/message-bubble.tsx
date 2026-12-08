@@ -60,7 +60,7 @@ export function MessageBubble({ message, isMine, onDelete }: MessageBubbleProps)
                   part.kind === "link" ? (
                     <a
                       className={LINK_CLASS}
-                      href={part.value}
+                      href={part.href}
                       key={index}
                       rel="noreferrer"
                       target="_blank"

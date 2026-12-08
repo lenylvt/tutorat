@@ -1,7 +1,8 @@
 // Stops before closing punctuation, so "voir https://exemple.fr/cours." links without the dot.
-const LINK_PATTERN = /https?:\/\/[^\s<>]*[^\s<>.,:;!?"'»)\]]/giu;
+// "www." counts only at the start of a word: "awww.fr" or "a@www.fr" stay text.
+const LINK_PATTERN = /(?:https?:\/\/|(?<![\w@./-])www\.)[^\s<>]*[^\s<>.,:;!?"'»)\]]/giu;
 
-type TextPart = { kind: "text" | "link"; value: string };
+type TextPart = { kind: "text"; value: string } | { kind: "link"; value: string; href: string };
 
 /** A message's text cut into plain runs and the web addresses in it, in order. */
 export function splitLinks(text: string) {
@@ -13,7 +14,13 @@ export function splitLinks(text: string) {
       parts.push({ kind: "text", value: text.slice(end, match.index) });
     }
 
-    parts.push({ kind: "link", value: match[0] });
+    const [address] = match;
+
+    parts.push({
+      kind: "link",
+      value: address,
+      href: /^https?:\/\//iu.test(address) ? address : `https://${address}`,
+    });
 
     end = match.index + match[0].length;
   }
