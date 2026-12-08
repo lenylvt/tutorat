@@ -1,5 +1,6 @@
 import { formatClock } from "@/shared/calendar/format-day";
 import { formatCountOf } from "@/web/lib/format";
+import { Badge } from "@/web/lib/ui/badge";
 
 import type { RoomPlanning } from "./room-queries";
 
@@ -35,6 +36,7 @@ export function LessonChip({ lesson, periods, onOpen }: LessonChipProps) {
       type="button"
     >
       <span className="font-medium">{lesson.subjectName}</span>
+      {lesson.isRoomPending && <Badge variant="info">Salle en attente</Badge>}
       <span className="text-muted-foreground">
         {lesson.tutor.name} ·{" "}
         {formatCountOf(lesson.students.filter((student) => !student.isCancelled).length, "élève")}
