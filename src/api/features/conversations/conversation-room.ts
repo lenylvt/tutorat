@@ -30,7 +30,12 @@ export class ConversationRoom extends DurableObject<Env> {
     const payload = await request.text();
 
     for (const socket of this.ctx.getWebSockets()) {
-      socket.send(payload);
+      try {
+        socket.send(payload);
+      } catch (error) {
+        // A socket closing at this very moment must not keep the message from the others.
+        console.warn("Conversation socket send failed.", error);
+      }
     }
 
     return new Response(null, { status: 204 });
