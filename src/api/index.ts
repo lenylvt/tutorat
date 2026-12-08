@@ -95,9 +95,21 @@ app.onError((error, c) => {
     return c.json({ error: { code: error.status, message: error.message } }, error.status);
   }
 
-  console.error(error);
+  // One object per failure, so Workers Logs indexes each field. The reference is the request's Ray
+  // ID: shown to the person, it finds this very line when they pass it on to the team.
+  const reference = c.req.header("cf-ray") ?? crypto.randomUUID().slice(0, 8);
 
-  return c.json({ error: { code: 500, message: "Erreur interne" } }, 500);
+  console.error({
+    message: "Unexpected API error",
+    reference,
+    method: c.req.method,
+    path: c.req.path,
+    userId: c.get("viewer")?.id ?? null,
+    error: error.message,
+    stack: error.stack,
+  });
+
+  return c.json({ error: { code: 500, message: `Erreur interne (réf. ${reference}).` } }, 500);
 });
 
 export type AppType = typeof routes;
