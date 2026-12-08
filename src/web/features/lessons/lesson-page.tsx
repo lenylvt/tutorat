@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { MessagesSquareIcon } from "lucide-react";
+import { useState } from "react";
 
 import { FileRow } from "@/web/features/files";
 import { ChapterLink, GroupLink, PersonLink, RoomLink } from "@/web/features/links";
@@ -82,7 +83,15 @@ function Actions({ lesson }: { lesson: LessonDetail }) {
   const { features } = useSession();
   const cancel = useCancelLesson(lesson.id);
   const mySeat = lesson.students.find((student) => student.id === viewer.id);
-  const isUpcoming = lesson.status === "scheduled" && lesson.date >= todayInParis();
+  // The page's time of opening is enough to tell whether the lesson is over.
+  const [openedAt] = useState(() => Date.now());
+
+  // By the clock when the period's times are known: a lesson over this morning is past already.
+  const hasEnded = lesson.endsAt
+    ? new Date(lesson.endsAt).getTime() <= openedAt
+    : lesson.date < todayInParis();
+
+  const isUpcoming = lesson.status === "scheduled" && !hasEnded;
 
   const canCancel =
     isUpcoming && (lesson.myRole !== "student" || (mySeat !== undefined && !mySeat.isCancelled));
