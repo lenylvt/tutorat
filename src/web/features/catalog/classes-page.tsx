@@ -87,7 +87,7 @@ export function ClassesPage({ search, onSearchChange }: ClassesPageProps) {
           />
         )
       }
-      description="Les classes que les élèves choisissent à l’inscription."
+      hint="Les classes que les élèves choisissent à l’inscription."
       title="Classes"
     >
       <PageTabs onChange={(onglet) => onSearchChange({ onglet })} tabs={tabs} value={tab} />

@@ -7,7 +7,7 @@ import type { Dashboard } from "./dashboard-query";
 /** The last 30 days: the chapters asked for most and the busiest tutors. */
 export function DashboardTrends({ overview }: { overview: Dashboard }) {
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-2">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
       <Section description="Sur les 30 derniers jours." isFlush title="Chapitres les plus demandés">
         {overview.topChapters.length === 0 && (
           <p className="px-4 py-3 text-muted-foreground">Pas encore de demande.</p>

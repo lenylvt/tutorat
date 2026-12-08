@@ -64,11 +64,8 @@ export function BroadcastPage() {
   const recipients = preview.data;
 
   return (
-    <Page
-      description="Chaque filtre vide veut dire « tout le monde »."
-      title="Notifications groupées"
-    >
-      <div className="grid items-start gap-5 lg:grid-cols-2">
+    <Page hint="Chaque filtre vide veut dire « tout le monde »." title="Notifications groupées">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         <Section title="À qui">
           <div className="flex flex-col gap-4">
             <ChipFilter

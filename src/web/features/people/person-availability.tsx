@@ -95,9 +95,6 @@ export function PersonAvailability({ slots }: { slots: PersonFile["availabilitie
           </tbody>
         </table>
       </div>
-      <p className="text-muted-foreground text-sm">
-        « A », « B » : libre cette semaine-là seulement. « A et B » : libre toutes les semaines.
-      </p>
     </div>
   );
 }

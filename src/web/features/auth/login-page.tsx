@@ -25,7 +25,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/web/lib/ui/fi
 import { Input } from "@/web/lib/ui/input";
 import { Spinner } from "@/web/lib/ui/spinner";
 
-import { AutoHeight } from "./auto-height";
+import { AutoHeight } from "@/web/lib/screen/auto-height";
 import { SentPanel } from "./sent-panel";
 import { useVisualViewport } from "./use-visual-viewport";
 

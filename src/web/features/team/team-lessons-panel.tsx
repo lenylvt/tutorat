@@ -72,7 +72,7 @@ export function TeamLessonsPanel({ week, onWeekChange }: TeamLessonsPanelProps) 
           </Button>
         </div>
       }
-      description={`Semaine du ${formatShortDay(monday)}`}
+      heading={`Semaine du ${formatShortDay(monday)}`}
     >
       <div className="flex flex-wrap gap-3">
         <SearchInput
@@ -81,7 +81,13 @@ export function TeamLessonsPanel({ week, onWeekChange }: TeamLessonsPanelProps) 
           onChange={setText}
           value={text}
         />
-        <Segmented label="Statut" onChange={setStatus} options={STATUSES} value={status} />
+        <Segmented
+          className="grow"
+          label="Statut"
+          onChange={setStatus}
+          options={STATUSES}
+          value={status}
+        />
       </div>
       {lessons.isPending && <LoadingRows count={6} />}
       {lessons.isError && (

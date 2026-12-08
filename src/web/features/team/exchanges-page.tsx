@@ -22,12 +22,29 @@ export function ExchangesPage({ search, onSearchChange }: ExchangesPageProps) {
   const reports = useQuery({ ...teamReportsQuery, enabled: features.reports });
   const openReports = reports.data?.filter((report) => report.status === "open").length;
 
-  const tabs: ReadonlyArray<{ value: ExchangesTab; label: string; count?: number }> = [
-    ...(features.supportChat ? [{ value: "support" as const, label: "Support" }] : []),
+  const tabs: ReadonlyArray<{
+    value: ExchangesTab;
+    label: string;
+    count?: number;
+    hint?: string;
+  }> = [
+    ...(features.supportChat
+      ? [
+          {
+            value: "support" as const,
+            label: "Support",
+            hint: "Les questions que les élèves et les tuteurs envoient à l’équipe. Vous répondez ici, signé de votre nom.",
+          },
+        ]
+      : []),
     ...(features.reports
       ? [{ value: "signalements" as const, label: "Signalements", count: openReports }]
       : []),
-    { value: "conversations", label: "Conversations" },
+    {
+      value: "conversations",
+      label: "Conversations",
+      hint: "Toutes les conversations des séances, des groupes et entre élèves, en lecture seule. Pour répondre, ouvrez l’onglet Support.",
+    },
   ];
 
   const tab =
@@ -36,7 +53,7 @@ export function ExchangesPage({ search, onSearchChange }: ExchangesPageProps) {
     "conversations";
 
   return (
-    <Page description="Ce que les élèves et les tuteurs écrivent." title="Échanges">
+    <Page title="Échanges">
       <PageTabs onChange={(onglet) => onSearchChange({ onglet })} tabs={tabs} value={tab} />
       {tab === "support" && <TeamConversationsPanel isSupportInbox />}
       {tab === "signalements" && <TeamReportsPanel />}

@@ -44,7 +44,7 @@ export function ArchivePanel() {
   const yearSummary = summary.data;
 
   return (
-    <Panel description="À faire une fois, après le dernier jour de cours.">
+    <Panel>
       {summary.isPending && <LoadingRows count={4} />}
       {summary.isError && (
         <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />

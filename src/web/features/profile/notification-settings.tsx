@@ -79,7 +79,7 @@ export function NotificationSettings() {
 
   return (
     <Section
-      description="Par e-mail : à l’adresse avec laquelle vous vous connectez."
+      hint="Par e-mail : à l’adresse avec laquelle vous vous connectez."
       title="Notifications"
     >
       <div className="flex flex-col gap-4">

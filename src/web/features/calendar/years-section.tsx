@@ -23,7 +23,7 @@ export function YearsSection({
 
   return (
     <Section
-      description="L’année en cours fixe les dates où les élèves peuvent demander de l’aide."
+      hint="L’année en cours fixe les dates où les élèves peuvent demander de l’aide."
       isFlush
       title={formatCountOf(years.length, "année")}
     >

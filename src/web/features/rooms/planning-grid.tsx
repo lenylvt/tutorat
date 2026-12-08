@@ -33,7 +33,7 @@ export function PlanningGrid({ planning, rooms, onOpen, onDrop }: PlanningGridPr
           <span className="font-medium text-sm">
             À placer ({unplaced.length}) · touchez une séance pour lui choisir une salle
           </span>
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {unplaced.map((lesson) => (
               <LessonChip
                 key={lesson.id}

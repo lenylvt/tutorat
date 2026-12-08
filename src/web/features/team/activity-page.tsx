@@ -27,7 +27,7 @@ export function ActivityPage({ search, onSearchChange }: ActivityPageProps) {
   const tab = tabs.find((candidate) => candidate.value === search.onglet)?.value ?? "seances";
 
   return (
-    <Page description="Les séances, les demandes d’aide et les groupes du lycée." title="Activité">
+    <Page hint="Les séances, les demandes d’aide et les groupes du lycée." title="Activité">
       <PageTabs onChange={(onglet) => onSearchChange({ onglet })} tabs={tabs} value={tab} />
       {tab === "seances" && (
         <TeamLessonsPanel

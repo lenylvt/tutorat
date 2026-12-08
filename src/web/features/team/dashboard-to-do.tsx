@@ -11,7 +11,7 @@ import type { Dashboard } from "./dashboard-query";
 /** What the team must handle: the open alerts and the requests still without a tutor. */
 export function DashboardToDo({ overview }: { overview: Dashboard }) {
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-2">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
       <Section isFlush title="Alertes">
         {overview.alerts.length === 0 && (
           <p className="px-4 py-3 text-muted-foreground">Rien à traiter.</p>
@@ -30,7 +30,7 @@ export function DashboardToDo({ overview }: { overview: Dashboard }) {
             Toutes les demandes
           </Button>
         }
-        description="Les demandes encore sans tuteur, les plus anciennes en premier."
+        hint="Les demandes encore sans tuteur, les plus anciennes en premier."
         isFlush
         title="Demandes sans tuteur"
       >

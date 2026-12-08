@@ -39,7 +39,7 @@ export function HolidayForm({ initial, submitLabel, onSave, onCancel }: HolidayF
         setDraft(initial);
       }}
     >
-      <div className="grid gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
         <Input
           aria-label="Nom des vacances"
           maxLength={60}

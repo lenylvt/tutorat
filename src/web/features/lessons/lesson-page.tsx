@@ -7,6 +7,7 @@ import { ChapterLink, GroupLink, PersonLink, RoomLink } from "@/web/features/lin
 import { useSession, useViewer } from "@/web/features/session";
 import { formatDateTime } from "@/web/lib/format";
 import { todayInParis } from "@/web/lib/today";
+import { ActionRow } from "@/web/lib/screen/action-row";
 import { Page } from "@/web/lib/screen/page";
 import { Section } from "@/web/lib/screen/section";
 import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
@@ -89,7 +90,28 @@ function Actions({ lesson }: { lesson: LessonDetail }) {
   const isWhole = lesson.myRole !== "student";
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <ActionRow
+      danger={
+        <>
+          {canCancel && (
+            <CancelDialog
+              confirmLabel={isWhole ? "Annuler la séance" : "Je ne viendrai pas"}
+              description={
+                isWhole
+                  ? "Les élèves sont prévenus et leur demande est proposée aux autres tuteurs."
+                  : "Le tuteur est prévenu. Vous pourrez redemander de l’aide quand vous voulez."
+              }
+              onConfirm={(note) => cancel.mutate(note)}
+              title={isWhole ? "Annuler la séance ?" : "Annuler votre venue ?"}
+              triggerLabel={isWhole ? "Annuler la séance" : "Je ne viendrai pas"}
+            />
+          )}
+          {features.reports && lesson.myRole !== "team" && !isUpcoming && (
+            <ReportDialog lessonId={lesson.id} />
+          )}
+        </>
+      }
+    >
       {lesson.conversationId && (
         <Button
           render={
@@ -103,23 +125,7 @@ function Actions({ lesson }: { lesson: LessonDetail }) {
           Ouvrir le chat
         </Button>
       )}
-      {canCancel && (
-        <CancelDialog
-          confirmLabel={isWhole ? "Annuler la séance" : "Je ne viendrai pas"}
-          description={
-            isWhole
-              ? "Les élèves sont prévenus et leur demande est proposée aux autres tuteurs."
-              : "Le tuteur est prévenu. Vous pourrez redemander de l’aide quand vous voulez."
-          }
-          onConfirm={(note) => cancel.mutate(note)}
-          title={isWhole ? "Annuler la séance ?" : "Annuler votre venue ?"}
-          triggerLabel={isWhole ? "Annuler la séance" : "Je ne viendrai pas"}
-        />
-      )}
-      {features.reports && lesson.myRole !== "team" && !isUpcoming && (
-        <ReportDialog lessonId={lesson.id} />
-      )}
-    </div>
+    </ActionRow>
   );
 }
 

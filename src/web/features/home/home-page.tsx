@@ -147,24 +147,27 @@ export function HomePage() {
   return (
     <Page title="Accueil">
       <PushPrompt />
-      {isStudent && !viewer.suspension && (
-        <Button render={<Link to="/aide" />} size="lg">
-          <HandHelpingIcon aria-hidden="true" />
-          Demander de l’aide
-        </Button>
-      )}
-      {isTutor && <TutorSummary />}
-      {isTeam(viewer.roles) && (
-        <Button
-          className="justify-between"
-          render={<Link to="/equipe" />}
-          size="lg"
-          variant="outline"
-        >
-          Tableau de bord de l’équipe
-          <ArrowRightIcon aria-hidden="true" />
-        </Button>
-      )}
+      {/* The role's entry points side by side on a wide screen, stacked on a phone. */}
+      <div className="grid grid-cols-1 gap-2 empty:hidden sm:grid-cols-2">
+        {isStudent && !viewer.suspension && (
+          <Button render={<Link to="/aide" />} size="lg">
+            <HandHelpingIcon aria-hidden="true" />
+            Demander de l’aide
+          </Button>
+        )}
+        {isTutor && <TutorSummary />}
+        {isTeam(viewer.roles) && (
+          <Button
+            className="justify-between"
+            render={<Link to="/equipe" />}
+            size="lg"
+            variant="outline"
+          >
+            Tableau de bord de l’équipe
+            <ArrowRightIcon aria-hidden="true" />
+          </Button>
+        )}
+      </div>
       {!isStudent && !isTutor && !isTeam(viewer.roles) && <NoRole />}
       {(isStudent || isTutor) && <NextLessons />}
       {isStudent && <OpenRequests />}

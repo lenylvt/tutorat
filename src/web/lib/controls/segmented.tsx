@@ -1,3 +1,6 @@
+import { cn } from "@/web/lib/cn";
+import { ChoiceSelect } from "@/web/lib/controls/choice-select";
+import { useFitsInline } from "@/web/lib/hooks/use-fits-inline";
 import { RadioGroupPrimitive, RadioPrimitive } from "@/web/lib/ui/radio-group";
 import { SegmentedControl, SegmentedControlItem } from "@/web/lib/ui/segmented-control";
 
@@ -9,7 +12,10 @@ type SegmentedProps<Value extends string> = {
   className?: string;
 };
 
-/** One choice among a few, shown side by side (coss segmented control over a radio group). */
+/**
+ * One choice among a few, shown side by side (coss segmented control over a radio group);
+ * a menu instead when the choices do not fit the width, so none hides past the edge.
+ */
 export function Segmented<Value extends string>({
   label,
   value,
@@ -17,31 +23,47 @@ export function Segmented<Value extends string>({
   onChange,
   className,
 }: SegmentedProps<Value>) {
-  return (
-    <SegmentedControl
-      className={className}
-      render={
-        <RadioGroupPrimitive
-          aria-label={label}
-          onValueChange={(next) => {
-            const option = options.find((candidate) => candidate.value === next);
+  const { containerRef, contentRef, isFitting } = useFitsInline<HTMLDivElement, HTMLDivElement>();
 
-            if (option) {
-              onChange(option.value);
-            }
-          }}
+  return (
+    <div className={cn("min-w-0", className)} ref={containerRef}>
+      {isFitting ? (
+        <SegmentedControl
+          className="w-max"
+          ref={contentRef}
+          render={
+            <RadioGroupPrimitive
+              aria-label={label}
+              onValueChange={(next) => {
+                const option = options.find((candidate) => candidate.value === next);
+
+                if (option) {
+                  onChange(option.value);
+                }
+              }}
+              value={value}
+            />
+          }
+        >
+          {options.map((option) => (
+            <SegmentedControlItem
+              key={option.value}
+              render={<RadioPrimitive.Root value={option.value} />}
+            >
+              {option.label}
+            </SegmentedControlItem>
+          ))}
+        </SegmentedControl>
+      ) : (
+        <ChoiceSelect
+          ariaLabel={label}
+          className="w-full"
+          onChange={onChange}
+          options={options}
+          placeholder={label}
           value={value}
         />
-      }
-    >
-      {options.map((option) => (
-        <SegmentedControlItem
-          key={option.value}
-          render={<RadioPrimitive.Root value={option.value} />}
-        >
-          {option.label}
-        </SegmentedControlItem>
-      ))}
-    </SegmentedControl>
+      )}
+    </div>
   );
 }

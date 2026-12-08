@@ -66,8 +66,8 @@ export function RulesPanel() {
   const isAdministrator = session.viewer !== null && canAdminister(session.viewer.roles);
 
   return (
-    <Panel description="Chaque changement est enregistré tout de suite et noté dans le journal.">
-      <div className="grid items-start gap-5 lg:grid-cols-2">
+    <Panel>
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         <div className="flex flex-col gap-5">
           <Section isFlush title="Règles des demandes">
             {NUMBER_SETTINGS.map((setting) => (

@@ -27,7 +27,7 @@ export function HolidaysSection({ year, holidays, canEdit }: HolidaysSectionProp
 
   return (
     <Section
-      description="Aucune séance n’est proposée ces jours-là, et ces semaines ne comptent pas dans l’alternance A/B."
+      hint="Aucune séance n’est proposée ces jours-là, et ces semaines ne comptent pas dans l’alternance A/B."
       isFlush
       title={`Vacances et jours fériés · ${year.label}`}
     >

@@ -82,7 +82,7 @@ export function JournalPanel() {
   );
 
   return (
-    <Panel description="Seul l’admin voit le journal. Rien n’y est modifiable.">
+    <Panel>
       <SearchInput
         className="max-w-sm"
         label="Action ou personne"

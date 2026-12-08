@@ -82,7 +82,7 @@ export function OpeningsSection({
 
   return (
     <Section
-      description="Touchez une case pour passer de fermé à toutes les semaines, puis semaine A, puis semaine B."
+      hint="Touchez une case pour passer de fermé à toutes les semaines, puis semaine A, puis semaine B."
       title="Créneaux d’ouverture"
     >
       <div className="overflow-x-auto">

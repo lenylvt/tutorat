@@ -3,15 +3,15 @@ import { useMemo, useState } from "react";
 
 import { formatCountOf } from "@/web/lib/format";
 import { Page } from "@/web/lib/screen/page";
+import { PageTabs } from "@/web/lib/screen/page-tabs";
 import { Section } from "@/web/lib/screen/section";
 import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 import { VirtualRows } from "@/web/lib/screen/virtual-rows";
 import { Button } from "@/web/lib/ui/button";
-import { Tabs, TabsList, TabsTab } from "@/web/lib/ui/tabs";
 
 import { BulkActions } from "./bulk-actions";
 import { PeopleFilterBar } from "./people-filter-bar";
-import { PEOPLE_TABS } from "./people-filters";
+import type { PEOPLE_TABS } from "./people-filters";
 import type { PeopleFilters } from "./people-filters";
 import { peopleQuery } from "./people-queries";
 import { TAB_DEFINITIONS, matchesFilters } from "./people-tabs";
@@ -73,38 +73,23 @@ export function PeoplePage({ filters, onFiltersChange }: PeoplePageProps) {
           <BulkActions onDone={() => setSelected(new Set())} userIds={[...selected]} />
         ) : undefined
       }
-      description="Les élèves, les tuteurs et l’équipe : ouvrez une fiche pour la modifier, ou sélectionnez plusieurs personnes pour agir sur toutes."
+      hint="Les élèves, les tuteurs et l’équipe : ouvrez une fiche pour la modifier, ou sélectionnez plusieurs personnes pour agir sur toutes."
       title="Personnes"
     >
-      <Tabs
-        onValueChange={(next) => {
-          const nextTab = PEOPLE_TABS.find((candidate) => candidate === next);
+      <PageTabs
+        onChange={(nextTab) => {
+          // Each tab has its own filters: only the search carries over.
+          onFiltersChange({ tab: nextTab, q: filters.q });
 
-          if (nextTab) {
-            // Each tab has its own filters: only the search carries over.
-            onFiltersChange({ tab: nextTab, q: filters.q });
-
-            setSelected(new Set());
-          }
+          setSelected(new Set());
         }}
+        tabs={TAB_DEFINITIONS.map((definition) => ({
+          value: definition.value,
+          label: definition.label,
+          count: counts.get(definition.value),
+        }))}
         value={tab}
-      >
-        {/* Five tabs overflow a phone: the strip scrolls sideways instead of wrapping. */}
-        <div className="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:px-0">
-          <TabsList>
-            {TAB_DEFINITIONS.map((definition) => (
-              <TabsTab key={definition.value} value={definition.value}>
-                {definition.label}
-                {counts.get(definition.value) !== undefined && (
-                  <span className="text-muted-foreground tabular-nums">
-                    {counts.get(definition.value)}
-                  </span>
-                )}
-              </TabsTab>
-            ))}
-          </TabsList>
-        </div>
-      </Tabs>
+      />
       <PeopleFilterBar
         filters={filters}
         onChange={(change) => onFiltersChange({ ...filters, ...change })}

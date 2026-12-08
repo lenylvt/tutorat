@@ -87,7 +87,7 @@ export function RoomDialog({
             <DialogTitle>{title}</DialogTitle>
           </DialogHeader>
           <DialogPanel className="flex flex-col gap-4">
-            <div className="grid gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
               <Field>
                 <FieldLabel>Nom</FieldLabel>
                 <Input

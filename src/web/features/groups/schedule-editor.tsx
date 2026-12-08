@@ -4,6 +4,7 @@ import type { z } from "zod";
 import { formatClock } from "@/shared/calendar/format-day";
 import type { groupScheduleSchema } from "@/shared/groups";
 import { useSchool, useSession } from "@/web/features/session";
+import { ChoiceCombobox } from "@/web/lib/controls/choice-combobox";
 import { ChoiceSelect } from "@/web/lib/controls/choice-select";
 import { Button } from "@/web/lib/ui/button";
 
@@ -45,7 +46,7 @@ export function ScheduleEditor({ schedules, onChange }: ScheduleEditorProps) {
     <div className="flex flex-col gap-3">
       {schedules.map((schedule, index) => (
         <div
-          className="grid grid-cols-2 gap-2 rounded-xl border p-3 sm:grid-cols-[1fr_1fr_1fr_auto]"
+          className="grid grid-cols-2 gap-2 rounded-xl border p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
           key={index}
         >
           <ChoiceSelect
@@ -84,7 +85,7 @@ export function ScheduleEditor({ schedules, onChange }: ScheduleEditorProps) {
             <XIcon aria-hidden="true" />
           </Button>
           {features.rooms && (
-            <ChoiceSelect
+            <ChoiceCombobox
               ariaLabel="Salle"
               className="col-span-full"
               onChange={(roomId) =>

@@ -58,7 +58,7 @@ export function ProgrammesPage({ search, onSearchChange }: ProgrammesPageProps) 
           />
         )
       }
-      description="Ce que les élèves choisissent quand ils demandent de l’aide."
+      hint="Ce que les élèves choisissent quand ils demandent de l’aide."
       title="Programmes"
     >
       {catalog.isPending && <LoadingRows count={6} />}

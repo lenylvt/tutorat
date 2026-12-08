@@ -63,7 +63,7 @@ function Suspensions({ file }: { file: PersonFile }) {
 /** What the team watches: suspensions, cancellations, written reports and its own actions. */
 export function PersonTracking({ file }: { file: PersonFile }) {
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-2">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
       <Suspensions file={file} />
       <Section isFlush title="Annulations">
         {file.cancellations.length === 0 && <Nothing>Aucune annulation.</Nothing>}

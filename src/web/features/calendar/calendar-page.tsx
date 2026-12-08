@@ -47,7 +47,7 @@ export function CalendarPage({ tab = "annees", onTabChange }: CalendarPageProps)
           />
         )
       }
-      description="Les séances ne sont proposées qu’aux heures de cours, hors vacances."
+      hint="Les séances ne sont proposées qu’aux heures de cours, hors vacances."
       title="Calendrier"
     >
       {calendar.isPending && <LoadingRows count={6} />}

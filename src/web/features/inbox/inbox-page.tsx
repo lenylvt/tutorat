@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import { useViewer } from "@/web/features/session";
 import { formatCount } from "@/web/lib/format";
+import { InfoHint } from "@/web/lib/screen/info-hint";
 import { Page } from "@/web/lib/screen/page";
 import { EmptyState, ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 import { Button } from "@/web/lib/ui/button";
@@ -15,22 +16,22 @@ import { QuestionCard } from "./question-card";
 
 function Group({
   title,
-  description,
+  hint,
   count,
   children,
 }: {
   title: string;
-  description: string;
+  hint: string;
   count: number;
   children: ReactNode;
 }) {
   return (
     <section aria-label={title} className="flex flex-col gap-3">
-      <div>
+      <div className="flex items-center gap-1">
         <h2 className="font-semibold text-lg">
           {title} <span className="text-muted-foreground tabular-nums">{formatCount(count)}</span>
         </h2>
-        <p className="text-muted-foreground text-sm">{description}</p>
+        <InfoHint>{hint}</InfoHint>
       </div>
       {children}
     </section>
@@ -56,7 +57,7 @@ export function InboxPage() {
 
   return (
     <Page
-      description="Sur vos chapitres, et pour les séances sur vos heures libres."
+      hint="Sur vos chapitres, et pour les séances sur vos heures libres."
       title="Demandes reçues"
     >
       {inbox.isPending && <LoadingRows count={4} />}
@@ -76,7 +77,7 @@ export function InboxPage() {
       {inbox.data && inbox.data.questions.length > 0 && (
         <Group
           count={inbox.data.questions.length}
-          description="Le premier tuteur qui répond ouvre le chat avec l’élève."
+          hint="Le premier tuteur qui répond ouvre le chat avec l’élève."
           title="Questions"
         >
           {inbox.data.questions.map((question) => (
@@ -87,7 +88,7 @@ export function InboxPage() {
       {inbox.data && inbox.data.cards.length > 0 && (
         <Group
           count={inbox.data.cards.length}
-          description="Les élèves sur un même créneau peuvent être pris ensemble."
+          hint="Les élèves sur un même créneau peuvent être pris ensemble."
           title="Séances"
         >
           {inbox.data.cards.map((card) => (

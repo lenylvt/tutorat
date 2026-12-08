@@ -8,7 +8,7 @@ import type { LessonDetail } from "./lesson-queries";
 /** What only the team sees: every cancellation and report on the lesson. */
 export function TeamHistory({ history }: { history: NonNullable<LessonDetail["team"]> }) {
   return (
-    <Section description="Visible seulement par l’équipe." title="Historique">
+    <Section hint="Visible seulement par l’équipe." title="Historique">
       <div className="flex flex-col gap-3">
         {history.cancellations.length === 0 && history.reports.length === 0 && (
           <p className="text-muted-foreground">Ni annulation ni signalement.</p>

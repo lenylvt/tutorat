@@ -16,10 +16,26 @@ type SettingsPageProps = {
 export function SettingsPage({ tab, onTabChange }: SettingsPageProps) {
   const isAdmin = useViewer().roles.includes("admin");
 
-  const tabs: ReadonlyArray<{ value: SettingsTab; label: string }> = [
-    { value: "regles", label: "Règles et fonctions" },
-    ...(isAdmin ? [{ value: "journal" as const, label: "Journal" }] : []),
-    { value: "annee", label: "Fin d’année" },
+  const tabs: ReadonlyArray<{ value: SettingsTab; label: string; hint: string }> = [
+    {
+      value: "regles",
+      label: "Règles et fonctions",
+      hint: "Chaque changement est enregistré tout de suite et noté dans le journal.",
+    },
+    ...(isAdmin
+      ? [
+          {
+            value: "journal" as const,
+            label: "Journal",
+            hint: "Seul l’admin voit le journal. Rien n’y est modifiable.",
+          },
+        ]
+      : []),
+    {
+      value: "annee",
+      label: "Fin d’année",
+      hint: "À faire une fois, après le dernier jour de cours.",
+    },
   ];
 
   const shown = tabs.find((candidate) => candidate.value === tab)?.value ?? "regles";

@@ -92,7 +92,7 @@ export function RoomsPage({ search, onSearchChange }: RoomsPageProps) {
   return (
     <Page
       actions={addRoom}
-      description="Les salles où les séances ont lieu, leurs créneaux d’ouverture et qui peut les proposer."
+      hint="Les salles où les séances ont lieu, leurs créneaux d’ouverture et qui peut les proposer."
       title="Salles"
     >
       {rooms.isPending && <LoadingRows count={6} />}

@@ -41,21 +41,6 @@ export function RoomPage({ roomId, tab = "creneaux", onTabChange }: RoomPageProp
         room &&
         canEdit && (
           <>
-            <Button
-              onClick={() =>
-                update.mutate({
-                  id: room.id,
-                  name: room.name,
-                  capacity: room.capacity,
-                  isOpenToAll: room.isOpenToAll,
-                  isDefault: room.isDefault,
-                  active: !room.active,
-                })
-              }
-              variant="outline"
-            >
-              {room.active ? "Fermer la salle" : "Rouvrir la salle"}
-            </Button>
             <RoomDialog
               initial={{
                 name: room.name,
@@ -75,6 +60,21 @@ export function RoomPage({ roomId, tab = "creneaux", onTabChange }: RoomPageProp
                 </>
               }
             />
+            <Button
+              onClick={() =>
+                update.mutate({
+                  id: room.id,
+                  name: room.name,
+                  capacity: room.capacity,
+                  isOpenToAll: room.isOpenToAll,
+                  isDefault: room.isDefault,
+                  active: !room.active,
+                })
+              }
+              variant="outline"
+            >
+              {room.active ? "Fermer la salle" : "Rouvrir la salle"}
+            </Button>
             <DeleteButton
               consequence="Ses séances à venir n’ont plus de salle et sont à replacer dans le planning. « Fermer la salle » la garde pour plus tard."
               label="Supprimer"

@@ -44,13 +44,7 @@ export function TeamConversationsPanel({
     ) ?? [];
 
   return (
-    <Panel
-      description={
-        isSupportInbox
-          ? "Les questions que les élèves et les tuteurs envoient à l’équipe. Vous répondez ici, signé de votre nom."
-          : "Toutes les conversations des séances, des groupes et entre élèves, en lecture seule. Pour répondre à une question, ouvrez l’onglet Support."
-      }
-    >
+    <Panel>
       <div className="flex flex-wrap gap-3">
         <SearchInput
           className="max-w-sm"
@@ -60,6 +54,7 @@ export function TeamConversationsPanel({
         />
         {!isSupportInbox && onTypeChange && (
           <Segmented
+            className="grow"
             label="Type"
             onChange={(next) => onTypeChange(next === "all" ? undefined : next)}
             options={TYPES}

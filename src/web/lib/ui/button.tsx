@@ -83,6 +83,8 @@ export function Button({
     "data-loading": loading ? "" : undefined,
     "data-slot": "button",
     disabled: isDisabled,
+    // An icon-only button shows its name on hover, so the icon never has to be guessed.
+    title: size?.startsWith("icon") ? props["aria-label"] : undefined,
     type: typeValue,
   };
 

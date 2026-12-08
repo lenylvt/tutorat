@@ -85,7 +85,7 @@ export function RoomPlanningPage({ search, onSearchChange }: RoomPlanningPagePro
           )}
         </div>
       }
-      description="Où a lieu chaque séance du jour. Glissez une séance vers une autre case, ou touchez-la pour choisir une salle et une heure. Le tuteur et les élèves sont prévenus."
+      hint="Où a lieu chaque séance du jour. Glissez une séance vers une autre case, ou touchez-la pour choisir une salle et une heure. Le tuteur et les élèves sont prévenus."
       title="Planning des salles"
     >
       <div className="flex flex-wrap items-center gap-2">

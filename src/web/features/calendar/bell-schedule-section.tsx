@@ -30,7 +30,7 @@ export function BellScheduleSection({
 
   return (
     <Section
-      description="Une ligne par heure de cours, cochée les jours où elle existe."
+      hint="Une ligne par heure de cours, cochée les jours où elle existe."
       title="Horaires des cours"
     >
       <form

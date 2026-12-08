@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { cn } from "@/web/lib/cn";
+import { InfoHint } from "@/web/lib/screen/info-hint";
 import {
   Card,
   CardFrame,
@@ -13,7 +14,10 @@ import {
 
 type SectionProps = {
   title: string;
+  /** Facts about what the block shows (a period, a count). */
   description?: string;
+  /** How the block works, behind an info button next to the title. */
+  hint?: string;
   action?: ReactNode;
   /** Lists sit flush in the card, rows separated by lines. */
   isFlush?: boolean;
@@ -25,6 +29,7 @@ type SectionProps = {
 export function Section({
   title,
   description,
+  hint,
   action,
   isFlush = false,
   className,
@@ -33,7 +38,10 @@ export function Section({
   return (
     <CardFrame className={className}>
       <CardFrameHeader>
-        <CardFrameTitle>{title}</CardFrameTitle>
+        <CardFrameTitle className="flex items-center gap-1">
+          {title}
+          {hint && <InfoHint>{hint}</InfoHint>}
+        </CardFrameTitle>
         {description && <CardFrameDescription>{description}</CardFrameDescription>}
         {action && <CardFrameAction>{action}</CardFrameAction>}
       </CardFrameHeader>

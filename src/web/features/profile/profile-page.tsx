@@ -40,7 +40,7 @@ export function ProfilePage() {
       </Section>
       {canBecomeTutor && (
         <Section
-          description="Aidez des élèves sur les chapitres que vous maîtrisez, aux heures où vous êtes libre."
+          hint="Aidez des élèves sur les chapitres que vous maîtrisez, aux heures où vous êtes libre."
           title="Devenir tuteur"
         >
           <BecomeTutorButton />

@@ -19,7 +19,7 @@ export function PersonActivity({ file }: { file: PersonFile }) {
   const { person } = file;
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-2">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
       <Section className="lg:col-span-2" isFlush title="Séances">
         {file.lessons.length === 0 && <Nothing>Aucune séance.</Nothing>}
         {file.lessons.map((lesson) => (
