@@ -5,7 +5,7 @@ import type { z } from "zod";
 import type { acceptRequestsSchema } from "@/shared/requests";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
-import { toastError, toastSuccess } from "@/web/lib/toast-error";
+import { toastError, toastSuccess, toastUndo } from "@/web/lib/toast-error";
 
 import { inboxQuery, withoutRequests } from "./inbox-query";
 
@@ -49,8 +49,23 @@ export function useAcceptRequests() {
   return accept;
 }
 
+/** Gives a "Pas pour moi" back: the request returns to the inbox. */
+function useUndoDecline() {
+  const queryClient = useQueryClient();
+
+  const undo = useMutation({
+    mutationFn: async (requestId: string) =>
+      call(api.api.requests[":id"].decline.$delete({ param: { id: requestId } })),
+    onError: (error, requestId) => toastError(error, () => undo.mutate(requestId)),
+    onSettled: async () => queryClient.invalidateQueries(inboxQuery),
+  });
+
+  return undo;
+}
+
 export function useDeclineRequest() {
   const queryClient = useQueryClient();
+  const undo = useUndoDecline();
 
   const decline = useMutation({
     mutationFn: async (requestId: string) =>
@@ -65,6 +80,13 @@ export function useDeclineRequest() {
       );
 
       return { previous };
+    },
+    onSuccess: (_result, requestId, context) => {
+      toastUndo("Retirée de vos demandes", () => {
+        queryClient.setQueryData(inboxQuery.queryKey, context.previous);
+
+        undo.mutate(requestId);
+      });
     },
     onError: (error, requestId, context) => {
       queryClient.setQueryData(inboxQuery.queryKey, context?.previous);

@@ -22,3 +22,8 @@ export function toastError(error: unknown, retry?: () => void) {
 export function toastSuccess(title: string, description?: string) {
   toastManager.add({ type: "success", title, description });
 }
+
+/** Confirms an action that can be taken back: the toast offers "Annuler" rather than a dialog asking first. */
+export function toastUndo(title: string, undo: () => void) {
+  toastManager.add({ type: "success", title, actionProps: { children: "Annuler", onClick: undo } });
+}

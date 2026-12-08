@@ -320,4 +320,19 @@ export const requestRoutes = new Hono<AppEnv>()
     inBackground(c, publishLive(c.env, [viewer.id], ["requests"]));
 
     return c.body(null, 204);
+  })
+  // Undoes "Pas pour moi": the request comes back to this tutor's inbox.
+  .delete("/:id/decline", async (c) => {
+    const viewer = requireRole(c, "tutor");
+
+    await c
+      .get("db")
+      .delete(requestOffers)
+      .where(
+        and(eq(requestOffers.requestId, c.req.param("id")), eq(requestOffers.tutorId, viewer.id)),
+      );
+
+    inBackground(c, publishLive(c.env, [viewer.id], ["requests"]));
+
+    return c.body(null, 204);
   });
