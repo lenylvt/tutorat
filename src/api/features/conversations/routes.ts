@@ -100,6 +100,13 @@ export const conversationRoutes = new Hono<AppEnv>()
       rows.map((row) => row.message.id),
     );
 
+    // Read before this visit marks everything read: the thread opens at what was new.
+    const people = await db
+      .select({ id: users.id, name: users.name, lastReadAt: conversationMembers.lastReadAt })
+      .from(conversationMembers)
+      .innerJoin(users, eq(users.id, conversationMembers.userId))
+      .where(eq(conversationMembers.conversationId, access.conversation.id));
+
     if (access.isMember) {
       await db
         .update(conversationMembers)
@@ -116,11 +123,8 @@ export const conversationRoutes = new Hono<AppEnv>()
       ...summary,
       canWrite: access.canWrite,
       canDelete: isTeam(viewer.roles),
-      members: await db
-        .select({ id: users.id, name: users.name })
-        .from(conversationMembers)
-        .innerJoin(users, eq(users.id, conversationMembers.userId))
-        .where(eq(conversationMembers.conversationId, access.conversation.id)),
+      readUpTo: people.find((person) => person.id === viewer.id)?.lastReadAt ?? null,
+      members: people.map(({ id, name }) => ({ id, name })),
       messages: rows.map(({ message, authorName }) => ({
         ...message,
         body: message.deletedAt ? "" : message.body,

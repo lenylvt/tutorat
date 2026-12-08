@@ -1,26 +1,91 @@
 import { useQuery } from "@tanstack/react-query";
+import { ArrowDownIcon } from "lucide-react";
 
+import { useViewer } from "@/web/features/session";
+import { formatCountOf } from "@/web/lib/format";
 import { useDocumentTitle } from "@/web/lib/hooks/use-document-title";
 import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
+import { Button } from "@/web/lib/ui/button";
 
 import { ConversationHeader } from "./conversation-header";
 import { MessageComposer } from "./message-composer";
 import { conversationQuery } from "../message-queries";
+import type { Conversation } from "../message-queries";
 import { MessageThread } from "./message-thread";
 import { useDeleteMessage } from "./use-delete-message";
 import { usePendingMessages } from "./use-pending-messages";
 import { useLiveConversation } from "./use-live-conversation";
+import { useThreadFollow } from "./use-thread-follow";
+
+// Mounted once the thread is there, so it can open on the first message that is new.
+function ConversationBody({
+  conversationId,
+  conversation,
+}: {
+  conversationId: string;
+  conversation: Conversation;
+}) {
+  const viewer = useViewer();
+  const remove = useDeleteMessage(conversationId);
+  const pending = usePendingMessages(conversationId);
+  const messages = [...conversation.messages, ...pending.map((sent) => sent.message)];
+  const follow = useThreadFollow(messages, viewer.id, conversation.readUpTo);
+
+  return (
+    <>
+      <ConversationHeader conversation={conversation} />
+      <MessageThread
+        conversation={{ ...conversation, messages }}
+        endRef={follow.observeEnd}
+        firstUnreadId={follow.firstUnreadId}
+        onDelete={conversation.canDelete ? (messageId) => remove.mutate(messageId) : undefined}
+        unreadRef={follow.unreadRef}
+        waitingIds={
+          new Set(pending.filter((sent) => sent.isWaitingForNetwork).map((sent) => sent.message.id))
+        }
+      />
+      <div className="sticky bottom-0 bg-background/92 px-3 pt-2 pb-[max(--spacing(3),env(safe-area-inset-bottom))] backdrop-blur-md lg:px-8">
+        {!follow.isAtBottom && (
+          <Button
+            aria-label={
+              follow.unseenCount > 0
+                ? `Voir ${formatCountOf(follow.unseenCount, "nouveau message", "nouveaux messages")}`
+                : "Revenir aux derniers messages"
+            }
+            className="absolute -top-12 end-3 rounded-full shadow-xs/5 lg:end-8"
+            onClick={follow.scrollToEnd}
+            size={follow.unseenCount > 0 ? "sm" : "icon-sm"}
+            variant="outline"
+          >
+            <ArrowDownIcon aria-hidden="true" />
+            {follow.unseenCount > 0 && (
+              <span className="tabular-nums">
+                {formatCountOf(follow.unseenCount, "nouveau message", "nouveaux messages")}
+              </span>
+            )}
+          </Button>
+        )}
+        {conversation.canWrite ? (
+          <MessageComposer conversationId={conversationId} />
+        ) : (
+          <p className="py-2 text-center text-muted-foreground text-sm">
+            {conversation.isArchived
+              ? "Conversation archivée : on ne peut plus y écrire."
+              : "Vous lisez cette conversation sans y écrire."}
+          </p>
+        )}
+      </div>
+    </>
+  );
+}
 
 /** A conversation on the whole screen, live: header, messages, and the composer pinned at the bottom. */
 export function ConversationPage({ conversationId }: { conversationId: string }) {
   const conversation = useQuery(conversationQuery(conversationId));
-  const remove = useDeleteMessage(conversationId);
-  const pending = usePendingMessages(conversationId);
-  const data = conversation.data;
 
   useLiveConversation(conversationId);
 
-  useDocumentTitle(data?.title ?? "Conversation");
+  useDocumentTitle(conversation.data?.title ?? "Conversation");
 
   return (
     <div className="flex flex-1 flex-col">
@@ -34,33 +99,12 @@ export function ConversationPage({ conversationId }: { conversationId: string })
           <ErrorState error={conversation.error} onRetry={() => void conversation.refetch()} />
         </div>
       )}
-      {data && (
-        <>
-          <ConversationHeader conversation={data} />
-          <MessageThread
-            conversation={{
-              ...data,
-              messages: [...data.messages, ...pending.map((sent) => sent.message)],
-            }}
-            waitingIds={
-              new Set(
-                pending.filter((sent) => sent.isWaitingForNetwork).map((sent) => sent.message.id),
-              )
-            }
-            onDelete={data.canDelete ? (messageId) => remove.mutate(messageId) : undefined}
-          />
-          <div className="sticky bottom-0 bg-background/92 px-3 pt-2 pb-[max(--spacing(3),env(safe-area-inset-bottom))] backdrop-blur-md lg:px-8">
-            {data.canWrite ? (
-              <MessageComposer conversationId={conversationId} key={conversationId} />
-            ) : (
-              <p className="py-2 text-center text-muted-foreground text-sm">
-                {data.isArchived
-                  ? "Conversation archivée : on ne peut plus y écrire."
-                  : "Vous lisez cette conversation sans y écrire."}
-              </p>
-            )}
-          </div>
-        </>
+      {conversation.data && (
+        <ConversationBody
+          conversation={conversation.data}
+          conversationId={conversationId}
+          key={conversationId}
+        />
       )}
     </div>
   );

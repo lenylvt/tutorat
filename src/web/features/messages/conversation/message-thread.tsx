@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import type { Ref } from "react";
 
 import { useViewer } from "@/web/features/session";
 import { cn } from "@/web/lib/cn";
@@ -14,6 +15,10 @@ type MessageThreadProps = {
   /** Messages of this person that cannot leave until the network is back. */
   waitingIds?: ReadonlySet<string>;
   onDelete?: (messageId: string) => void;
+  /** Where the "Nouveaux messages" line goes, and the refs the thread follows by. */
+  firstUnreadId: string | null;
+  unreadRef: Ref<HTMLDivElement>;
+  endRef: Ref<HTMLDivElement>;
 };
 
 function sendStatus(messageId: string, waitingIds: ReadonlySet<string> | undefined) {
@@ -24,18 +29,20 @@ function sendStatus(messageId: string, waitingIds: ReadonlySet<string> | undefin
   return messageId.startsWith("pending-") ? "Envoi…" : null;
 }
 
-/** Days, then blocks of one person's messages, newest at the bottom; follows new messages. */
-export function MessageThread({ conversation, waitingIds, onDelete }: MessageThreadProps) {
+/** Days, then blocks of one person's messages, newest at the bottom. */
+export function MessageThread({
+  conversation,
+  waitingIds,
+  onDelete,
+  firstUnreadId,
+  unreadRef,
+  endRef,
+}: MessageThreadProps) {
   const viewer = useViewer();
-  const endRef = useRef<HTMLDivElement>(null);
   const [today] = useState(() => dayOf(new Date()));
   const [yesterday] = useState(() => dayOf(new Date(Date.now() - 86_400_000)));
   const count = conversation.messages.length;
   const isGroupChat = conversation.members.length > 2 || conversation.type !== "direct";
-
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "end" });
-  }, [count]);
 
   if (count === 0) {
     return (
@@ -52,7 +59,7 @@ export function MessageThread({ conversation, waitingIds, onDelete }: MessageThr
 
   return (
     <div className="flex flex-1 flex-col gap-6 px-4 py-5 lg:px-8">
-      {groupMessages(conversation.messages).map((day) => (
+      {groupMessages(conversation.messages, firstUnreadId).map((day) => (
         <section
           aria-label={formatDayHeading(day.day, today, yesterday)}
           className="flex flex-col gap-4"
@@ -66,31 +73,41 @@ export function MessageThread({ conversation, waitingIds, onDelete }: MessageThr
             const last = run.messages.at(-1);
 
             return (
-              <div
-                className={cn("flex flex-col gap-1", isMine ? "items-end" : "items-start")}
-                key={run.key}
-              >
-                {!isMine && (isGroupChat || run.isFromTeam) && (
-                  <span className="flex items-center gap-1.5 px-1 text-muted-foreground text-xs">
-                    {run.authorName ?? "Compte supprimé"}
-                    {run.isFromTeam && <Badge variant="outline">Équipe</Badge>}
-                  </span>
+              <div className="flex flex-col gap-4" key={run.key}>
+                {run.key === firstUnreadId && (
+                  <div
+                    className="flex items-center gap-3 text-muted-foreground text-xs"
+                    ref={unreadRef}
+                    role="separator"
+                  >
+                    <span aria-hidden="true" className="h-px flex-1 bg-border" />
+                    Nouveaux messages
+                    <span aria-hidden="true" className="h-px flex-1 bg-border" />
+                  </div>
                 )}
-                <div className="flex w-full flex-col gap-0.5">
-                  {run.messages.map((message) => (
-                    <MessageBubble
-                      isMine={isMine}
-                      key={message.id}
-                      message={message}
-                      onDelete={onDelete ? () => onDelete(message.id) : undefined}
-                    />
-                  ))}
+                <div className={cn("flex flex-col gap-1", isMine ? "items-end" : "items-start")}>
+                  {!isMine && (isGroupChat || run.isFromTeam) && (
+                    <span className="flex items-center gap-1.5 px-1 text-muted-foreground text-xs">
+                      {run.authorName ?? "Compte supprimé"}
+                      {run.isFromTeam && <Badge variant="outline">Équipe</Badge>}
+                    </span>
+                  )}
+                  <div className="flex w-full flex-col gap-0.5">
+                    {run.messages.map((message) => (
+                      <MessageBubble
+                        isMine={isMine}
+                        key={message.id}
+                        message={message}
+                        onDelete={onDelete ? () => onDelete(message.id) : undefined}
+                      />
+                    ))}
+                  </div>
+                  {last && (
+                    <span className="px-1 text-muted-foreground text-xs tabular-nums">
+                      {sendStatus(last.id, waitingIds) ?? formatClock(last.createdAt)}
+                    </span>
+                  )}
                 </div>
-                {last && (
-                  <span className="px-1 text-muted-foreground text-xs tabular-nums">
-                    {sendStatus(last.id, waitingIds) ?? formatClock(last.createdAt)}
-                  </span>
-                )}
               </div>
             );
           })}

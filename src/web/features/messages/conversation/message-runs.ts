@@ -14,7 +14,11 @@ export type MessageRun = {
 
 export type MessageDay = { day: string; runs: Array<MessageRun> };
 
-export function groupMessages(messages: ReadonlyArray<ChatMessage>) {
+/** `breakBeforeId` starts a new block at that message, for the "Nouveaux messages" line. */
+export function groupMessages(
+  messages: ReadonlyArray<ChatMessage>,
+  breakBeforeId: string | null = null,
+) {
   const days: Array<MessageDay> = [];
 
   for (const message of messages) {
@@ -32,6 +36,7 @@ export function groupMessages(messages: ReadonlyArray<ChatMessage>) {
 
     const isSameRun =
       run !== undefined &&
+      message.id !== breakBeforeId &&
       previous !== undefined &&
       run.authorId === message.authorId &&
       new Date(message.createdAt).getTime() - new Date(previous.createdAt).getTime() < RUN_GAP_MS;
