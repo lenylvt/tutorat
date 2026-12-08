@@ -32,6 +32,7 @@ import { requireActive, requireViewer } from "../../lib/viewer";
 import { linkFiles, linkedFiles } from "../files/file-links";
 import { publishLive } from "../live/publish-live";
 import { notify } from "../notifications/notify";
+import { lessonAsks } from "./lesson-asks";
 import { loadLessonCards } from "./lesson-cards";
 import { inList } from "../../lib/in-list";
 
@@ -155,6 +156,7 @@ export const lessonRoutes = new Hono<AppEnv>()
       myRole: isTutor ? "tutor" : isStudent ? "student" : "team",
       contents,
       files: await linkedFiles(db, "lesson", [id]),
+      asks: isTutor || isTeamViewer ? await lessonAsks(db, id) : [],
       conversationId: conversation?.id ?? null,
       team: teamView,
     });

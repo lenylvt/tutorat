@@ -19,6 +19,7 @@ import { Badge } from "@/web/lib/ui/badge";
 import { Button } from "@/web/lib/ui/button";
 
 import { CancelDialog } from "./cancel-dialog";
+import { LessonAsks } from "./lesson-asks";
 import { lessonQuery } from "./lesson-queries";
 import type { LessonDetail } from "./lesson-queries";
 import { LateMenu } from "./late-menu";
@@ -213,6 +214,7 @@ function LessonContent({ lesson }: { lesson: LessonDetail }) {
           <Actions lesson={lesson} />
         </div>
       </Section>
+      <LessonAsks asks={lesson.asks} />
       <Section title="Contenu de séance">
         <div className="flex flex-col gap-4">
           {lesson.contents.length === 0 && lesson.files.length === 0 && (
