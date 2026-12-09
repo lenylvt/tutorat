@@ -7,7 +7,7 @@ import { ChoiceCombobox } from "@/web/lib/controls/choice-combobox";
 import { Segmented } from "@/web/lib/controls/segmented";
 import { Button } from "@/web/lib/ui/button";
 import { CardPanel } from "@/web/lib/ui/card";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/web/lib/ui/field";
+import { Field, FieldError, FieldLabel } from "@/web/lib/ui/field";
 import { Input } from "@/web/lib/ui/input";
 import { Label } from "@/web/lib/ui/label";
 import { Spinner } from "@/web/lib/ui/spinner";
@@ -167,11 +167,7 @@ export function SchoolStep({ onDone, onTeacher }: SchoolStepProps) {
                   onChange={(event) => field.handleChange(event.target.value)}
                   value={field.state.value}
                 />
-                {message ? (
-                  <FieldError match>{message}</FieldError>
-                ) : (
-                  <FieldDescription>Tel qu’il s’affiche aux autres.</FieldDescription>
-                )}
+                {message && <FieldError match>{message}</FieldError>}
               </Field>
             );
           }}
@@ -184,20 +180,26 @@ export function SchoolStep({ onDone, onTeacher }: SchoolStepProps) {
                   <div className="flex flex-col gap-2">
                     <Label className="flex items-center justify-between gap-4 rounded-xl border p-4">
                       <span className="flex flex-col gap-0.5">
-                        <span className="font-medium">Je veux être tuteur</span>
+                        <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                          <span className="font-medium">Je veux être tuteur</span>
+                          <span className="flex items-center gap-1 font-normal text-muted-foreground text-xs">
+                            Valorisé sur
+                            {/* Dark blue on transparent: it needs a light chip in dark mode. The image is padded on top so the wordmark sits on the text's centre line. */}
+                            <img
+                              alt="Parcoursup"
+                              className="h-3.5 w-auto bg-white px-1"
+                              height={14}
+                              src="/parcoursup.png"
+                              width={79}
+                            />
+                          </span>
+                        </span>
                         <span className="font-normal text-muted-foreground text-sm">
                           Aider des élèves sur les chapitres que vous maîtrisez.
                         </span>
                       </span>
                       <Switch checked={field.state.value} onCheckedChange={field.handleChange} />
                     </Label>
-                    {level === "tle" && !features.finalYearStudents && !field.state.value && (
-                      <p className="text-muted-foreground text-sm" role="status">
-                        L’aide aux terminales n’est pas encore ouverte : sans le tutorat, vous ne
-                        pourrez rien faire dans l’app pour l’instant. Vous pourrez devenir tuteur
-                        plus tard depuis votre profil.
-                      </p>
-                    )}
                   </div>
                 )}
               </form.Field>

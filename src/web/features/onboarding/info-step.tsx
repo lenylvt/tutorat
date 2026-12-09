@@ -1,4 +1,4 @@
-import { EyeIcon, HandHelpingIcon, ShieldCheckIcon } from "@/web/lib/icons";
+import { EyeIcon, HandHelpingIcon } from "@/web/lib/icons";
 
 import { Button } from "@/web/lib/ui/button";
 import { CardPanel } from "@/web/lib/ui/card";
@@ -9,13 +9,12 @@ import { useAcceptInfo } from "./onboarding-mutations";
 const POINTS = [
   {
     icon: HandHelpingIcon,
-    text: "Des terminales aident des secondes et des premières, sur un chapitre précis, au lycée.",
+    text: "Des élèves plus avancés aident les autres sur un chapitre précis. Vous demandez, un tuteur accepte, et la séance a lieu au lycée, sur une heure de l’emploi du temps.",
   },
   {
     icon: EyeIcon,
-    text: "Les échanges (messages, fichiers, séances) sont visibles par l’équipe du projet et le staff.",
+    text: "Vos messages, fichiers et séances peuvent être lus par l’équipe du projet et le staff.",
   },
-  { icon: ShieldCheckIcon, text: "Aucune note, aucun appel : vous pouvez annuler à tout moment." },
 ];
 
 export function InfoStep({ onDone }: { onDone: () => void }) {
