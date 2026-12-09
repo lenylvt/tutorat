@@ -4,7 +4,7 @@ import { CalendarXIcon } from "@/web/lib/icons";
 import { EmptyState, ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 
 import { openSlotsQuery } from "../request-queries";
-import { SlotPicker } from "../slot-picker";
+import { TutorSlotPicker } from "../tutor-slot-picker";
 
 type SlotsFieldProps = {
   chapterId: string;
@@ -47,5 +47,5 @@ export function SlotsField({ chapterId, tutorId, selected, onChange }: SlotsFiel
     );
   }
 
-  return <SlotPicker onChange={onChange} selected={selected} slots={offered} />;
+  return <TutorSlotPicker onChange={onChange} selected={selected} slots={offered} />;
 }

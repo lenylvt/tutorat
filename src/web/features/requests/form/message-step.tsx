@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import type { RequestKind } from "@/shared/requests";
+import { SummaryList } from "@/web/lib/screen/summary-list";
 import { Field, FieldError, FieldLabel } from "@/web/lib/ui/field";
 import { Textarea } from "@/web/lib/ui/textarea";
 
@@ -30,12 +31,12 @@ export function MessageStep({
   return (
     <div className="flex flex-col gap-5">
       {summary && (
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-xl bg-muted px-4 py-3">
-          <dt className="text-muted-foreground">Chapitre</dt>
-          <dd>{summary.chapterTitle}</dd>
-          <dt className="text-muted-foreground">Créneaux</dt>
-          <dd className="tabular-nums">{summary.slotCount}</dd>
-        </dl>
+        <SummaryList
+          rows={[
+            { label: "Chapitre", value: summary.chapterTitle },
+            { label: "Créneaux", value: String(summary.slotCount) },
+          ]}
+        />
       )}
       <Field invalid={error !== undefined}>
         <FieldLabel>{isQuestion ? "Votre question" : "Message (facultatif)"}</FieldLabel>

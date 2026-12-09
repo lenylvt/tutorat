@@ -23,8 +23,8 @@ import { Spinner } from "@/web/lib/ui/spinner";
 import { myRequestsQuery, openSlotsQuery } from "./request-queries";
 import type { MyRequest } from "./request-queries";
 import { isExpired, requestStatus } from "./request-status";
-import { parseSlotKeys, slotKey } from "./slot-keys";
-import { SlotPicker } from "./slot-picker";
+import { parseSlotKeys, slotKey } from "@/web/lib/controls/slot-keys";
+import { TutorSlotPicker } from "./tutor-slot-picker";
 
 function AddSlots({ request }: { request: MyRequest }) {
   const queryClient = useQueryClient();
@@ -63,7 +63,7 @@ function AddSlots({ request }: { request: MyRequest }) {
       )}
       {free.length > 0 && (
         <div className="flex flex-col gap-4">
-          <SlotPicker onChange={setSelected} selected={selected} slots={free} />
+          <TutorSlotPicker onChange={setSelected} selected={selected} slots={free} />
           <Button disabled={selected.size === 0 || add.isPending} onClick={() => add.mutate()}>
             {add.isPending && <Spinner aria-hidden="true" />}
             {selected.size === 0
