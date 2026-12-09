@@ -1,4 +1,4 @@
-import { ChoiceCombobox } from "@/web/lib/controls/choice-combobox";
+import { ChoiceSelect } from "@/web/lib/controls/choice-select";
 import { Field, FieldError, FieldLabel } from "@/web/lib/ui/field";
 
 import { TutorField } from "./tutor-field";
@@ -16,7 +16,10 @@ type SubjectStepProps = {
   onTutorChange: (tutorId: string | null) => void;
 };
 
-/** The "Sur quel chapitre ?" step: subject, then its chapter, then a tutor if wanted. */
+/**
+ * The "Sur quel chapitre ?" step: subject, then its chapter, then a tutor if wanted. Subjects and
+ * a subject's chapters are short lists, so plain menus; only the tutor list, which can be long, has a search.
+ */
 export function SubjectStep({
   subjects,
   chapters,
@@ -33,7 +36,7 @@ export function SubjectStep({
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field>
           <FieldLabel>Matière</FieldLabel>
-          <ChoiceCombobox
+          <ChoiceSelect
             ariaLabel="Matière"
             onChange={onSubjectChange}
             options={subjects}
@@ -43,7 +46,7 @@ export function SubjectStep({
         </Field>
         <Field invalid={error !== null}>
           <FieldLabel>Chapitre</FieldLabel>
-          <ChoiceCombobox
+          <ChoiceSelect
             ariaLabel="Chapitre"
             isDisabled={subjectId === null}
             onChange={onChapterChange}
