@@ -48,7 +48,7 @@ export function NavList({ onNavigate, density = "compact" }: NavListProps) {
               >
                 <item.icon
                   aria-hidden="true"
-                  className="size-4 shrink-0 text-muted-foreground group-data-[current=true]/nav:text-foreground"
+                  className="size-4 shrink-0 text-nav-icon group-data-[current=true]/nav:text-foreground"
                 />
                 <span className="truncate">{item.label}</span>
               </Link>
