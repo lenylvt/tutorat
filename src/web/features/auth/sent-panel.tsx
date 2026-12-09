@@ -1,7 +1,8 @@
-import { LinkIcon } from "@/web/lib/icons";
+import { InboxIcon, LinkIcon } from "@/web/lib/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { MONLYCEE_WEBMAIL_URL } from "@/shared/auth";
 import { sessionQuery } from "@/web/features/session";
 import { authClient } from "@/web/lib/auth-client";
 import { Button } from "@/web/lib/ui/button";
@@ -64,6 +65,14 @@ export function SentPanel({ email, devLink, devCode, onChangeEmail, onSignedIn }
         <span className="break-all font-medium text-foreground">{email}</span>. Pensez à regarder
         dans les spams.
       </p>
+      <Button
+        render={<a href={MONLYCEE_WEBMAIL_URL} rel="noreferrer" target="_blank" />}
+        size="lg"
+        variant="outline"
+      >
+        <InboxIcon aria-hidden="true" />
+        Ouvrir ma messagerie
+      </Button>
       <form
         className="flex flex-col gap-4"
         onSubmit={(event) => {
@@ -119,7 +128,7 @@ export function SentPanel({ email, devLink, devCode, onChangeEmail, onSignedIn }
         </Button>
       )}
       <Button onClick={onChangeEmail} variant="ghost">
-        Changer d’adresse ou renvoyer
+        Changer d’identifiant ou renvoyer
       </Button>
     </CardPanel>
   );

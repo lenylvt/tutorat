@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 
-import { signInEmailSchema } from "@/shared/auth";
+import { MONLYCEE_DOMAIN, monlyceeAddressSchema } from "@/shared/auth";
 import { sessionQuery } from "@/web/features/session";
 import { api } from "@/web/lib/api";
 import { call, errorMessage } from "@/web/lib/api-call";
@@ -22,7 +22,12 @@ import {
   CardPanel,
 } from "@/web/lib/ui/card";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/web/lib/ui/field";
-import { Input } from "@/web/lib/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from "@/web/lib/ui/input-group";
 import { Spinner } from "@/web/lib/ui/spinner";
 
 import { AutoHeight } from "@/web/lib/screen/auto-height";
@@ -32,11 +37,11 @@ import { useVisualViewport } from "./use-visual-viewport";
 // The link opens in the default browser: checking the session now and then brings this tab in too.
 const SESSION_POLL_MS = 3000;
 
-const formSchema = z.object({ email: signInEmailSchema });
+const formSchema = z.object({ identifiant: monlyceeAddressSchema });
 
 type Sent = { email: string; devLink: string | null; devCode: string | null };
 
-/** Sign-in: one field, the e-mail address, and a button under it. */
+/** Sign-in: one field, the monlycee.net identifiant, and a button under it. */
 export function LoginPage() {
   useDocumentTitle("Connexion");
 
@@ -55,16 +60,16 @@ export function LoginPage() {
   const isSignedIn = Boolean(session.data?.viewer);
 
   const form = useForm({
-    defaultValues: { email: "" },
+    defaultValues: { identifiant: "" },
     validators: { onSubmit: formSchema },
     onSubmit: async ({ value }) => {
-      const email = formSchema.parse(value).email;
+      const email = formSchema.parse(value).identifiant;
 
       setSendError(null);
 
       try {
         const { devLink, devCode } = await call(
-          api.api.session["magic-link"].$post({ json: { email } }),
+          api.api.session["magic-link"].$post({ json: { identifiant: value.identifiant } }),
         );
 
         // Closing the keyboard lets the card glide back to the centre of the screen.
@@ -96,7 +101,7 @@ export function LoginPage() {
             <CardFrameTitle>{sent === null ? "Connexion" : "E-mail envoyé"}</CardFrameTitle>
             <CardFrameDescription>
               {sent === null
-                ? "Recevez un code de connexion par e-mail."
+                ? `Avec votre compte ${MONLYCEE_DOMAIN}.`
                 : "Saisissez le code reçu pour vous connecter."}
             </CardFrameDescription>
           </CardFrameHeader>
@@ -115,31 +120,36 @@ export function LoginPage() {
                           void form.handleSubmit();
                         }}
                       >
-                        <form.Field name="email">
+                        <form.Field name="identifiant">
                           {(field) => {
                             const message =
                               field.state.meta.errors[0]?.message ?? sendError ?? undefined;
 
                             return (
                               <Field invalid={message !== undefined} name={field.name}>
-                                <FieldLabel>Adresse e-mail</FieldLabel>
-                                <Input
-                                  autoCapitalize="none"
-                                  autoComplete="email"
-                                  autoCorrect="off"
-                                  enterKeyHint="go"
-                                  onBlur={field.handleBlur}
-                                  onChange={(event) => field.handleChange(event.target.value)}
-                                  inputMode="email"
-                                  ref={inputRef}
-                                  size="lg"
-                                  spellCheck={false}
-                                  type="email"
-                                  value={field.state.value}
-                                />
+                                <FieldLabel>Identifiant</FieldLabel>
+                                <InputGroup>
+                                  <InputGroupInput
+                                    autoCapitalize="none"
+                                    autoComplete="username"
+                                    autoCorrect="off"
+                                    enterKeyHint="go"
+                                    onBlur={field.handleBlur}
+                                    onChange={(event) => field.handleChange(event.target.value)}
+                                    placeholder="prénom.nom"
+                                    ref={inputRef}
+                                    size="lg"
+                                    spellCheck={false}
+                                    type="text"
+                                    value={field.state.value}
+                                  />
+                                  <InputGroupAddon align="inline-end">
+                                    <InputGroupText>@{MONLYCEE_DOMAIN}</InputGroupText>
+                                  </InputGroupAddon>
+                                </InputGroup>
                                 {message === undefined ? (
                                   <FieldDescription>
-                                    Celle que vous consultez : vos notifications y arriveront aussi.
+                                    Le même identifiant que sur l’ENT.
                                   </FieldDescription>
                                 ) : (
                                   <FieldError match>{message}</FieldError>

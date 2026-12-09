@@ -38,8 +38,8 @@ API (`src/api/features/`): one folder per domain; `live/` holds the `LiveChannel
 - Push messages carry no payload; `public/sw.js` fetches `/api/me/notifications/latest`.
 - Sign-in mail carries a 6-digit code and a link: the installed app (iOS PWA) cannot read the cookies the link sets in the default browser, so it signs in with the code.
 - Live topics are the first part of query keys (`src/shared/live.ts`); a new query family needs its topic there to update live.
-- Sign-in takes any e-mail address, not the ENT identifiant: monlycee.net rejects Cloudflare Email Service (450, reverse hostname).
-- Mail goes through Cloudflare Email Service (`EMAIL` binding, from `MAIL_FROM` on lenylvt.cc); with `DEV_SHOW_MAGIC_LINK=true` it is only logged and the link shows on screen.
+- Sign-in takes the ENT identifiant (`monlyceeAddressSchema`, stored as `<identifiant>@monlycee.net`); the sent screen links to the ENT webmail.
+- Mail goes through Reloop (`api/lib/mail.ts`, secret `RELOOP_API_KEY`, from `MAIL_FROM` on mail.tutorat.lenylvt.cc), never Cloudflare Email Service: monlycee.net rejects it (450, reverse hostname). With `DEV_SHOW_MAGIC_LINK=true` mail is only logged and the link shows on screen.
 - D1 refuses a statement with more than 100 bound parameters; local SQLite accepts thousands, so dev never shows it. A list of ids that grows with use goes through `inList` (`api/lib/in-list.ts`, one JSON parameter), never `inArray`. A multi-row insert binds rows × columns, so a list that grows goes in slices that stay under 100.
 - Route files import their `validateSearch` schema from its own file (`features/team/dashboard/dashboard-search`), never from the feature's `index.ts`: route configs sit in the entry chunk, and a barrel import there drags the whole feature into the sign-in page (measured 413 → 184 kB of preloaded JS).
 - Notification links may carry a query string (`?onglet=`): the drawer opens them with `navigate({ href })`.

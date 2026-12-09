@@ -51,7 +51,7 @@ function actorSummary(actor: Viewer | null) {
 
 export const sessionRoutes = new Hono<AppEnv>()
   .post("/magic-link", validate("json", magicLinkRequestSchema), async (c) => {
-    const { email, callbackPath } = c.req.valid("json");
+    const { identifiant: email, callbackPath } = c.req.valid("json");
 
     // Before the access list too, so nobody can probe which addresses are on it at speed.
     const { success: isWithinLimit } = await c.env.SIGN_IN_LIMIT.limit({

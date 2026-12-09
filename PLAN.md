@@ -41,10 +41,10 @@ Toute action du staff, des référents et de l'admin va dans le **journal** (qui
 
 ### 3.1 Connexion
 
-1. L'élève saisit **son adresse e-mail**, celle qu'il consulte (monlycee.net refuse les mails de Cloudflare, donc pas d'identifiant ENT).
+1. L'élève saisit **son identifiant monlycee.net** (l'adresse complète marche aussi) ; le mail part par Reloop vers `<identifiant>@monlycee.net`, et l'écran suivant ouvre le webmail de l'ENT.
 2. Un lien de connexion part par mail ; l'écran suivant rappelle l'adresse et conseille de regarder les spams.
 3. Le lien ouvre une session **longue (1 an, renouvelée à chaque visite)**. L'admin ou le staff peut déconnecter une personne ou tout le monde.
-4. Toute adresse est acceptée, sauf si le réglage `accès réservé à la liste` est activé : seules les adresses collées par le staff dans la liste d'accès peuvent alors se connecter.
+4. Tout identifiant monlycee.net est accepté, sauf si le réglage `accès réservé à la liste` est activé : seules les adresses `@monlycee.net` collées par le staff dans la liste d'accès peuvent alors se connecter.
 
 ### 3.2 Première visite (tout le monde)
 

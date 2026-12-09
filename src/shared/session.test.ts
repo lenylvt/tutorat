@@ -2,10 +2,10 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { magicLinkRequestSchema } from "./session";
 
-const EMAIL = "eleve@example.test";
+const IDENTIFIANT = "jeanne.baut";
 
 function accepts(callbackPath: string) {
-  return magicLinkRequestSchema.safeParse({ email: EMAIL, callbackPath }).success;
+  return magicLinkRequestSchema.safeParse({ identifiant: IDENTIFIANT, callbackPath }).success;
 }
 
 describe("magicLinkRequestSchema", () => {

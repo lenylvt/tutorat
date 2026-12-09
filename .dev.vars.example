@@ -7,6 +7,9 @@ BETTER_AUTH_SECRET=
 # Dev only: the login screen shows the magic link instead of waiting for the e-mail. Never set in production.
 DEV_SHOW_MAGIC_LINK=true
 
+# Reloop API key (reloop.sh, key "tutorat-mail"): sends sign-in mails and notification fallbacks.
+RELOOP_API_KEY=
+
 # Origin put in e-mailed links (overrides the production value in wrangler.jsonc).
 APP_URL=http://192.168.1.12:5173
 
