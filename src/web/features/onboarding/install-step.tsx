@@ -5,14 +5,16 @@ import { canTutor } from "@/shared/roles";
 import { EnablePushButton } from "@/web/features/push";
 import { useSession, useViewer } from "@/web/features/session";
 import { Button } from "@/web/lib/ui/button";
-import { CardPanel } from "@/web/lib/ui/card";
-import { Spinner } from "@/web/lib/ui/spinner";
 
-import { InstallOffer } from "./install-offer";
 import { isRunningInstalled } from "./install-platform";
+import { InstallOffer } from "./install-offer";
 import { useFinishOnboarding } from "./onboarding-mutations";
+import { StepForm } from "./step-form";
 
-/** Last step: install the app; tutors cannot skip it when the staff made it required. */
+/**
+ * Last step: install the app, or turn notifications on once installed. Continue finishes the
+ * first visit; tutors cannot put the install off when the staff made it required.
+ */
 export function InstallStep() {
   const viewer = useViewer();
   const { settings } = useSession();
@@ -27,39 +29,37 @@ export function InstallStep() {
     });
   }
 
-  if (isInstalled) {
-    return (
-      <CardPanel className="flex flex-col gap-4">
-        <p>L’app est installée sur ce téléphone. Activez les notifications pour ne rien rater.</p>
-        <EnablePushButton />
-        <Button disabled={finish.isPending} onClick={() => done(false)} size="lg">
-          {finish.isPending && <Spinner aria-hidden="true" />}
-          Commencer
-        </Button>
-      </CardPanel>
-    );
-  }
-
   return (
-    <CardPanel className="flex flex-col gap-4">
-      <InstallOffer />
-      <p className="text-muted-foreground text-sm">
-        Ouvrez ensuite l’app depuis l’écran d’accueil : elle demande de vous reconnecter avec un
-        code envoyé par e-mail.
-      </p>
-      <Button disabled={finish.isPending} onClick={() => done(false)} size="lg">
-        {finish.isPending && <Spinner aria-hidden="true" />}
-        C’est installé
-      </Button>
-      {isRequired ? (
-        <p className="text-center text-muted-foreground text-sm">
-          L’équipe demande aux tuteurs d’installer l’app pour recevoir les demandes.
-        </p>
+    <StepForm onSubmit={() => done(false)}>
+      {isInstalled ? (
+        <>
+          <p>L’app est installée sur ce téléphone. Activez les notifications pour ne rien rater.</p>
+          <EnablePushButton />
+        </>
       ) : (
-        <Button disabled={finish.isPending} onClick={() => done(true)} variant="ghost">
-          Plus tard
-        </Button>
+        <>
+          <InstallOffer />
+          <p className="text-muted-foreground text-sm">
+            Ouvrez ensuite l’app depuis l’écran d’accueil : elle demande de vous reconnecter avec un
+            code envoyé par e-mail.
+          </p>
+          {isRequired ? (
+            <p className="text-muted-foreground text-sm">
+              L’équipe demande aux tuteurs d’installer l’app pour recevoir les demandes.
+            </p>
+          ) : (
+            <Button
+              className="self-start"
+              disabled={finish.isPending}
+              onClick={() => done(true)}
+              type="button"
+              variant="ghost"
+            >
+              Plus tard
+            </Button>
+          )}
+        </>
       )}
-    </CardPanel>
+    </StepForm>
   );
 }

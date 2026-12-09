@@ -1,27 +1,45 @@
-import { EyeIcon, HandHelpingIcon } from "@/web/lib/icons";
-
-import { Button } from "@/web/lib/ui/button";
-import { CardPanel } from "@/web/lib/ui/card";
-import { Spinner } from "@/web/lib/ui/spinner";
+import { useViewer } from "@/web/features/session";
+import {
+  EyeIcon,
+  HandHelpingIcon,
+  MessageCircleQuestionIcon,
+  PresentationIcon,
+} from "@/web/lib/icons";
 
 import { useAcceptInfo } from "./onboarding-mutations";
+import { StepForm } from "./step-form";
+import type { OnboardingStepProps } from "./step-form";
 
 const POINTS = [
   {
     icon: HandHelpingIcon,
-    text: "Des élèves plus avancés aident les autres sur un chapitre précis. Vous demandez, un tuteur accepte, et la séance a lieu au lycée, sur une heure de l’emploi du temps.",
+    text: "Des élèves aident d’autres élèves, chapitre par chapitre. Vous demandez de l’aide, un tuteur accepte, et vous vous retrouvez au lycée sur une heure de l’emploi du temps.",
+  },
+  {
+    icon: MessageCircleQuestionIcon,
+    text: "Pour un point précis, posez plutôt une question par chat : le premier tuteur disponible vous répond.",
+  },
+  {
+    icon: PresentationIcon,
+    text: "Des séances Open Hours peuvent aussi avoir lieu : si l’une vous concerne, vous êtes prévenu et vous vous y inscrivez vous-même.",
   },
   {
     icon: EyeIcon,
-    text: "Vos messages, fichiers et séances peuvent être lus par l’équipe du projet et le staff.",
+    text: "L’équipe du tutorat et le staff du lycée peuvent lire vos messages, vos fichiers et vos séances.",
   },
 ];
 
-export function InfoStep({ onDone }: { onDone: () => void }) {
+/** What the tutoring is and who can read what; Continue records that the person read it. */
+export function InfoStep({ onDone }: OnboardingStepProps) {
+  const viewer = useViewer();
   const accept = useAcceptInfo();
 
   return (
-    <CardPanel className="flex flex-col gap-5">
+    <StepForm
+      onSubmit={() =>
+        viewer.infoAcceptedAt ? onDone() : accept.mutate(undefined, { onSuccess: onDone })
+      }
+    >
       <ul className="flex flex-col gap-4">
         {POINTS.map(({ icon: Icon, text }) => (
           <li className="flex gap-3" key={text}>
@@ -30,14 +48,6 @@ export function InfoStep({ onDone }: { onDone: () => void }) {
           </li>
         ))}
       </ul>
-      <Button
-        disabled={accept.isPending}
-        onClick={() => accept.mutate(undefined, { onSuccess: onDone })}
-        size="lg"
-      >
-        {accept.isPending && <Spinner aria-hidden="true" />}
-        J’ai compris, continuer
-      </Button>
-    </CardPanel>
+    </StepForm>
   );
 }

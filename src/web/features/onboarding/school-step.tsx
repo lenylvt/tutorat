@@ -3,18 +3,15 @@ import { useForm } from "@tanstack/react-form";
 import { LEVEL_LABELS, TRACK_LABELS, hasTrack } from "@/shared/levels";
 import { schoolProfileSchema } from "@/shared/me";
 import { useSchool, useSession, useViewer } from "@/web/features/session";
-import { ChoiceCombobox } from "@/web/lib/controls/choice-combobox";
-import { Segmented } from "@/web/lib/controls/segmented";
-import { Button } from "@/web/lib/ui/button";
-import { CardPanel } from "@/web/lib/ui/card";
-import { Field, FieldError, FieldLabel } from "@/web/lib/ui/field";
-import { Input } from "@/web/lib/ui/input";
+import { ChoiceToggle, ToggleRow, ToggleRows } from "@/web/lib/controls/toggle-rows";
+import { Field, FieldError } from "@/web/lib/ui/field";
 import { Label } from "@/web/lib/ui/label";
-import { Spinner } from "@/web/lib/ui/spinner";
 import { Switch } from "@/web/lib/ui/switch";
 
 import { useSaveSchoolProfile } from "./onboarding-mutations";
 import type { SchoolProfile } from "./onboarding-mutations";
+import { StepForm } from "./step-form";
+import type { OnboardingStepProps } from "./step-form";
 
 const LEVEL_OPTIONS = (["2nde", "1re", "tle"] as const).map((value) => ({
   value,
@@ -26,10 +23,11 @@ const TRACK_OPTIONS = (["generale", "stmg"] as const).map((value) => ({
   label: TRACK_LABELS[value],
 }));
 
-type SchoolStepProps = { onDone: () => void; onTeacher: () => void };
-
-/** Level, voie, class and displayed name; terminales can offer to tutor. */
-export function SchoolStep({ onDone, onTeacher }: SchoolStepProps) {
+/**
+ * Level, voie and class as rows of toggles, the look of every choice in the app, then the offer
+ * to tutor for the levels that can. The name was given on the step before and is saved here.
+ */
+export function SchoolStep({ name, onDone }: OnboardingStepProps & { name: string }) {
   const viewer = useViewer();
   const { features } = useSession();
   const school = useSchool();
@@ -39,7 +37,7 @@ export function SchoolStep({ onDone, onTeacher }: SchoolStepProps) {
     level: viewer.level === "alumni" || viewer.level === null ? "2nde" : viewer.level,
     track: viewer.track ?? "generale",
     classId: viewer.classId ?? "",
-    name: viewer.name,
+    name,
     wantsToTutor: viewer.tutorStatus !== "none",
   };
 
@@ -58,166 +56,129 @@ export function SchoolStep({ onDone, onTeacher }: SchoolStepProps) {
     },
   });
 
+  function pick(next: Partial<Pick<SchoolProfile, "level" | "track">>) {
+    if (next.level) {
+      form.setFieldValue("level", next.level);
+    }
+
+    if (next.track) {
+      form.setFieldValue("track", next.track);
+    }
+
+    // The class belongs to a level and a voie: changing either asks for it again.
+    form.setFieldValue("classId", "");
+  }
+
   return (
-    <CardPanel>
-      <form
-        className="flex flex-col gap-5"
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-
-          void form.handleSubmit();
-        }}
+    <StepForm onSubmit={() => void form.handleSubmit()}>
+      <form.Subscribe
+        selector={(state) => ({ level: state.values.level, track: state.values.track })}
       >
-        <form.Field name="level">
-          {(field) => (
-            <div className="flex flex-col gap-2">
-              <Label>Niveau</Label>
-              <Segmented
-                label="Niveau"
-                onChange={(level) => {
-                  field.handleChange(level);
+        {({ level, track }) => (
+          <form.Field name="classId">
+            {(classField) => {
+              const message = classField.state.meta.isTouched
+                ? classField.state.meta.errors[0]?.message
+                : undefined;
 
-                  form.setFieldValue("classId", "");
-                }}
-                options={LEVEL_OPTIONS}
-                value={field.state.value}
-              />
-            </div>
-          )}
-        </form.Field>
-        <form.Subscribe selector={(state) => state.values.level}>
-          {(level) =>
-            hasTrack(level) && (
-              <form.Field name="track">
-                {(field) => (
-                  <div className="flex flex-col gap-2">
-                    <Label>Voie</Label>
-                    <Segmented
-                      label="Voie"
-                      onChange={(track) => {
-                        field.handleChange(track);
+              const classes = school.classes.filter(
+                (schoolClass) =>
+                  schoolClass.level === level &&
+                  schoolClass.active &&
+                  // A class with no voie is mixed: it fits both.
+                  (!hasTrack(level) || schoolClass.track === null || schoolClass.track === track),
+              );
 
-                        form.setFieldValue("classId", "");
-                      }}
-                      options={TRACK_OPTIONS}
-                      value={field.state.value ?? "generale"}
-                    />
-                  </div>
-                )}
-              </form.Field>
-            )
-          }
-        </form.Subscribe>
-        <form.Subscribe
-          selector={(state) => ({ level: state.values.level, track: state.values.track })}
-        >
-          {({ level, track }) => (
-            <form.Field name="classId">
-              {(field) => {
-                const message = field.state.meta.isTouched
-                  ? field.state.meta.errors[0]?.message
-                  : undefined;
+              return (
+                <Field invalid={message !== undefined}>
+                  <ToggleRows>
+                    <ToggleRow title="Niveau">
+                      {LEVEL_OPTIONS.map((option) => (
+                        <ChoiceToggle
+                          key={option.value}
+                          onPressedChange={(isOn) => isOn && pick({ level: option.value })}
+                          pressed={level === option.value}
+                        >
+                          {option.label}
+                        </ChoiceToggle>
+                      ))}
+                    </ToggleRow>
+                    {hasTrack(level) && (
+                      <ToggleRow title="Voie">
+                        {TRACK_OPTIONS.map((option) => (
+                          <ChoiceToggle
+                            key={option.value}
+                            onPressedChange={(isOn) => isOn && pick({ track: option.value })}
+                            pressed={track === option.value}
+                          >
+                            {option.label}
+                          </ChoiceToggle>
+                        ))}
+                      </ToggleRow>
+                    )}
+                    <ToggleRow title="Classe">
+                      {classes.length === 0 ? (
+                        <p className="text-muted-foreground text-sm">
+                          Aucune classe ouverte à ce niveau. Écrivez à l’équipe.
+                        </p>
+                      ) : (
+                        classes.map((schoolClass) => (
+                          <ChoiceToggle
+                            key={schoolClass.id}
+                            onPressedChange={(isOn) => {
+                              if (isOn) {
+                                classField.handleChange(schoolClass.id);
 
-                const options = school.classes
-                  .filter(
-                    (schoolClass) =>
-                      schoolClass.level === level &&
-                      schoolClass.active &&
-                      // A class with no voie is mixed: it fits both.
-                      (!hasTrack(level) ||
-                        schoolClass.track === null ||
-                        schoolClass.track === track),
-                  )
-                  .map((schoolClass) => ({ value: schoolClass.id, label: schoolClass.name }));
-
-                return (
-                  <Field invalid={message !== undefined}>
-                    <FieldLabel>Classe</FieldLabel>
-                    <ChoiceCombobox
-                      ariaLabel="Classe"
-                      onChange={(classId) => {
-                        field.handleChange(classId);
-
-                        field.handleBlur();
-                      }}
-                      options={options}
-                      placeholder="Choisir ma classe"
-                      value={field.state.value === "" ? null : field.state.value}
-                    />
-                    {message && <FieldError match>{message}</FieldError>}
-                  </Field>
-                );
-              }}
-            </form.Field>
-          )}
-        </form.Subscribe>
-        <form.Field name="name">
-          {(field) => {
-            const message = field.state.meta.isTouched
-              ? field.state.meta.errors[0]?.message
-              : undefined;
-
-            return (
-              <Field invalid={message !== undefined}>
-                <FieldLabel>Prénom et nom</FieldLabel>
-                <Input
-                  autoComplete="name"
-                  onBlur={field.handleBlur}
-                  onChange={(event) => field.handleChange(event.target.value)}
-                  value={field.state.value}
-                />
-                {message && <FieldError match>{message}</FieldError>}
-              </Field>
-            );
-          }}
-        </form.Field>
-        <form.Subscribe selector={(state) => state.values.level}>
-          {(level) =>
-            (level === "tle" || (level === "1re" && features.firstYearTutors)) && (
-              <form.Field name="wantsToTutor">
-                {(field) => (
-                  <div className="flex flex-col gap-2">
-                    <Label className="flex items-center justify-between gap-4 rounded-xl border p-4">
-                      <span className="flex flex-col gap-0.5">
-                        <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                          <span className="font-medium">Je veux être tuteur</span>
-                          <span className="flex items-center gap-1 font-normal text-muted-foreground text-xs">
-                            Valorisé sur
-                            {/* Dark blue on transparent: it needs a light chip in dark mode. The image is padded on top so the wordmark sits on the text's centre line. */}
-                            <img
-                              alt="Parcoursup"
-                              className="h-3.5 w-auto bg-white px-1"
-                              height={14}
-                              src="/parcoursup.png"
-                              width={79}
-                            />
-                          </span>
-                        </span>
-                        <span className="font-normal text-muted-foreground text-sm">
-                          Aider des élèves sur les chapitres que vous maîtrisez.
-                        </span>
+                                classField.handleBlur();
+                              }
+                            }}
+                            pressed={classField.state.value === schoolClass.id}
+                          >
+                            {schoolClass.name}
+                          </ChoiceToggle>
+                        ))
+                      )}
+                    </ToggleRow>
+                  </ToggleRows>
+                  {message && <FieldError match>{message}</FieldError>}
+                </Field>
+              );
+            }}
+          </form.Field>
+        )}
+      </form.Subscribe>
+      <form.Subscribe selector={(state) => state.values.level}>
+        {(level) =>
+          (level === "tle" || (level === "1re" && features.firstYearTutors)) && (
+            <form.Field name="wantsToTutor">
+              {(field) => (
+                <Label className="flex items-center justify-between gap-4 rounded-xl border p-4">
+                  <span className="flex flex-col gap-0.5">
+                    <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                      <span className="font-medium">Je veux être tuteur</span>
+                      <span className="flex items-center gap-1 font-normal text-muted-foreground text-xs">
+                        Valorisé sur
+                        {/* Dark blue on transparent: it needs a light chip in dark mode. The image is padded on top so the wordmark sits on the text's centre line. */}
+                        <img
+                          alt="Parcoursup"
+                          className="h-3.5 w-auto bg-white px-1"
+                          height={14}
+                          src="/parcoursup.png"
+                          width={79}
+                        />
                       </span>
-                      <Switch checked={field.state.value} onCheckedChange={field.handleChange} />
-                    </Label>
-                  </div>
-                )}
-              </form.Field>
-            )
-          }
-        </form.Subscribe>
-        <form.Subscribe selector={(state) => state.isSubmitting}>
-          {(isSubmitting) => (
-            <Button disabled={isSubmitting} size="lg" type="submit">
-              {isSubmitting && <Spinner aria-hidden="true" />}
-              Continuer
-            </Button>
-          )}
-        </form.Subscribe>
-        <Button onClick={onTeacher} variant="ghost">
-          Je suis prof
-        </Button>
-      </form>
-    </CardPanel>
+                    </span>
+                    <span className="font-normal text-muted-foreground text-sm">
+                      Aider des élèves sur les chapitres que vous maîtrisez.
+                    </span>
+                  </span>
+                  <Switch checked={field.state.value} onCheckedChange={field.handleChange} />
+                </Label>
+              )}
+            </form.Field>
+          )
+        }
+      </form.Subscribe>
+    </StepForm>
   );
 }
