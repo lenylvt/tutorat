@@ -86,7 +86,7 @@ export function NotificationsDrawer() {
               <li key={notification.id}>
                 <button
                   className={cn(
-                    "flex w-full flex-col gap-0.5 rounded-lg px-3 py-2.5 text-start transition-colors hover:bg-black/4 dark:hover:bg-white/6",
+                    "flex w-full flex-col gap-0.5 rounded-lg px-3 py-2.5 text-start transition-colors hover:bg-hover",
                     notification.readAt === null && "bg-muted",
                   )}
                   disabled={notification.link === null}

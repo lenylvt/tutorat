@@ -44,7 +44,7 @@ export function KindChoice({ value, onChange }: KindChoiceProps) {
     >
       {KINDS.map((kind) => (
         <label
-          className="flex cursor-pointer gap-3 rounded-2xl border bg-background p-4 transition-colors hover:bg-black/4 has-data-checked:border-primary has-data-checked:bg-black/4 has-focus-visible:ring-2 has-focus-visible:ring-ring dark:hover:bg-white/6 dark:has-data-checked:bg-white/6"
+          className="flex cursor-pointer gap-3 rounded-2xl border bg-background p-4 transition-colors hover:bg-hover has-data-checked:border-primary has-data-checked:bg-hover has-focus-visible:ring-2 has-focus-visible:ring-ring"
           key={kind.value}
         >
           <kind.icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted-foreground" />

@@ -58,14 +58,14 @@ export function TutoringSummary() {
       )}
       {rows && summary.data?.lessonCount !== 0
         ? rows.map((row) => (
-            <div className="flex items-center justify-between gap-3 px-4 py-2.5" key={row.label}>
+            <div className="flex items-center justify-between gap-3 px-4 py-3" key={row.label}>
               <span>{row.label}</span>
               <span className="text-muted-foreground tabular-nums">{row.value}</span>
             </div>
           ))
         : summary.isPending &&
           ["hours", "lessons", "students"].map((key) => (
-            <div className="flex items-center justify-between gap-3 px-4 py-2.5" key={key}>
+            <div className="flex items-center justify-between gap-3 px-4 py-3" key={key}>
               <Skeleton className="h-4 w-32" />
               <Skeleton className="h-4 w-10" />
             </div>

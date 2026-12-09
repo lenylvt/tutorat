@@ -12,7 +12,7 @@ type RoomRowProps = { room: Room; openingCount: number };
 export function RoomRow({ room, openingCount }: RoomRowProps) {
   return (
     <Link
-      className="flex min-h-14 items-center gap-3 px-4 py-2.5 outline-none hover:bg-accent/50 focus-visible:bg-accent/50"
+      className="flex min-h-14 items-center gap-3 px-4 py-3 outline-none hover:bg-accent/50 focus-visible:bg-accent/50"
       params={{ roomId: room.id }}
       to="/equipe/salles/$roomId"
     >

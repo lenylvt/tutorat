@@ -29,7 +29,7 @@ export function PersonRow({ person, isSelected, onSelectedChange }: PersonRowPro
   const school = schoolLine(person);
 
   return (
-    <div className="flex items-center gap-3 px-4 py-2.5">
+    <div className="flex items-center gap-3 px-4 py-3">
       <Checkbox
         aria-label={`Sélectionner ${person.name}`}
         checked={isSelected}

@@ -156,7 +156,7 @@ export function StepFrame({
               <li key={candidate.key}>
                 {isDone ? (
                   <button
-                    className="flex min-h-9 w-full items-center gap-3 rounded-lg px-2 text-start text-muted-foreground hover:bg-black/4 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-white/6"
+                    className="flex min-h-9 w-full items-center gap-3 rounded-lg px-2 text-start text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={() => onStepSelect(index)}
                     type="button"
                   >

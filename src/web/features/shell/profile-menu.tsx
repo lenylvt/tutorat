@@ -33,10 +33,10 @@ export function ProfileMenu({ variant = "header" }: { variant?: "header" | "side
     <Menu>
       {variant === "sidebar" ? (
         <MenuTrigger
-          className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-start outline-none transition-colors hover:bg-black/4 focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-black/7 dark:data-popup-open:bg-white/10 dark:hover:bg-white/6"
+          className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-start outline-none transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-selected"
           title={label}
         >
-          <span className="min-w-0 flex-1 truncate font-medium text-[13px]">
+          <span className="min-w-0 flex-1 truncate font-medium text-sm">
             {viewer.name}
             {viewer.classCode && (
               <span className="font-normal text-muted-foreground"> {viewer.classCode}</span>

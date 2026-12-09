@@ -42,7 +42,7 @@ export function RequestRow({ request }: { request: MyRequest }) {
 
   return (
     <Link
-      className="flex min-h-11 items-center gap-3 px-4 py-3 hover:bg-black/4 focus-visible:bg-black/4 focus-visible:outline-none dark:hover:bg-white/6 dark:focus-visible:bg-white/6"
+      className="flex min-h-11 items-center gap-3 px-4 py-3 hover:bg-hover focus-visible:bg-hover focus-visible:outline-none"
       params={{ requestId: request.id }}
       to="/demandes/$requestId"
     >

@@ -116,7 +116,7 @@ export function AvailabilityGrid({ slots, onChange }: AvailabilityGridProps) {
                     "min-h-11 rounded-md border transition-colors focus-visible:outline-2 focus-visible:outline-ring sm:min-h-9",
                     isOn
                       ? "border-primary bg-primary text-primary-foreground"
-                      : "bg-background hover:bg-black/4 dark:hover:bg-white/6",
+                      : "bg-background hover:bg-hover",
                   )}
                   key={`${day}-${number}`}
                   onClick={() => toggle(day, number)}

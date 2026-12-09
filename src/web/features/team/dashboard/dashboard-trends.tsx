@@ -13,7 +13,7 @@ export function DashboardTrends({ overview }: { overview: Dashboard }) {
           <p className="px-4 py-3 text-muted-foreground">Pas encore de demande.</p>
         )}
         {overview.topChapters.map((chapter) => (
-          <div className="flex items-center justify-between gap-3 px-4 py-2.5" key={chapter.id}>
+          <div className="flex items-center justify-between gap-3 px-4 py-3" key={chapter.id}>
             <span className="min-w-0 truncate">
               {chapter.subjectName} · <ChapterLink id={chapter.id} title={chapter.title} />
             </span>
@@ -30,7 +30,7 @@ export function DashboardTrends({ overview }: { overview: Dashboard }) {
           <p className="px-4 py-3 text-muted-foreground">Pas encore de séance.</p>
         )}
         {overview.topTutors.map((tutor) => (
-          <div className="flex items-center justify-between gap-3 px-4 py-2.5" key={tutor.id}>
+          <div className="flex items-center justify-between gap-3 px-4 py-3" key={tutor.id}>
             <PersonLink id={tutor.id} name={tutor.name} />
             <span className="text-muted-foreground tabular-nums">{formatCount(tutor.total)}</span>
           </div>

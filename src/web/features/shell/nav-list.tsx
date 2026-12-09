@@ -43,7 +43,7 @@ export function NavList({ onNavigate, density = "compact" }: NavListProps) {
               <Link
                 activeOptions={{ exact: EXACT_NAV_PATHS.has(item.to) }}
                 className={cn(
-                  "group/nav flex items-center gap-2.5 rounded-md px-2.5 text-[13px] text-muted-foreground outline-none transition-colors hover:bg-black/4 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:bg-black/7 data-[status=active]:font-medium data-[status=active]:text-foreground dark:data-[status=active]:bg-white/10 dark:hover:bg-white/6",
+                  "group/nav flex items-center gap-2.5 rounded-md px-2.5 text-sm text-muted-foreground outline-none transition-colors hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:bg-selected data-[status=active]:font-medium data-[status=active]:text-foreground",
                   isCompact ? "h-8" : "min-h-11",
                 )}
                 key={item.to}

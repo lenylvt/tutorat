@@ -82,7 +82,7 @@ export function PersonTracking({ file }: { file: PersonFile }) {
       <Section isFlush title="Annulations">
         {file.cancellations.length === 0 && <Nothing>Aucune annulation.</Nothing>}
         {file.cancellations.map((cancellation) => (
-          <div className="flex flex-col px-4 py-2.5" key={cancellation.id}>
+          <div className="flex flex-col px-4 py-3" key={cancellation.id}>
             <span>
               {formatDateTime(cancellation.createdAt)}
               {cancellation.lessonId && (
@@ -107,7 +107,7 @@ export function PersonTracking({ file }: { file: PersonFile }) {
       <Section isFlush title="Signalements écrits">
         {file.reports.length === 0 && <Nothing>Aucun signalement.</Nothing>}
         {file.reports.map((report) => (
-          <div className="flex flex-col px-4 py-2.5" key={report.id}>
+          <div className="flex flex-col px-4 py-3" key={report.id}>
             <span className="text-muted-foreground text-sm">
               {formatDateTime(report.createdAt)}
             </span>
@@ -118,7 +118,7 @@ export function PersonTracking({ file }: { file: PersonFile }) {
       <Section isFlush title="Journal de l’équipe">
         {file.journal.length === 0 && <Nothing>Aucune action de l’équipe.</Nothing>}
         {file.journal.map(({ entry, actorName }) => (
-          <div className="flex items-center justify-between gap-2 px-4 py-2.5" key={entry.id}>
+          <div className="flex items-center justify-between gap-2 px-4 py-3" key={entry.id}>
             <span>
               {auditLabel(entry.action)}
               {actorName && <span className="text-muted-foreground"> · {actorName}</span>}

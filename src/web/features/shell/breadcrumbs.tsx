@@ -33,7 +33,7 @@ export function Breadcrumbs() {
 
   return (
     <Breadcrumb className="min-w-0">
-      <BreadcrumbList className="flex-nowrap gap-1.5 text-[13px] sm:gap-1.5">
+      <BreadcrumbList className="flex-nowrap gap-1.5 text-sm sm:gap-1.5">
         {crumbs.map((crumb, index) => (
           <Fragment key={`${crumb.label}-${index}`}>
             {index > 0 && <BreadcrumbSeparator className="[&>svg]:size-3.5" />}

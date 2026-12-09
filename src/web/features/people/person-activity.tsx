@@ -29,7 +29,7 @@ export function PersonActivity({ file }: { file: PersonFile }) {
       <Section isFlush title="Demandes d’aide">
         {file.requests.length === 0 && <Nothing>Aucune demande.</Nothing>}
         {file.requests.map((request) => (
-          <div className="flex items-center gap-2 px-4 py-2.5" key={request.id}>
+          <div className="flex items-center gap-2 px-4 py-3" key={request.id}>
             <span className="min-w-0 flex-1 truncate" title={request.chapterTitle}>
               {request.chapterTitle}
             </span>
@@ -45,7 +45,7 @@ export function PersonActivity({ file }: { file: PersonFile }) {
       <Section isFlush title="Groupes">
         {file.groups.length === 0 && <Nothing>Aucun groupe.</Nothing>}
         {file.groups.map((group) => (
-          <div className="flex items-center gap-2 px-4 py-2.5" key={group.id}>
+          <div className="flex items-center gap-2 px-4 py-3" key={group.id}>
             <GroupLink id={group.id} name={group.name} />
             <Badge variant="outline">{group.tutorId === person.id ? "Tuteur" : "Membre"}</Badge>
           </div>
