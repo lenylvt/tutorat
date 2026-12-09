@@ -30,7 +30,8 @@ export function NavDrawer() {
         render={
           <Button
             aria-label="Ouvrir la navigation"
-            className="fixed bottom-[calc(env(safe-area-inset-bottom)+--spacing(4))] left-1/2 z-40 size-14 -translate-x-1/2 rounded-full shadow-lg lg:hidden"
+            // Dark mode: a raised dark surface, not a white disc glaring over the page.
+            className="fixed bottom-[calc(env(safe-area-inset-bottom)+--spacing(4))] left-1/2 z-40 size-14 -translate-x-1/2 rounded-full shadow-lg lg:hidden dark:border-border dark:bg-popover dark:text-foreground dark:shadow-black/48 dark:hover:bg-popover dark:data-pressed:bg-popover"
             size="icon-lg"
           />
         }
