@@ -44,4 +44,5 @@ API (`src/api/features/`): one folder per domain; `live/` holds the `LiveChannel
 - D1 refuses a statement with more than 100 bound parameters; local SQLite accepts thousands, so dev never shows it. A list of ids that grows with use goes through `inList` (`api/lib/in-list.ts`, one JSON parameter), never `inArray`. A multi-row insert binds rows × columns, so a list that grows goes in slices that stay under 100.
 - Route files import their `validateSearch` schema from its own file (`features/team/dashboard/dashboard-search`), never from the feature's `index.ts`: route configs sit in the entry chunk, and a barrel import there drags the whole feature into the sign-in page (measured 413 → 184 kB of preloaded JS).
 - Notification links may carry a query string (`?onglet=`): the drawer opens them with `navigate({ href })`.
+- Inside `db.batch`, D1 rows come back keyed by column name: alias a joined column that shares a name (`classes.name` vs `users.name`) or it overwrites the other.
 - Nothing resolves an alert when its cause goes away (request taken, tutor validated): `team/open-alerts.ts` hides settled ones on read, so a new alert kind needs its check there.
