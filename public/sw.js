@@ -20,7 +20,8 @@ self.addEventListener("activate", (event) => {
 });
 
 // The installed app has no reload button: offline, it must still open, then load its data once the
-// network is back. Pages come from the network first and fall back to the last app shell; build
+// network is back. Pages are the last app shell at once while a fresh copy is fetched for the next
+// opening (the app reloads by itself if that old shell names a chunk a deploy removed); build
 // files carry a hash in their name and never change, so they come from the cache first.
 const SHELL_CACHE = "tutorat-shell";
 // Renamed once to drop copies of index.html that were cached under missing chunk names.
@@ -43,24 +44,29 @@ async function keepShell(response) {
   await cache.put("/", response);
 }
 
-async function appPage(event) {
-  try {
-    const response = await fetch(event.request);
+async function freshPage(event) {
+  const response = await fetch(event.request);
 
-    if (response.ok && response.headers.get("content-type")?.includes("text/html")) {
-      event.waitUntil(keepShell(response.clone()));
-    }
-
-    return response;
-  } catch (error) {
-    const shell = await caches.match("/", { cacheName: SHELL_CACHE });
-
-    if (shell) {
-      return shell;
-    }
-
-    throw error;
+  if (response.ok && response.headers.get("content-type")?.includes("text/html")) {
+    await keepShell(response.clone());
   }
+
+  return response;
+}
+
+async function appPage(event) {
+  const fresh = freshPage(event);
+
+  const shell = await caches.match("/", { cacheName: SHELL_CACHE });
+
+  if (shell) {
+    // A failed refresh (offline) keeps the shell already there.
+    event.waitUntil(fresh.catch(() => undefined));
+
+    return shell;
+  }
+
+  return fresh;
 }
 
 async function keepBuildFile(request, response) {

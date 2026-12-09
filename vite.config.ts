@@ -30,6 +30,8 @@ export default defineConfig({
     ...(process.env.VITEST ? [] : [cloudflare()]),
   ]),
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
+  // Each build gets its own id: the query cache saved on a device by another build is dropped.
+  define: { "import.meta.env.VITE_BUILD_ID": JSON.stringify(Date.now().toString(36)) },
   fmt: {
     ignorePatterns: [
       "dist/**",

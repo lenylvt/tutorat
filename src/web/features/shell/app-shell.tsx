@@ -15,6 +15,7 @@ import { NavList } from "./nav-list";
 import { NotificationsDrawer } from "./notifications-drawer";
 import { ProfileMenu } from "./profile-menu";
 import { useNavTrailSync } from "./use-nav-trail-sync";
+import { usePreloadNavPages } from "./use-preload-nav-pages";
 import { useTeamCrumbs } from "./use-team-crumbs";
 
 function Banners() {
@@ -53,6 +54,8 @@ export function AppShell() {
   usePushSync();
 
   useNavTrailSync();
+
+  usePreloadNavPages();
 
   const hasCrumbs = useTeamCrumbs() !== null;
 

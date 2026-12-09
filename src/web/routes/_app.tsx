@@ -1,6 +1,6 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { Navigate, createFileRoute, redirect } from "@tanstack/react-router";
 
-import { schoolQuery, sessionQuery } from "@/web/features/session";
+import { schoolQuery, sessionQuery, useSession } from "@/web/features/session";
 // From its own file: a barrel import here would put the whole onboarding feature in the entry chunk.
 import { needsClass } from "@/web/features/onboarding/needs-class";
 import { AppShell } from "@/web/features/shell";
@@ -20,5 +20,16 @@ export const Route = createFileRoute("/_app")({
     }
   },
   loader: async ({ context }) => context.queryClient.ensureQueryData(schoolQuery),
-  component: AppShell,
+  component: RouteComponent,
 });
+
+function RouteComponent() {
+  const { viewer } = useSession();
+
+  // The app opens on the session saved on the device; the fresh one may say it has ended since.
+  if (!viewer) {
+    return <Navigate replace to="/connexion" />;
+  }
+
+  return <AppShell />;
+}
