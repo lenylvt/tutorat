@@ -147,7 +147,7 @@ export function PersonActions({ person }: { person: PersonFile["person"] }) {
   }
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2 max-sm:*:flex-1">
       <ActForButton person={person} />
       {person.roles.includes("student") && (
         <PlanLessonDialog student={{ id: person.id, name: person.name }} />

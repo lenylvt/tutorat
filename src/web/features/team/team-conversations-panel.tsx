@@ -46,7 +46,7 @@ export function TeamConversationsPanel({
 
   return (
     <Panel>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 max-sm:*:flex-1">
         <OpenDirectDialog />
         <SearchInput label="Titre ou message" onChange={setText} value={text} />
         {!isSupportInbox && onTypeChange && (

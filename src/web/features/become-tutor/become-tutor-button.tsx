@@ -10,7 +10,7 @@ export function BecomeTutorButton({ variant = "default" }: { variant?: "default"
 
   return (
     <Button
-      className="self-start"
+      className="self-start max-sm:self-stretch"
       disabled={become.isPending}
       onClick={() => become.mutate()}
       variant={variant}

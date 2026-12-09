@@ -21,7 +21,11 @@ export function StopTutoringButton() {
     <AlertDialog>
       <AlertDialogTrigger
         render={
-          <Button className="self-start" disabled={stop.isPending} variant="destructive-outline" />
+          <Button
+            className="self-start max-sm:self-stretch"
+            disabled={stop.isPending}
+            variant="destructive-outline"
+          />
         }
       >
         {stop.isPending && <Spinner aria-hidden="true" />}

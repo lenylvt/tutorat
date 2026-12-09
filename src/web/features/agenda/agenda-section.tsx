@@ -111,7 +111,11 @@ export function AgendaSection() {
       {feed.isError && <ErrorState error={feed.error} onRetry={() => void feed.refetch()} />}
       {feed.data?.url && <FeedLinks onRemove={() => remove.mutate()} url={feed.data.url} />}
       {feed.data && feed.data.url === null && (
-        <Button className="self-start" disabled={create.isPending} onClick={() => create.mutate()}>
+        <Button
+          className="self-start max-sm:self-stretch"
+          disabled={create.isPending}
+          onClick={() => create.mutate()}
+        >
           {create.isPending ? (
             <Spinner aria-hidden="true" />
           ) : (

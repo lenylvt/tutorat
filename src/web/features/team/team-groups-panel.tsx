@@ -24,7 +24,7 @@ export function TeamGroupsPanel() {
 
   return (
     <Panel>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 max-sm:*:flex-1">
         <ActForPickerDialog
           description="Choisissez le tuteur : sa page de création de groupe s’ouvre, et vous la remplissez pour lui."
           label="Nouveau groupe"

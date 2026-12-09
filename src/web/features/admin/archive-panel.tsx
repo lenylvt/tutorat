@@ -96,7 +96,7 @@ export function ArchivePanel() {
                 </FieldDescription>
               </Field>
               <Button
-                className="self-start"
+                className="self-start max-sm:self-stretch"
                 disabled={confirmation !== yearSummary.yearLabel || archive.isPending}
                 type="submit"
                 variant="destructive"

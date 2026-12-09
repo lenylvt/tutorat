@@ -31,7 +31,11 @@ export function Page({ title, description, hint, actions, children }: PageProps)
           </div>
           {description && <p className="mt-1 text-muted-foreground">{description}</p>}
         </div>
-        {actions && <div className="flex flex-wrap gap-2 print:hidden">{actions}</div>}
+        {actions && (
+          <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:*:flex-1 print:hidden">
+            {actions}
+          </div>
+        )}
       </div>
       {children}
     </div>

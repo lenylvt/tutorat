@@ -78,7 +78,7 @@ export function TeamLessonsPanel({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 max-sm:*:flex-1">
         <PlanLessonDialog />
         <ActForPickerDialog
           description="Choisissez le prof : sa page de création s’ouvre, et vous la remplissez pour lui."

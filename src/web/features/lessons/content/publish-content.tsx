@@ -72,7 +72,7 @@ export function PublishContent({ lessonId, subjectId }: { lessonId: string; subj
           </Button>
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 max-sm:*:flex-1">
         <FilePicker
           onPick={(picked) => setFileIds((current) => [...new Set([...current, ...picked])])}
           subjectId={subjectId}

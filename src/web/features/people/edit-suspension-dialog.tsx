@@ -74,7 +74,9 @@ export function EditSuspensionDialog({ personId, suspension }: EditSuspensionDia
       }}
       open={isOpen}
     >
-      <DialogTrigger render={<Button className="self-start" size="sm" variant="ghost" />}>
+      <DialogTrigger
+        render={<Button className="self-start max-sm:self-stretch" size="sm" variant="ghost" />}
+      >
         <PencilIcon aria-hidden="true" />
         Modifier
       </DialogTrigger>

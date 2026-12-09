@@ -301,7 +301,7 @@ export function OpenHourForm() {
       </form.Field>
       <form.Subscribe selector={(state) => state.isSubmitting}>
         {(isSubmitting) => (
-          <Button className="self-start" disabled={isSubmitting} type="submit">
+          <Button className="self-start max-sm:self-stretch" disabled={isSubmitting} type="submit">
             {isSubmitting && <Spinner aria-hidden="true" />}
             Ouvrir la séance
           </Button>

@@ -63,7 +63,7 @@ function AllowlistEditor({ initial, canEdit }: { initial: Array<string>; canEdit
         </FieldDescription>
       </Field>
       {canEdit && (
-        <Button className="self-start" disabled={save.isPending} type="submit">
+        <Button className="self-start max-sm:self-stretch" disabled={save.isPending} type="submit">
           {save.isPending ? "Enregistrement…" : "Enregistrer la liste"}
         </Button>
       )}

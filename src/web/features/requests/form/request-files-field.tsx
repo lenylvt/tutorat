@@ -15,7 +15,7 @@ type RequestFilesFieldProps = {
 export function RequestFilesField({ fileIds, subjectId, error, onChange }: RequestFilesFieldProps) {
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 max-sm:*:flex-1">
         <FilePicker
           label="Joindre une photo de l’exercice"
           onPick={(picked) => onChange([...new Set([...fileIds, ...picked])])}

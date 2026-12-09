@@ -68,7 +68,7 @@ function StudentRows({ lesson }: { lesson: TeamLesson }) {
             }}
           />
           <Button
-            className="self-start"
+            className="self-start max-sm:self-stretch"
             disabled={seat.isPending}
             onClick={() =>
               seat.mutate(newcomer.id, {
@@ -137,7 +137,7 @@ export function TeamLessonActions({ lesson }: { lesson: TeamLesson }) {
       <div className="flex flex-col gap-4">
         {lesson.status === "cancelled" && !isPast && (
           <Button
-            className="self-start"
+            className="self-start max-sm:self-stretch"
             disabled={restore.isPending}
             onClick={() => restore.mutate(undefined)}
           >
@@ -147,7 +147,7 @@ export function TeamLessonActions({ lesson }: { lesson: TeamLesson }) {
         )}
         {lesson.status === "scheduled" && (
           <>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 max-sm:*:flex-1">
               <EditLessonDialog lesson={lesson} />
               {lesson.openHour && lesson.team.openHourAudience && (
                 <EditOpenHourDialog

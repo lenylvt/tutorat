@@ -51,7 +51,7 @@ export function TeamGroupActions({ group }: { group: TeamGroup }) {
           <PersonField label="Tuteur du groupe" onChange={setTutor} role="tutor" value={tutor} />
           {tutor !== null && tutor.id !== group.tutorId && (
             <Button
-              className="self-start"
+              className="self-start max-sm:self-stretch"
               disabled={changeTutor.isPending}
               onClick={() =>
                 changeTutor.mutate(tutor.id, {

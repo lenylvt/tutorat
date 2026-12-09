@@ -142,7 +142,11 @@ export function RoomsPage({ search, onSearchChange }: RoomsPageProps) {
               value={search.creneaux ?? ALL}
             />
             {hasFilter && (
-              <Button onClick={() => onSearchChange({ onglet: search.onglet })} variant="ghost">
+              <Button
+                className="max-sm:flex-1"
+                onClick={() => onSearchChange({ onglet: search.onglet })}
+                variant="ghost"
+              >
                 Effacer les filtres
               </Button>
             )}
