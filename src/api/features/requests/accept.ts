@@ -75,7 +75,12 @@ export async function checkDefaultRoomLoad(
   });
 }
 
-async function loadAcceptedRequests(db: Db, viewer: Viewer, acceptance: Acceptance) {
+async function loadAcceptedRequests(
+  db: Db,
+  viewer: Viewer,
+  acceptance: Acceptance,
+  isTeamActing: boolean,
+) {
   const rows = await db.select().from(requests).where(inArray(requests.id, acceptance.requestIds));
 
   const slots = await db
@@ -93,7 +98,7 @@ async function loadAcceptedRequests(db: Db, viewer: Viewer, acceptance: Acceptan
       (row) =>
         row.status === "open" &&
         row.studentId !== viewer.id &&
-        isVisibleTo(row, viewer.id, now) &&
+        (isTeamActing || isVisibleTo(row, viewer.id, now)) &&
         slots.some(
           (slot) =>
             slot.requestId === row.id &&
@@ -139,6 +144,7 @@ async function addToExistingLesson(
   viewer: Viewer,
   acceptance: Acceptance,
   lessonId: string,
+  isTeamActing: boolean,
 ) {
   const [lesson] = await db.select().from(lessons).where(eq(lessons.id, lessonId));
 
@@ -157,7 +163,7 @@ async function addToExistingLesson(
     .from(lessonStudents)
     .where(and(eq(lessonStudents.lessonId, lesson.id), eq(lessonStudents.isCancelled, false)));
 
-  if ((seated?.total ?? 0) + acceptance.requestIds.length > viewer.maxStudents) {
+  if (!isTeamActing && (seated?.total ?? 0) + acceptance.requestIds.length > viewer.maxStudents) {
     throw new HTTPException(409, { message: "Votre séance serait trop pleine." });
   }
 
@@ -169,6 +175,7 @@ async function pickRoom(
   calendar: SchoolCalendarData,
   viewer: Viewer,
   acceptance: Acceptance,
+  isTeamActing: boolean,
 ) {
   const candidates = await availableRooms(db, calendar, {
     slot: acceptance.slot,
@@ -182,7 +189,7 @@ async function pickRoom(
 
   if (
     acceptance.roomId &&
-    (!room || (!room.isDefault && room.seatsLeft < acceptance.requestIds.length))
+    (!room || (!isTeamActing && !room.isDefault && room.seatsLeft < acceptance.requestIds.length))
   ) {
     throw new HTTPException(409, { message: "Cette salle n’est plus libre." });
   }
@@ -197,12 +204,15 @@ export async function acceptRequests(
   calendar: SchoolCalendarData,
   viewer: Viewer,
   acceptance: Acceptance,
+  isTeamActing = false,
 ) {
-  if (viewer.tutorStatus !== "active") {
+  // The team books past what only guides tutors: dispos, their maximum, a full room, a pending
+  // profile, another tutor's exclusivity. A lesson already at that time still refuses.
+  if (viewer.tutorStatus !== "active" && !isTeamActing) {
     throw new HTTPException(403, { message: "Votre profil de tuteur n’est pas encore validé." });
   }
 
-  const accepted = await loadAcceptedRequests(db, viewer, acceptance);
+  const accepted = await loadAcceptedRequests(db, viewer, acceptance, isTeamActing);
 
   const chapterId = accepted[0]?.chapterId ?? "";
 
@@ -218,11 +228,11 @@ export async function acceptRequests(
   let roomName: string | null = null;
 
   if (lessonId) {
-    const lesson = await addToExistingLesson(db, viewer, acceptance, lessonId);
+    const lesson = await addToExistingLesson(db, viewer, acceptance, lessonId, isTeamActing);
 
     await claimRequests(db, acceptance.requestIds, lesson.id);
   } else {
-    if (acceptance.requestIds.length > viewer.maxStudents) {
+    if (!isTeamActing && acceptance.requestIds.length > viewer.maxStudents) {
       throw new HTTPException(409, {
         message: `Vous acceptez au plus ${viewer.maxStudents} élèves.`,
       });
@@ -235,11 +245,19 @@ export async function acceptRequests(
       acceptance.slot.date,
     );
 
-    if (!availability.isFree(viewer.id, acceptance.slot, acceptance.periodCount)) {
-      throw new HTTPException(409, { message: "Vous n’êtes plus libre sur ce créneau." });
+    const isOpen = isTeamActing
+      ? availability.isUnbooked(viewer.id, acceptance.slot, acceptance.periodCount)
+      : availability.isFree(viewer.id, acceptance.slot, acceptance.periodCount);
+
+    if (!isOpen) {
+      throw new HTTPException(409, {
+        message: isTeamActing
+          ? "Ce tuteur a déjà une séance à ce créneau."
+          : "Vous n’êtes plus libre sur ce créneau.",
+      });
     }
 
-    const room = await pickRoom(db, calendar, viewer, acceptance);
+    const room = await pickRoom(db, calendar, viewer, acceptance, isTeamActing);
 
     lessonId = crypto.randomUUID();
 

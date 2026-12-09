@@ -1,4 +1,5 @@
 import { MAX_FILE_BYTES } from "@/shared/files";
+import { actForHeaders } from "@/web/lib/act-for-target";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
 
@@ -35,6 +36,13 @@ export async function uploadFile(
     request.open("PUT", uploadUrl);
 
     request.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+
+    // Our own upload route runs as the person the team acts for; a signed storage URL needs nothing.
+    if (uploadUrl.startsWith("/api/")) {
+      for (const [name, value] of Object.entries(actForHeaders())) {
+        request.setRequestHeader(name, value);
+      }
+    }
 
     request.upload.addEventListener("progress", (event) => {
       if (event.lengthComputable) {

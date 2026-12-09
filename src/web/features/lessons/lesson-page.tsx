@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { CalendarPlusIcon, MessagesSquareIcon, UndoIcon } from "@/web/lib/icons";
 import { useState } from "react";
+import type { ReactNode } from "react";
 
 import { OPEN_HOURS_NAME } from "@/shared/open-hours-name";
 import { downloadLessonIcs } from "@/web/features/agenda";
@@ -200,7 +201,12 @@ function Actions({ lesson }: { lesson: LessonDetail }) {
   );
 }
 
-function LessonContent({ lesson }: { lesson: LessonDetail }) {
+type LessonContentProps = {
+  lesson: LessonDetail;
+  teamTools?: (lesson: LessonDetail) => ReactNode;
+};
+
+function LessonContent({ lesson, teamTools }: LessonContentProps) {
   return (
     <>
       <Section title="Séance">
@@ -214,6 +220,7 @@ function LessonContent({ lesson }: { lesson: LessonDetail }) {
           <Actions lesson={lesson} />
         </div>
       </Section>
+      {lesson.team && teamTools?.(lesson)}
       <LessonAsks asks={lesson.asks} />
       <Section title="Contenu de séance">
         <div className="flex flex-col gap-4">
@@ -249,7 +256,13 @@ function LessonContent({ lesson }: { lesson: LessonDetail }) {
   );
 }
 
-export function LessonPage({ lessonId }: { lessonId: string }) {
+type LessonPageProps = {
+  lessonId: string;
+  /** The team's tools, from a feature that itself shows lessons: passed in to avoid a cycle. */
+  teamTools?: (lesson: LessonDetail) => ReactNode;
+};
+
+export function LessonPage({ lessonId, teamTools }: LessonPageProps) {
   const lesson = useQuery(lessonQuery(lessonId));
 
   return (
@@ -262,7 +275,7 @@ export function LessonPage({ lessonId }: { lessonId: string }) {
     >
       {lesson.isPending && <LoadingRows count={5} />}
       {lesson.isError && <ErrorState error={lesson.error} onRetry={() => void lesson.refetch()} />}
-      {lesson.data && <LessonContent lesson={lesson.data} />}
+      {lesson.data && <LessonContent lesson={lesson.data} teamTools={teamTools} />}
     </Page>
   );
 }

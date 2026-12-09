@@ -4,6 +4,7 @@ import { useState } from "react";
 import { GroupLink, PersonLink } from "@/web/features/links";
 import { matchesText } from "@/web/lib/matches-text";
 import { Panel } from "@/web/lib/screen/panel";
+import { ActForPickerDialog } from "@/web/features/act-for";
 import { SearchInput } from "@/web/lib/controls/search-input";
 import { formatCountOf } from "@/web/lib/format";
 import { Section } from "@/web/lib/screen/section";
@@ -23,7 +24,15 @@ export function TeamGroupsPanel() {
 
   return (
     <Panel>
-      <SearchInput label="Groupe, tuteur, matière" onChange={setText} value={text} />
+      <div className="flex flex-wrap items-center gap-2">
+        <ActForPickerDialog
+          description="Choisissez le tuteur : sa page de création de groupe s’ouvre, et vous la remplissez pour lui."
+          label="Nouveau groupe"
+          path="/groupes/nouveau"
+          role="tutor"
+        />
+        <SearchInput label="Groupe, tuteur, matière" onChange={setText} value={text} />
+      </div>
       {groups.isPending && <LoadingRows count={5} />}
       {groups.isError && <ErrorState error={groups.error} onRetry={() => void groups.refetch()} />}
       {groups.data && (

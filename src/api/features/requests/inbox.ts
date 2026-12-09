@@ -40,7 +40,12 @@ function reservedUntil(
  * so several students on the same chapter can be accepted together. A card that matches
  * one of the tutor's lessons with seats left offers to add the students to it.
  */
-export async function buildInbox(db: Db, calendar: SchoolCalendarData, viewer: Viewer) {
+export async function buildInbox(
+  db: Db,
+  calendar: SchoolCalendarData,
+  viewer: Viewer,
+  isTeamActing = false,
+) {
   const now = new Date();
 
   const myChapters = await db
@@ -83,7 +88,8 @@ export async function buildInbox(db: Db, calendar: SchoolCalendarData, viewer: V
 
   const visible = open.filter(
     (row) =>
-      isVisibleTo(row.request, viewer.id, now) &&
+      // The team acting for the tutor sees past an exclusivity given to someone else.
+      (isTeamActing || isVisibleTo(row.request, viewer.id, now)) &&
       !declined.some((offer) => offer.requestId === row.request.id),
   );
 
@@ -207,7 +213,11 @@ export async function buildInbox(db: Db, calendar: SchoolCalendarData, viewer: V
         candidate.periodNumber === slot.periodNumber,
     );
 
-    if (!lesson && !availability.isFree(viewer.id, slot)) {
+    const isOpenToTutor = isTeamActing
+      ? availability.isUnbooked(viewer.id, slot)
+      : availability.isFree(viewer.id, slot);
+
+    if (!lesson && !isOpenToTutor) {
       continue;
     }
 
@@ -245,7 +255,7 @@ export async function buildInbox(db: Db, calendar: SchoolCalendarData, viewer: V
   return {
     questions,
     cards: [...cards.values()]
-      .filter((card) => card.seatsLeft > 0)
+      .filter((card) => isTeamActing || card.seatsLeft > 0)
       .toSorted(
         (a, b) =>
           Number(b.lessonId !== null) - Number(a.lessonId !== null) ||

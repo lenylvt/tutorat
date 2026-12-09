@@ -3,6 +3,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { LIVE_TOPICS, liveEventSchema } from "@/shared/live";
+import { ACT_FOR_QUERY } from "@/shared/team/act-for";
+import { readActForTarget } from "@/web/lib/act-for-target";
 import { authClient } from "@/web/lib/auth-client";
 import { openLiveSocket } from "@/web/lib/open-live-socket";
 
@@ -34,11 +36,20 @@ export function useLiveUpdates() {
       await navigate({ to: "/connexion", replace: true });
     }
 
-    const { close } = openLiveSocket("/api/live", {
+    const target = readActForTarget();
+
+    // While acting for someone, the app follows that person's channel.
+    const path =
+      target === null
+        ? "/api/live"
+        : `/api/live?${new URLSearchParams({ [ACT_FOR_QUERY]: target.id }).toString()}`;
+
+    const { close } = openLiveSocket(path, {
       onMessage: (text) => {
         const event = parseLiveEvent(text);
 
-        if (event !== null && "signedOut" in event) {
+        // Signing the person out concerns their devices, not the team member acting for them.
+        if (event !== null && "signedOut" in event && target === null) {
           close();
 
           void leave();
@@ -46,7 +57,11 @@ export function useLiveUpdates() {
           return;
         }
 
-        for (const topic of event?.topics ?? []) {
+        if (event === null || !("topics" in event)) {
+          return;
+        }
+
+        for (const topic of event.topics) {
           void queryClient.invalidateQueries({ queryKey: [topic] });
         }
       },

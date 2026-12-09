@@ -5,6 +5,14 @@ import { availabilities, availabilityExceptions, lessons } from "../../../shared
 import type { Db } from "../db";
 import type { SchoolCalendarData, Slot } from "./school-calendar";
 
+// The periods a lesson of this many periods covers, from its first one.
+function periodsOf(slot: Slot, periodCount: number) {
+  return Array.from({ length: periodCount }, (_, offset) => ({
+    ...slot,
+    periodNumber: slot.periodNumber + offset,
+  }));
+}
+
 /**
  * Who is free when, between two dates: weekly A/B availabilities, dated exceptions,
  * minus the periods already taken by a lesson (group lessons included).
@@ -72,12 +80,19 @@ export async function loadTutorAvailability(
   }
 
   return {
+    /** Not already teaching, whatever the dispos say: what the team checks when it books. */
+    isUnbooked(tutorId: string, slot: Slot, periodCount = 1) {
+      return periodsOf(slot, periodCount).every((period) => !isBusy(tutorId, period));
+    },
+    /** Declared available for every period of the slot, booked or not. */
+    hasDeclared(tutorId: string, slot: Slot, periodCount = 1) {
+      return periodsOf(slot, periodCount).every((period) => declares(tutorId, period));
+    },
     /** Declared available and not already teaching, for every period of the slot. */
     isFree(tutorId: string, slot: Slot, periodCount = 1) {
-      return Array.from({ length: periodCount }, (_, offset) => ({
-        ...slot,
-        periodNumber: slot.periodNumber + offset,
-      })).every((period) => declares(tutorId, period) && !isBusy(tutorId, period));
+      return periodsOf(slot, periodCount).every(
+        (period) => declares(tutorId, period) && !isBusy(tutorId, period),
+      );
     },
   };
 }

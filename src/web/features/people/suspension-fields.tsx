@@ -1,15 +1,8 @@
-import { Segmented } from "@/web/lib/controls/segmented";
 import { Field, FieldDescription, FieldLabel } from "@/web/lib/ui/field";
 import { Input } from "@/web/lib/ui/input";
-import { Label } from "@/web/lib/ui/label";
 import { Textarea } from "@/web/lib/ui/textarea";
 
 import type { Suspension } from "./suspension";
-
-const KINDS = [
-  { value: "suspended", label: "Suspendre" },
-  { value: "blocked", label: "Bloquer" },
-] as const;
 
 type SuspensionFieldsProps = {
   value: Suspension;
@@ -21,30 +14,17 @@ type SuspensionFieldsProps = {
 export function SuspensionFields({ value, onChange, error }: SuspensionFieldsProps) {
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <Label>Mesure</Label>
-        <Segmented
-          label="Mesure"
-          onChange={(kind) =>
-            onChange({ ...value, kind, endsOn: kind === "blocked" ? null : value.endsOn })
+      <Field>
+        <FieldLabel>Jusqu’au</FieldLabel>
+        <Input
+          onChange={(event) =>
+            onChange({ ...value, endsOn: event.target.value === "" ? null : event.target.value })
           }
-          options={KINDS}
-          value={value.kind}
+          type="date"
+          value={value.endsOn ?? ""}
         />
-      </div>
-      {value.kind === "suspended" && (
-        <Field>
-          <FieldLabel>Jusqu’au</FieldLabel>
-          <Input
-            onChange={(event) =>
-              onChange({ ...value, endsOn: event.target.value === "" ? null : event.target.value })
-            }
-            type="date"
-            value={value.endsOn ?? ""}
-          />
-          <FieldDescription>Vide : jusqu’à ce que l’équipe lève la suspension.</FieldDescription>
-        </Field>
-      )}
+        <FieldDescription>Vide : jusqu’à ce que l’équipe lève la suspension.</FieldDescription>
+      </Field>
       <Field>
         <FieldLabel>Raison interne</FieldLabel>
         <Textarea

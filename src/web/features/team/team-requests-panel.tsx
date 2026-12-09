@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { ActForPickerDialog } from "@/web/features/act-for";
 import { CancelDialog } from "@/web/features/lessons";
+import { TeamRequestActions } from "@/web/features/team-booking";
 import { ChapterLink, PersonLink } from "@/web/features/links";
 import { formatAgo, formatCountOf } from "@/web/lib/format";
 import { matchesText } from "@/web/lib/matches-text";
@@ -55,6 +57,12 @@ export function TeamRequestsPanel({ status, onStatusChange }: TeamRequestsPanelP
   return (
     <Panel>
       <div className="flex flex-wrap items-center gap-2">
+        <ActForPickerDialog
+          description="Choisissez l’élève : sa page de demande s’ouvre, et vous la remplissez pour lui."
+          label="Nouvelle demande"
+          path="/aide"
+          role="student"
+        />
         <SearchInput label="Élève, classe, chapitre" onChange={setText} value={text} />
         <Segmented
           className="grow"
@@ -97,6 +105,9 @@ export function TeamRequestsPanel({ status, onStatusChange }: TeamRequestsPanelP
                   <Badge variant={STATUS_BADGES[request.status].variant}>
                     {STATUS_BADGES[request.status].label}
                   </Badge>
+                  <div className="flex items-center gap-1">
+                    <TeamRequestActions request={request} />
+                  </div>
                   {request.status === "open" && (
                     <CancelDialog
                       confirmLabel="Annuler la demande"

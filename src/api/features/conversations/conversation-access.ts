@@ -7,8 +7,8 @@ import type { Db } from "../../lib/db";
 import type { Viewer } from "../../lib/viewer";
 
 /**
- * Members read and write. The team reads every conversation (people are told at their first visit)
- * and writes only in support threads, where each answer is signed with the member's name.
+ * Members read and write. The team reads and writes in every conversation (people are told at
+ * their first visit); outside its own threads each message is signed as the team's, with the name.
  */
 export async function loadConversationAccess(db: Db, viewer: Viewer, conversationId: string) {
   const [conversation] = await db
@@ -32,7 +32,7 @@ export async function loadConversationAccess(db: Db, viewer: Viewer, conversatio
     throw new HTTPException(404, { message: "Conversation introuvable." });
   }
 
-  const isTeamReply = !membership && conversation.type === "support";
+  const isTeamReply = !membership && isTeamViewer;
 
   return {
     conversation,

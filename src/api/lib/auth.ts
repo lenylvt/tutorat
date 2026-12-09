@@ -100,7 +100,7 @@ export function createAuth({ env, db, baseURL, collector }: AuthOptions) {
           }
         },
       }),
-      // "Voir comme" (impersonation) and session revocation.
+      // Session revocation; its impersonation endpoints are closed in api/index.ts.
       admin({ defaultRole: "user", adminRoles: ["admin"] }),
     ],
   });

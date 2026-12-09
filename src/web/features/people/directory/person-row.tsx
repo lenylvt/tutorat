@@ -59,9 +59,7 @@ export function PersonRow({ person, isSelected, onSelectedChange }: PersonRowPro
             </Badge>
           ))}
         {person.tutorStatus === "pending" && <Badge variant="info">Tuteur à valider</Badge>}
-        {person.suspension && (
-          <Badge variant="warning">{person.suspension === "blocked" ? "Bloqué" : "Suspendu"}</Badge>
-        )}
+        {person.isSuspended && <Badge variant="warning">Suspendu</Badge>}
       </div>
     </div>
   );

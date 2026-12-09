@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, inArray, lte } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, lte } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 
@@ -79,25 +79,45 @@ export const teamListRoutes = new Hono<AppEnv>()
       .orderBy(desc(requests.createdAt))
       .limit(300);
 
-    const slotCounts = await inBatches(
-      rows.map((row) => row.request.id),
-      async (slice) =>
-        db
-          .select({ requestId: requestSlots.requestId, total: count() })
-          .from(requestSlots)
-          .where(inArray(requestSlots.requestId, slice))
-          .groupBy(requestSlots.requestId),
+    const ids = rows.map((row) => row.request.id);
+
+    // The slots themselves: the team hands a request over on one of them, or changes them.
+    const slots = await inBatches(ids, async (slice) =>
+      db
+        .select()
+        .from(requestSlots)
+        .where(inArray(requestSlots.requestId, slice))
+        .orderBy(asc(requestSlots.date), asc(requestSlots.periodNumber)),
+    );
+
+    const targetIds = [
+      ...new Set(
+        rows.flatMap((row) => (row.request.targetTutorId ? [row.request.targetTutorId] : [])),
+      ),
+    ];
+
+    const targets = await inBatches(targetIds, async (slice) =>
+      db.select({ id: users.id, name: users.name }).from(users).where(inArray(users.id, slice)),
     );
 
     return c.json(
-      rows.map((row) => ({
-        ...row.request,
-        studentName: row.studentName,
-        classCode: row.classCode,
-        chapterTitle: row.chapterTitle,
-        subjectName: row.subjectName,
-        slotCount: slotCounts.find((slot) => slot.requestId === row.request.id)?.total ?? null,
-      })),
+      rows.map((row) => {
+        const own = slots
+          .filter((slot) => slot.requestId === row.request.id)
+          .map((slot) => ({ date: slot.date, periodNumber: slot.periodNumber }));
+
+        return {
+          ...row.request,
+          studentName: row.studentName,
+          classCode: row.classCode,
+          chapterTitle: row.chapterTitle,
+          subjectName: row.subjectName,
+          slotCount: own.length > 0 ? own.length : null,
+          slots: own,
+          targetTutorName:
+            targets.find((target) => target.id === row.request.targetTutorId)?.name ?? null,
+        };
+      }),
     );
   })
   .get("/groups", async (c) => {

@@ -14,7 +14,7 @@ export function useMoveLesson(date: string) {
     queryKey: query.queryKey,
     mutationFn: async ({ lessonId, roomId, periodNumber }: Placement) =>
       call(
-        api.api.lessons[":id"].placement.$patch({
+        api.api.team.lessons[":id"].$patch({
           param: { id: lessonId },
           json: { roomId, periodNumber },
         }),

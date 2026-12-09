@@ -58,11 +58,7 @@ function PersonContent({
           </Badge>
         ))}
         {person.tutorStatus === "pending" && <Badge variant="info">Tuteur à valider</Badge>}
-        {person.suspension && (
-          <Badge variant="warning">
-            {person.suspension.kind === "blocked" ? "Bloqué" : "Suspendu"}
-          </Badge>
-        )}
+        {person.suspension && <Badge variant="warning">Suspendu</Badge>}
       </div>
       <PageTabs
         onChange={onTabChange}

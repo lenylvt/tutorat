@@ -6,7 +6,9 @@ import { useState } from "react";
 import { FilePicker, FileRow } from "@/web/features/files";
 import { LessonRow } from "@/web/features/lessons";
 import { PersonLink } from "@/web/features/links";
-import { useSchool } from "@/web/features/session";
+import { isTeam } from "@/shared/roles";
+import { useSchool, useViewer } from "@/web/features/session";
+import { TeamGroupActions } from "@/web/features/team-booking";
 import { ActionRow } from "@/web/lib/screen/action-row";
 import { toastUndo } from "@/web/lib/toast-error";
 import { Page } from "@/web/lib/screen/page";
@@ -127,6 +129,7 @@ function ArchiveGroup({ group }: { group: GroupDetail }) {
 
 function GroupContent({ group }: { group: GroupDetail }) {
   const school = useSchool();
+  const viewer = useViewer();
   const [isEditing, setEditing] = useState(false);
   const addFiles = useAddGroupFiles(group.id);
   const today = todayInParis();
@@ -218,6 +221,7 @@ function GroupContent({ group }: { group: GroupDetail }) {
           </ActionRow>
         </div>
       </Section>
+      {isTeam(viewer.roles) && <TeamGroupActions group={group} />}
       <Section isFlush title="Élèves">
         {group.members.length === 0 && (
           <p className="px-4 py-3 text-muted-foreground">Aucun élève invité.</p>

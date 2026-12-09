@@ -2,7 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/web/lib/icons";
 
 import { addDays, mondayOf } from "@/shared/calendar/iso-date";
+import { OPEN_HOURS_NAME } from "@/shared/open-hours-name";
+import { ActForPickerDialog } from "@/web/features/act-for";
 import { LessonRow } from "@/web/features/lessons";
+import { PlanLessonDialog } from "@/web/features/team-booking";
 import { formatCountOf, formatShortDay } from "@/web/lib/format";
 import { matchesText } from "@/web/lib/matches-text";
 import { Panel } from "@/web/lib/screen/panel";
@@ -89,6 +92,13 @@ export function TeamLessonsPanel({
       heading={`Semaine du ${formatShortDay(monday)}`}
     >
       <div className="flex flex-wrap items-center gap-2">
+        <PlanLessonDialog />
+        <ActForPickerDialog
+          description="Choisissez le prof : sa page de création s’ouvre, et vous la remplissez pour lui."
+          label={`Nouvelles ${OPEN_HOURS_NAME}`}
+          path="/open-hours/nouvelle"
+          role="tutor"
+        />
         <SearchInput label="Matière, tuteur, élève, salle" onChange={onTextChange} value={text} />
         <Segmented
           className="grow"

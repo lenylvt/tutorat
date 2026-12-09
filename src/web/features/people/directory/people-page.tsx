@@ -9,6 +9,7 @@ import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 import { VirtualRows } from "@/web/lib/screen/virtual-rows";
 import { Button } from "@/web/lib/ui/button";
 
+import { NewPersonDialog } from "./new-person-dialog";
 import { BulkActions } from "./bulk-actions";
 import { ExportPeopleButton } from "./export-people-button";
 import { PeopleFilterBar } from "./people-filter-bar";
@@ -73,7 +74,9 @@ export function PeoplePage({ filters, onFiltersChange }: PeoplePageProps) {
       actions={
         selected.size > 0 ? (
           <BulkActions onDone={() => setSelected(new Set())} userIds={[...selected]} />
-        ) : undefined
+        ) : (
+          <NewPersonDialog />
+        )
       }
       hint="Les élèves, les tuteurs et l’équipe : ouvrez une fiche pour la modifier, ou sélectionnez plusieurs personnes pour agir sur toutes."
       title="Personnes"

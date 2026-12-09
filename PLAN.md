@@ -14,9 +14,9 @@ Un compte peut cumuler plusieurs rôles (ex. référent + tuteur).
 
 | Rôle         | Qui                                                 | Voit                                 | Peut                                                                                                           |
 | ------------ | --------------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| **Admin**    | toi                                                 | tout                                 | tout + rôles de l’équipe, journal, « voir comme », déconnecter tout le monde                                   |
+| **Admin**    | toi                                                 | tout                                 | tout + rôles de l’équipe, journal, déconnecter tout le monde                                                   |
 | **Staff**    | administration                                      | tout                                 | tout ce que fait un référent + programmes, classes, calendrier, salles, réglages                               |
-| **Référent** | équipe du projet                                    | le suivi (sans les données du lycée) | modifier tout ce qu’il voit : fiches, chapitres et dispos des tuteurs, groupes, demandes, séances, messages    |
+| **Référent** | équipe du projet                                    | le suivi (sans les données du lycée) | tout ce qu’il voit, et toute action d’un élève, tuteur ou prof à sa place (§3.12)                              |
 | **Tuteur**   | terminales (premières plus tard, réglage)           | ses séances, ses groupes, ses élèves | déclarer matières et chapitres, dispos, accepter des demandes, créer des groupes, publier le contenu de séance |
 | **Élève**    | secondes, premières (terminales plus tard, réglage) | ses séances, ses fichiers            | demander un cours, demander un chat, rejoindre un groupe, signaler un problème                                 |
 
@@ -113,7 +113,7 @@ Contenu des messages : texte, photos, fichiers (500 Mo max par fichier), et des 
 
 ### 3.10 Suspensions
 
-Rien d'automatique, pas d'avertissement ni de blâme. Si c'est vraiment nécessaire, le staff, un référent ou l'admin suspend (avec date de fin) ou bloque un compte, à la main. Chaque suspension porte deux textes : une **raison interne**, visible seulement côté équipe, et un **message à l'élève**. Un compte suspendu peut se connecter, mais il voit le message et ne peut plus rien demander ni accepter.
+Rien d'automatique, pas d'avertissement ni de blâme. Si c'est vraiment nécessaire, le staff, un référent ou l'admin suspend un compte, à la main, jusqu'à une date ou sans date de fin (jusqu'à ce que l'équipe lève la suspension). Chaque suspension porte deux textes : une **raison interne**, visible seulement côté équipe, et un **message à l'élève**. Un compte suspendu peut se connecter, mais il voit le message et ne peut plus rien demander ni accepter.
 
 ### 3.11 Fin d'année
 
@@ -122,6 +122,103 @@ Bouton « Archiver l'année » (staff ou admin, avec une confirmation qui récap
 1. supprime les fichiers de R2 ;
 2. archive séances, chats et signalements, qui restent consultables par le staff ;
 3. fait passer les niveaux (2nde → 1re → Tle → ancien élève), puis redemande la classe à la rentrée.
+
+### 3.12 L'équipe agit à la place de chacun
+
+Le Suivi n'est pas une vitrine en lecture seule : **toute action qu'un élève, un tuteur ou un prof peut faire dans l'app, l'équipe peut la faire pour lui**. En plus, elle peut faire ce que personne d'autre ne peut faire seul : créer une séance de toutes pièces, la réaffecter ou la déplacer.
+
+**Qui** : référents, staff et admin, dans le Suivi. Le staff et l'admin gardent seuls Établissement et Administration (pas de changement).
+
+**Comme si la personne l'avait fait** : mêmes effets, mêmes notifications aux autres personnes concernées, mêmes heures comptées dans l'attestation du tuteur. La personne pour qui l'équipe agit est aussi prévenue (« Une séance a été prévue pour toi… »), puisqu'elle n'a pas cliqué elle-même. Le journal note qui a agi et pour qui (avant/après).
+
+**Ce qui ne bloque pas l'équipe** : le délai de 48 h, les dispos du tuteur, l'exclusivité, le maximum d'élèves du tuteur, les places d'une heure d'ouverture, la capacité de la salle, la suspension de la personne. Dans les formulaires de l'équipe (nouvelle séance, modifier une séance, ajouter un élève, attribuer une demande), chaque règle contournée s'affiche en avertissement avant de valider (« Hugo n'a pas mis de dispo à ce créneau »), jamais en refus. Les pages qu'on remplit en agissant pour quelqu'un, et le glisser-déposer du planning des salles, n'en affichent pas. Seul l'impossible reste refusé : deux séances pour le même tuteur ou le même élève sur le même créneau, un créneau qui n'existe pas, un jour de vacances.
+
+**Messages** : un message écrit par l'équipe est toujours signé de son nom (comme dans le support), jamais au nom de quelqu'un d'autre.
+
+#### Où se trouvent les actions
+
+- **Fiche d'une personne** : un bouton « Agir pour <prénom> » ouvre les actions de ses rôles (élève, tuteur, prof). Chaque action ouvre le même formulaire que celui de la personne, déjà rempli pour elle.
+- **Fiche d'une séance, d'une demande, d'un groupe, d'une heure d'ouverture, d'une conversation** : toutes les actions de chaque participant, avec le nom de la personne concernée (« Annuler la place de Léa »), plus les actions propres à l'équipe.
+- **Listes du Suivi** (Activité, Échanges, planning) : un bouton de création en haut (« Nouvelle séance », « Nouvelle demande », « Nouveau groupe », « Nouvelle heure d'ouverture », « Nouvelle conversation ») et un menu d'actions sur chaque ligne.
+- **Tableau de bord** : chaque alerte propose l'action qui la règle (demande sans réponse → « Attribuer à un tuteur », tuteur à valider → « Valider », salle pleine → « Déplacer »).
+
+#### Toutes les actions
+
+**Séances**
+
+- Créer une séance sans demande : tuteur ou prof, un ou plusieurs élèves, matière et chapitre, date, 1 ou 2 créneaux d'affilée, salle (par défaut : la salle d'études), message facultatif. Elle a sa conversation comme toute séance.
+- Créer une série : la même séance chaque semaine A, B ou les deux, jusqu'à une date (c'est un groupe, voir plus bas).
+- Changer de tuteur.
+- Ajouter un élève, retirer un élève (= annuler sa place, avec un mot facultatif).
+- Déplacer : autre date, autre créneau, 1 ou 2 créneaux.
+- Changer de chapitre.
+- Changer de salle (déjà possible dans le planning des salles).
+- Annuler la séance entière, ou la place d'un élève, avec un mot (déjà possible pour la séance entière).
+- Remettre un élève dans une séance qu'il avait quittée (« Je reviens »).
+- Annuler toutes les séances du jour d'un tuteur (« Je ne peux pas aujourd'hui »).
+- Rétablir une séance annulée par erreur.
+- Publier, modifier ou retirer le contenu de séance (notes et fichiers) à la place du tuteur.
+
+**Demandes de cours**
+
+- Créer une demande pour un élève : chapitre, message, un ou plusieurs créneaux, tuteur précis facultatif.
+- Ajouter des créneaux, en retirer.
+- Modifier le chapitre, le message, le tuteur visé.
+- Lever l'exclusivité avant les 24 h (la demande part à tous tout de suite).
+- Attribuer à un tuteur : choisir le tuteur, le créneau parmi ceux proposés et la salle, ce qui crée la séance comme une acceptation normale. Avec regroupement : attribuer plusieurs demandes compatibles d'un coup au même tuteur, ou ajouter la demande à une séance déjà prévue.
+- Refuser pour un tuteur, ou annuler ce refus.
+- Annuler la demande (déjà possible), la rouvrir.
+
+**Questions (demandes de chat)**
+
+- Poser une question pour un élève : chapitre et question.
+- Donner la question à un tuteur : ouvre le chat direct comme s'il avait répondu le premier.
+- Refuser pour un tuteur, annuler, rouvrir.
+
+**Groupes**
+
+- Créer un groupe : tuteur, nom, matière, chapitres, récurrences (jour, créneau, semaine A, B ou les deux, salle), élèves.
+- Modifier tout cela, dont changer de tuteur.
+- Ajouter un élève directement (sans invitation à accepter) ou l'inviter ; retirer un élève.
+- Accepter ou refuser une invitation pour un élève ; faire quitter le groupe.
+- Ajouter ou retirer des fichiers du groupe.
+- Fermer le groupe, le rouvrir (déjà possible).
+- Agir sur une séance générée comme sur toute séance (déplacer, annuler, changer de salle).
+
+**Heures d'ouverture (profs)**
+
+- Créer pour un prof : date, créneaux, salle, places, message, public (niveaux, voies, classes, chapitres).
+- Modifier tout cela.
+- Inscrire un élève, le désinscrire.
+- Annuler.
+
+**Conversations**
+
+- Ouvrir un chat direct entre deux personnes, ou avec une personne (comme le support).
+- Envoyer une demande de chat pour quelqu'un, l'accepter ou la refuser pour l'autre.
+- Écrire dans toute conversation qu'elle voit (signé de son nom), réagir, joindre des fichiers et des liens.
+- Supprimer un message (déjà possible).
+- Ajouter ou retirer quelqu'un d'une conversation de séance ou de groupe (suit l'ajout ou le retrait de la séance ou du groupe).
+
+**Tuteurs et profs**
+
+- Matières, chapitres, dispos A/B (déjà possible).
+- Absences datées (« Je ne suis pas là le… ») : ajouter, retirer.
+- Faire devenir tuteur, arrêter le tutorat.
+- Valider un tuteur ou un prof en attente (déjà possible).
+
+**Personnes**
+
+- Créer un compte à la main (e-mail, nom, rôle, niveau, voie, classe) ; la personne se connecte ensuite avec son e-mail.
+- Profil, profil scolaire (niveau, voie, classe), profil prof : modifier (déjà possible pour la fiche).
+- Suspendre, lever, déconnecter (déjà possible).
+- Préférences de notification : modifier pour quelqu'un qui le demande.
+
+**Fichiers**
+
+- Importer un fichier dans la bibliothèque de quelqu'un, le supprimer.
+
+**Ce que l'équipe ne fait pas à la place de quelqu'un** : se connecter, accepter les conditions, faire sa première visite, installer l'app, activer les notifications sur son appareil, lire ses notifications, gérer son lien d'agenda. Ce sont des gestes liés à son appareil ou à son consentement. Signaler un problème n'a pas de sens non plus : l'équipe reçoit les signalements.
 
 ---
 
@@ -167,11 +264,11 @@ Un seul **bouton rond en bas au centre**. Il ouvre une feuille (sheet) avec tout
 Comme un CMS : **chaque nom, séance, salle, chapitre ou groupe est un lien** vers sa fiche, et chaque fiche liste tout ce qui la touche.
 
 - **Tableau de bord** : séances de la semaine, demandes sans tuteur, alertes (signalements, salle pleine, tuteurs à valider), chapitres les plus demandés, tuteurs les plus actifs.
-- **Personnes** : tableau filtrable (rôle, niveau, classe, matière, statut). **Actions groupées** (changer de rôle, de classe, suspendre, envoyer une notification). La fiche d'une personne montre profil, rôles, dispos, séances, groupes, conversations, annulations, signalements, suspensions, journal, plus « Voir comme » (admin seulement).
-- **Séances**, **Demandes**, **Groupes**, **Conversations** : listes filtrables.
+- **Personnes** : tableau filtrable (rôle, niveau, classe, matière, statut). **Actions groupées** (changer de rôle, de classe, suspendre, envoyer une notification). La fiche d'une personne montre profil, rôles, dispos, séances, groupes, conversations, annulations, signalements, suspensions, journal, plus « Agir pour » (§3.12).
+- **Séances**, **Demandes**, **Groupes**, **Conversations** : listes filtrables, avec création et actions sur chaque ligne (§3.12).
 - **Planning des salles** : glisser-déposer.
 - **Support** : boîte de réception des fils de support.
-- **Notifications groupées** : choisir des destinataires par filtre (ex. toutes les 1re 3, tous les tuteurs de maths), écrire, envoyer.
+- **Notifications groupées** : depuis **Personnes** : filtrer (ex. les 1re 3, les tuteurs de maths), « Tout sélectionner », puis « Envoyer une notification ».
 - **Programmes** : matières → niveaux → chapitres. Ajout, renommage, réordonnancement par glisser-déposer, désactivation.
 - **Calendrier** : année, vacances, semaines A/B, grille des créneaux (le staff la saisit, aucune valeur codée en dur).
 - **Classes** : saisies par le staff. Les langues sont des matières des programmes (Anglais, Espagnol…).
@@ -219,7 +316,7 @@ Tables définies dans `src/shared/db/schema.ts` ; les schémas Zod en sont déri
 ## 8. Technique
 
 - **Stack** : la stack web habituelle (React + TanStack, Hono sur Workers, Drizzle sur D1, Better Auth, Zod, Vite+).
-- **Connexion** : plugin magic link de Better Auth, envoyé avec ton service mail. Plugin admin de Better Auth pour « voir comme » et la révocation des sessions.
+- **Connexion** : plugin magic link de Better Auth, envoyé avec ton service mail. Plugin admin de Better Auth pour la révocation des sessions (son « impersonate » est fermé : l’équipe passe par « Agir pour »).
 - **Chat temps réel** : un Durable Object par conversation (WebSocket). Les messages sont aussi écrits dans D1, pour l'historique et la vue équipe.
 - **Fichiers** : R2, envoi direct depuis le navigateur par URL signée (500 Mo ne passent pas par le Worker).
 - **Push** : Web Push (clés VAPID) depuis le Worker. Une librairie compatible Workers sera choisie au moment de le construire.
@@ -242,5 +339,5 @@ Tout sort en une fois, mais on construit dans cet ordre, chaque étape testée a
 8. Chats (séance, direct, demande de chat, support) en temps réel.
 9. Groupes récurrents.
 10. Notifications push et mail, guide d'installation iPhone/Android.
-11. Signalements, suspensions, alertes, tableau de bord, actions groupées, « voir comme ».
+11. Signalements, suspensions, alertes, tableau de bord, actions groupées.
 12. Archivage de l'année, passage de niveau.

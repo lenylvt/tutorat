@@ -1,6 +1,7 @@
 import { Outlet } from "@tanstack/react-router";
-import { EyeIcon, ShieldAlertIcon } from "@/web/lib/icons";
+import { ShieldAlertIcon } from "@/web/lib/icons";
 
+import { ActForBanner } from "@/web/features/act-for";
 import { useLiveUpdates } from "@/web/features/live";
 import { usePushSync } from "@/web/features/push";
 import { useSession, useViewer } from "@/web/features/session";
@@ -16,26 +17,20 @@ import { ProfileMenu } from "./profile-menu";
 
 function Banners() {
   const viewer = useViewer();
-  const { impersonatedBy } = useSession();
+  const { actor } = useSession();
 
-  if (!viewer.suspension && !impersonatedBy) {
+  if (!viewer.suspension && actor === null) {
     return null;
   }
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 pt-4 print:hidden">
-      {impersonatedBy && (
-        <Alert variant="info">
-          <EyeIcon aria-hidden="true" />
-          <AlertTitle>Vous voyez le site comme {viewer.name}</AlertTitle>
-          <AlertDescription>Revenez à votre compte depuis le menu en haut.</AlertDescription>
-        </Alert>
-      )}
+      <ActForBanner />
       {viewer.suspension && (
         <Alert variant="warning">
           <ShieldAlertIcon aria-hidden="true" />
           <AlertTitle>
-            {viewer.suspension.kind === "blocked" ? "Compte bloqué" : "Compte suspendu"}
+            Compte suspendu
             {viewer.suspension.endsOn &&
               ` jusqu’au ${formatShortDay(viewer.suspension.endsOn)} inclus`}
           </AlertTitle>

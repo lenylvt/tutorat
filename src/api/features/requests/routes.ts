@@ -38,6 +38,7 @@ import { publishLive } from "../live/publish-live";
 import { publishRequestChange } from "./publish-request-change";
 import { findOpenSlots, isRequestableSlot } from "./open-slots";
 import { inEu } from "../../lib/in-eu";
+import { isTeamActing } from "../../lib/act-for";
 
 const chapterQuerySchema = z.object({ chapterId: z.string().min(1) });
 
@@ -54,10 +55,13 @@ export const requestRoutes = new Hono<AppEnv>()
 
     const settings = await getSettings(db);
 
+    const isTeam = isTeamActing(c);
+
     const slots = await findOpenSlots(db, await loadSchoolCalendar(db), {
       chapterId: c.req.valid("query").chapterId,
       studentId: viewer.id,
-      minDelayHours: settings.minRequestDelayHours,
+      minDelayHours: isTeam ? 0 : settings.minRequestDelayHours,
+      isEveryPeriod: isTeam,
     });
 
     return c.json(slots);
@@ -80,6 +84,7 @@ export const requestRoutes = new Hono<AppEnv>()
       await loadSchoolCalendar(db),
       viewer,
       c.req.valid("json"),
+      isTeamActing(c),
     );
 
     inBackground(c, notifyMatchingTutors(c.env, db, request.id, onlyTutorId));
@@ -230,7 +235,7 @@ export const requestRoutes = new Hono<AppEnv>()
       .valid("json")
       .slots.filter(
         (slot) =>
-          isRequestableSlot(calendar, slot, settings.minRequestDelayHours) &&
+          isRequestableSlot(calendar, slot, isTeamActing(c) ? 0 : settings.minRequestDelayHours) &&
           !existing.some((row) => row.date === slot.date && row.periodNumber === slot.periodNumber),
       );
 
@@ -251,7 +256,7 @@ export const requestRoutes = new Hono<AppEnv>()
     const viewer = requireTutoring(c);
     const db = c.get("db");
 
-    return c.json(await buildInbox(db, await loadSchoolCalendar(db), viewer));
+    return c.json(await buildInbox(db, await loadSchoolCalendar(db), viewer, isTeamActing(c)));
   })
   .get("/rooms", validate("query", roomQuerySchema), async (c) => {
     const viewer = requireTutoring(c);
@@ -264,7 +269,12 @@ export const requestRoutes = new Hono<AppEnv>()
       tutorId: viewer.id,
     });
 
-    return c.json(candidates.filter((room) => room.isDefault || room.seatsLeft >= query.students));
+    // The team may fill a room past its seats: it sees how full each one is and decides.
+    return c.json(
+      isTeamActing(c)
+        ? candidates
+        : candidates.filter((room) => room.isDefault || room.seatsLeft >= query.students),
+    );
   })
   .post("/accept", validate("json", acceptRequestsSchema), async (c) => {
     const viewer = requireActive(c);
@@ -274,7 +284,7 @@ export const requestRoutes = new Hono<AppEnv>()
     // Through the school's single booking desk, so concurrent acceptances never double-book.
     const desk = inEu(c.env.BOOKING).getByName("school");
 
-    const outcome = await desk.accept(viewer, c.req.valid("json"));
+    const outcome = await desk.accept(viewer, c.req.valid("json"), isTeamActing(c));
 
     if (!outcome.isDone) {
       throw new HTTPException(outcome.status, { message: outcome.message });
@@ -289,7 +299,7 @@ export const requestRoutes = new Hono<AppEnv>()
 
     const desk = inEu(c.env.BOOKING).getByName("school");
 
-    const outcome = await desk.answerQuestion(viewer, c.req.param("id"));
+    const outcome = await desk.answerQuestion(viewer, c.req.param("id"), isTeamActing(c));
 
     if (!outcome.isDone) {
       throw new HTTPException(outcome.status, { message: outcome.message });

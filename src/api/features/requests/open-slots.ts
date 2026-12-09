@@ -7,7 +7,13 @@ import { loadTutorAvailability } from "../../lib/schedule/tutor-availability";
 
 const SEARCH_DAYS = 28;
 
-type SlotSearch = { chapterId: string; studentId: string; minDelayHours: number };
+type SlotSearch = {
+  chapterId: string;
+  studentId: string;
+  minDelayHours: number;
+  /** The team asking for a student sees every period, even with no tutor free. */
+  isEveryPeriod?: boolean;
+};
 
 /** The earliest instant a request may ask for. */
 export function earliestStart(minDelayHours: number) {
@@ -44,7 +50,7 @@ export async function findOpenSlots(db: Db, calendar: SchoolCalendarData, search
         .filter((tutor) => availability.isFree(tutor.id, slot))
         .map((tutor) => tutor.id);
 
-      if (times && times.startsAt >= earliest && tutorIds.length > 0) {
+      if (times && times.startsAt >= earliest && (search.isEveryPeriod || tutorIds.length > 0)) {
         slots.push({ ...slot, ...times, tutorCount: tutorIds.length, tutorIds });
       }
     }

@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { ChevronDownIcon, LogOutIcon, UndoIcon, UserIcon } from "@/web/lib/icons";
 
+import { stopActingFor } from "@/web/features/act-for";
 import { useSession, useViewer } from "@/web/features/session";
 import { authClient } from "@/web/lib/auth-client";
 import { toastError } from "@/web/lib/toast-error";
@@ -11,7 +12,7 @@ import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "@/web/lib
 /** The name with the class in grey, "(2N4)": its menu holds the profile and signing out. */
 export function ProfileMenu() {
   const viewer = useViewer();
-  const { impersonatedBy } = useSession();
+  const { actor } = useSession();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const label = viewer.classCode ? `${viewer.name} (${viewer.classCode})` : viewer.name;
@@ -45,14 +46,8 @@ export function ProfileMenu() {
           Profil
         </MenuItem>
         <MenuSeparator />
-        {impersonatedBy ? (
-          <MenuItem
-            onClick={() =>
-              void leave(async () => {
-                await authClient.admin.stopImpersonating();
-              }, "/equipe")
-            }
-          >
+        {actor !== null ? (
+          <MenuItem onClick={() => stopActingFor({ id: viewer.id, name: viewer.name })}>
             <UndoIcon aria-hidden="true" />
             Revenir à mon compte
           </MenuItem>

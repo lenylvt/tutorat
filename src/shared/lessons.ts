@@ -11,8 +11,3 @@ export const lessonContentSchema = z
     message: "Écrivez une note ou ajoutez un fichier.",
     path: ["body"],
   });
-
-export const lessonPlacementSchema = z.object({
-  roomId: z.string().min(1),
-  periodNumber: z.number().int().min(1).max(20),
-});

@@ -14,7 +14,6 @@ export const LESSON_STATUSES = ["scheduled", "cancelled"] as const;
 export const INVITE_STATUSES = ["invited", "accepted", "declined"] as const;
 export const CONVERSATION_TYPES = ["lesson", "group", "direct", "support"] as const;
 export const CHAT_REQUEST_STATUSES = ["pending", "accepted", "declined"] as const;
-export const SUSPENSION_KINDS = ["suspended", "blocked"] as const;
 export const REPORT_STATUSES = ["open", "resolved"] as const;
 // Who an Open Hour is shown to: each kind listed narrows it; a kind left empty lets everyone in.
 export const OPEN_HOUR_AUDIENCE_KINDS = ["level", "track", "class", "chapter"] as const;

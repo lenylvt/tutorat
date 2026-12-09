@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ConversationRow } from "@/web/features/messages";
 import { matchesText } from "@/web/lib/matches-text";
 import { Panel } from "@/web/lib/screen/panel";
+import { OpenDirectDialog } from "@/web/features/team-booking";
 import { SearchInput } from "@/web/lib/controls/search-input";
 import { formatCountOf } from "@/web/lib/format";
 import { Section } from "@/web/lib/screen/section";
@@ -46,6 +47,7 @@ export function TeamConversationsPanel({
   return (
     <Panel>
       <div className="flex flex-wrap items-center gap-2">
+        <OpenDirectDialog />
         <SearchInput label="Titre ou message" onChange={setText} value={text} />
         {!isSupportInbox && onTypeChange && (
           <Segmented

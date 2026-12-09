@@ -28,7 +28,6 @@ export async function loadViewer(db: Db, userId: string) {
 
   const [suspension] = await db
     .select({
-      kind: suspensions.kind,
       endsOn: suspensions.endsOn,
       messageToUser: suspensions.messageToUser,
     })
@@ -90,11 +89,11 @@ export function requireTutoring(c: Context<AppEnv>) {
   return requireRole(c, ...TUTORING_ROLES);
 }
 
-/** A suspended account can read, but neither ask nor accept anything. */
+/** A suspended account can read, but neither ask nor accept anything; the team still acts for it. */
 export function requireActive(c: Context<AppEnv>) {
   const viewer = requireViewer(c);
 
-  if (viewer.suspension) {
+  if (viewer.suspension && c.get("actor") === null) {
     throw new HTTPException(403, { message: viewer.suspension.messageToUser });
   }
 

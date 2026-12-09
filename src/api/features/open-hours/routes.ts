@@ -33,6 +33,7 @@ import { isInAudience } from "./is-in-audience";
 import { loadAudiences } from "./load-audiences";
 import { loadOpenHourCards } from "./open-hour-cards";
 import { takeSeat } from "./take-seat";
+import { isTeamActing } from "../../lib/act-for";
 import { visibleOpenHourIds } from "./visible-open-hours";
 
 function requireTeacher(c: Context<AppEnv>) {
@@ -191,11 +192,14 @@ export const openHourRoutes = new Hono<AppEnv>()
 
     const audience = (await loadAudiences(db, [lessonId])).get(lessonId);
 
-    if (!audience || !isInAudience(viewer, audience.resolved)) {
+    const isTeam = isTeamActing(c);
+
+    // The team seats a student outside the audience and past the last place.
+    if (!isTeam && (!audience || !isInAudience(viewer, audience.resolved))) {
       throw new HTTPException(403, { message: "Cette séance ne vous est pas ouverte." });
     }
 
-    if (!(await takeSeat(db, lessonId, viewer.id, capacity))) {
+    if (!(await takeSeat(db, lessonId, viewer.id, isTeam ? Number.MAX_SAFE_INTEGER : capacity))) {
       throw new HTTPException(409, { message: "Toutes les places sont prises." });
     }
 

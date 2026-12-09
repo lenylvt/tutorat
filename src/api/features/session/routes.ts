@@ -14,6 +14,7 @@ import { getFeatures, getSettings } from "../../lib/settings";
 import { validate } from "../../lib/validate";
 import { loadViewer } from "../../lib/viewer";
 import type { Db } from "../../lib/db";
+import type { Viewer } from "../../lib/viewer";
 import { wasSignInMailJustSent } from "./was-sign-in-mail-just-sent";
 
 /** What Better Auth generated for this mail, filled in by the collector callbacks. */
@@ -42,6 +43,10 @@ async function grantBootstrapAdmin(db: Db, env: Env, userId: string, email: stri
   await db.update(users).set({ role: "admin" }).where(eq(users.id, userId));
 
   return true;
+}
+
+function actorSummary(actor: Viewer | null) {
+  return actor === null ? null : { id: actor.id, name: actor.name };
 }
 
 export const sessionRoutes = new Hono<AppEnv>()
@@ -114,7 +119,8 @@ export const sessionRoutes = new Hono<AppEnv>()
     const db = c.get("db");
     let viewer = c.get("viewer");
 
-    if (viewer && !viewer.roles.includes("admin")) {
+    // While the team acts for someone, the viewer is that person: never make them admin.
+    if (viewer && !viewer.roles.includes("admin") && c.get("actor") === null) {
       const isGranted = await grantBootstrapAdmin(db, c.env, viewer.id, viewer.email);
 
       if (isGranted) {
@@ -124,7 +130,7 @@ export const sessionRoutes = new Hono<AppEnv>()
 
     return c.json({
       viewer,
-      impersonatedBy: c.get("impersonatedBy"),
+      actor: actorSummary(c.get("actor")),
       features: await getFeatures(db),
       settings: await getSettings(db),
       vapidPublicKey: c.env.VAPID_PUBLIC_KEY,

@@ -73,8 +73,12 @@ export async function createRequest(
   calendar: SchoolCalendarData,
   viewer: Viewer,
   input: NewRequest,
+  isTeamActing = false,
 ) {
   const settings = await getSettings(db);
+
+  // The team asks for a student at any time ahead, even the next period.
+  const minDelayHours = isTeamActing ? 0 : settings.minRequestDelayHours;
 
   const [chapter] = await db.select().from(chapters).where(eq(chapters.id, input.chapterId));
 
@@ -89,9 +93,9 @@ export async function createRequest(
     ? [...new Map(input.slots.map((slot) => [`${slot.date}:${slot.periodNumber}`, slot])).values()]
     : [];
 
-  if (!slots.every((slot) => isRequestableSlot(calendar, slot, settings.minRequestDelayHours))) {
+  if (!slots.every((slot) => isRequestableSlot(calendar, slot, minDelayHours))) {
     throw new HTTPException(400, {
-      message: `Choisissez des créneaux au moins ${settings.minRequestDelayHours} h à l’avance.`,
+      message: `Choisissez des créneaux au moins ${minDelayHours} h à l’avance.`,
     });
   }
 

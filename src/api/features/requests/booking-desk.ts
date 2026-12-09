@@ -25,7 +25,11 @@ export class BookingDesk extends DurableObject<Env> {
   // D1 calls let other requests in while one waits, so the order is kept by hand.
   private queue: Promise<unknown> = Promise.resolve();
 
-  async accept(viewer: Viewer, acceptance: z.infer<typeof acceptRequestsSchema>) {
+  async accept(
+    viewer: Viewer,
+    acceptance: z.infer<typeof acceptRequestsSchema>,
+    isTeamActing = false,
+  ) {
     return this.inTurn(async () => {
       const db = getDb(this.env.DB);
 
@@ -35,6 +39,7 @@ export class BookingDesk extends DurableObject<Env> {
         await loadSchoolCalendar(db),
         viewer,
         acceptance,
+        isTeamActing,
       );
 
       this.afterTurn(result.afterResponse());
@@ -43,9 +48,15 @@ export class BookingDesk extends DurableObject<Env> {
     });
   }
 
-  async answerQuestion(viewer: Viewer, requestId: string) {
+  async answerQuestion(viewer: Viewer, requestId: string, isTeamActing = false) {
     return this.inTurn(async () => {
-      const result = await answerQuestion(this.env, getDb(this.env.DB), viewer, requestId);
+      const result = await answerQuestion(
+        this.env,
+        getDb(this.env.DB),
+        viewer,
+        requestId,
+        isTeamActing,
+      );
 
       this.afterTurn(result.afterResponse());
 

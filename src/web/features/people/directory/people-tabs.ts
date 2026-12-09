@@ -37,7 +37,7 @@ export const TAB_DEFINITIONS: ReadonlyArray<TabDefinition> = [
   {
     value: "todo",
     label: "À traiter",
-    includes: (person) => person.tutorStatus === "pending" || person.suspension !== null,
+    includes: (person) => person.tutorStatus === "pending" || person.isSuspended,
     filters: [],
   },
   { value: "all", label: "Tous", includes: () => true, filters: ["level", "classId"] },

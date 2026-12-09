@@ -1,13 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
-import { EyeIcon, LogOutIcon, ShieldAlertIcon, ShieldCheckIcon } from "@/web/lib/icons";
+import { LogOutIcon, ShieldAlertIcon, ShieldCheckIcon } from "@/web/lib/icons";
 import { useState } from "react";
 
 import { suspensionSchema } from "@/shared/team/people";
+import { ActForButton } from "@/web/features/act-for";
+import { PlanLessonDialog } from "@/web/features/team-booking";
 import { useViewer } from "@/web/features/session";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
-import { authClient } from "@/web/lib/auth-client";
 import { toastError, toastSuccess } from "@/web/lib/toast-error";
 import { useOptimisticMutation } from "@/web/lib/use-optimistic-mutation";
 import { Button } from "@/web/lib/ui/button";
@@ -45,7 +45,7 @@ function SuspendDialog({ person }: { person: PersonFile["person"] }) {
     onSuccess: () => {
       setOpen(false);
 
-      toastSuccess(suspension.kind === "blocked" ? "Compte bloqué" : "Compte suspendu");
+      toastSuccess("Compte suspendu");
     },
     onError: (failure) => toastError(failure),
     onSettled: async () => queryClient.invalidateQueries({ queryKey: ["team", "people"] }),
@@ -94,7 +94,7 @@ function SuspendDialog({ person }: { person: PersonFile["person"] }) {
             }}
             variant="destructive"
           >
-            {suspension.kind === "blocked" ? "Bloquer le compte" : "Suspendre le compte"}
+            Suspendre le compte
           </Button>
         </DialogFooter>
       </DialogPopup>
@@ -126,38 +126,19 @@ function ReactivateButton({ person }: { person: PersonFile["person"] }) {
   return (
     <Button onClick={() => reactivate.mutate()} variant="outline">
       <ShieldCheckIcon aria-hidden="true" />
-      {person.suspension?.kind === "blocked" ? "Débloquer" : "Lever la suspension"}
+      Lever la suspension
     </Button>
   );
 }
 
-/** "Voir comme" (admin only), sign out, then suspend last, the heaviest. */
+/** "Agir pour" first, then sign out, then suspend last, the heaviest. */
 export function PersonActions({ person }: { person: PersonFile["person"] }) {
   const viewer = useViewer();
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const isAdmin = viewer.roles.includes("admin");
 
   const signOut = useMutation({
     mutationFn: async () =>
       call(api.api.team.people[":id"]["sign-out"].$post({ param: { id: person.id } })),
     onSuccess: () => toastSuccess(`${person.name} est déconnecté partout`),
-    onError: (failure) => toastError(failure),
-  });
-
-  const viewAs = useMutation({
-    mutationFn: async () => {
-      const result = await authClient.admin.impersonateUser({ userId: person.id });
-
-      if (result.error) {
-        throw new Error(result.error.message ?? "« Voir comme » a échoué.");
-      }
-    },
-    onSuccess: async () => {
-      queryClient.clear();
-
-      await navigate({ to: "/accueil", replace: true });
-    },
     onError: (failure) => toastError(failure),
   });
 
@@ -167,16 +148,14 @@ export function PersonActions({ person }: { person: PersonFile["person"] }) {
 
   return (
     <div className="flex flex-wrap gap-2">
+      <ActForButton person={person} />
+      {person.roles.includes("student") && (
+        <PlanLessonDialog student={{ id: person.id, name: person.name }} />
+      )}
       <Button disabled={signOut.isPending} onClick={() => signOut.mutate()} variant="outline">
         <LogOutIcon aria-hidden="true" />
         Déconnecter
       </Button>
-      {isAdmin && (
-        <Button disabled={viewAs.isPending} onClick={() => viewAs.mutate()} variant="outline">
-          <EyeIcon aria-hidden="true" />
-          Voir comme
-        </Button>
-      )}
       {person.suspension ? <ReactivateButton person={person} /> : <SuspendDialog person={person} />}
     </div>
   );

@@ -1,11 +1,8 @@
-import { and, asc, desc, eq, gte, lte, ne, or } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lte, or } from "drizzle-orm";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 
 import { parisDate } from "../../../shared/calendar/paris-time";
-import { formatDay } from "../../../shared/calendar/format-day";
-import { formatPeriod } from "../../../shared/calendar/format-period";
-import { dayOfWeek } from "../../../shared/calendar/iso-date";
 import {
   cancellations,
   conversations,
@@ -13,14 +10,9 @@ import {
   lessonStudents,
   lessons,
   reports,
-  rooms,
   users,
 } from "../../../shared/db/schema";
-import {
-  lessonContentSchema,
-  lessonPlacementSchema,
-  lessonScopeSchema,
-} from "../../../shared/lessons";
+import { lessonContentSchema, lessonScopeSchema } from "../../../shared/lessons";
 import { cancelSchema } from "../../../shared/requests";
 import { isTeam } from "../../../shared/roles";
 import type { AppEnv } from "../../lib/app-env";
@@ -37,6 +29,7 @@ import { lessonAsks } from "./lesson-asks";
 import { loadLessonCards } from "./lesson-cards";
 import { inList } from "../../lib/in-list";
 import { inEu } from "../../lib/in-eu";
+import { loadAudiences } from "../open-hours/load-audiences";
 
 export const lessonRoutes = new Hono<AppEnv>()
   .get("/mine", validate("query", lessonScopeSchema), async (c) => {
@@ -150,6 +143,10 @@ export const lessonRoutes = new Hono<AppEnv>()
             .innerJoin(users, eq(users.id, reports.authorId))
             .where(eq(reports.lessonId, id))
             .orderBy(desc(reports.createdAt)),
+          // What the team edits on an Open Hour, as the teacher set it.
+          openHourAudience: card.openHour
+            ? ((await loadAudiences(db, [id])).get(id)?.set ?? null)
+            : null,
         }
       : null;
 
@@ -260,89 +257,4 @@ export const lessonRoutes = new Hono<AppEnv>()
     }
 
     return c.body(null, 201);
-  })
-  .patch("/:id/placement", validate("json", lessonPlacementSchema), async (c) => {
-    const viewer = requireViewer(c);
-
-    if (!isTeam(viewer.roles)) {
-      throw new HTTPException(403, { message: "Réservé à l’équipe." });
-    }
-
-    const db = c.get("db");
-    const id = c.req.param("id");
-    const placement = c.req.valid("json");
-
-    const [lesson] = await db.select().from(lessons).where(eq(lessons.id, id));
-
-    const [room] = await db.select().from(rooms).where(eq(rooms.id, placement.roomId));
-
-    if (!lesson || !room || lesson.status !== "scheduled") {
-      throw new HTTPException(404, { message: "Séance ou salle introuvable." });
-    }
-
-    const calendar = await loadSchoolCalendar(db);
-
-    if (placement.periodNumber !== lesson.periodNumber) {
-      const sameDay = await db
-        .select({ periodNumber: lessons.periodNumber, periodCount: lessons.periodCount })
-        .from(lessons)
-        .where(
-          and(
-            eq(lessons.tutorId, lesson.tutorId),
-            eq(lessons.date, lesson.date),
-            eq(lessons.status, "scheduled"),
-            ne(lessons.id, id),
-          ),
-        );
-
-      const isClashing = sameDay.some(
-        (other) =>
-          other.periodNumber < placement.periodNumber + lesson.periodCount &&
-          placement.periodNumber < other.periodNumber + other.periodCount,
-      );
-
-      const times = calendar.timesOf(
-        { date: lesson.date, periodNumber: placement.periodNumber },
-        lesson.periodCount,
-      );
-
-      if (isClashing || !times) {
-        throw new HTTPException(409, { message: "Le tuteur a déjà une séance à ce créneau." });
-      }
-    }
-
-    await db
-      .update(lessons)
-      .set({ roomId: room.id, periodNumber: placement.periodNumber, isRoomPending: false })
-      .where(eq(lessons.id, id));
-
-    await audit(db, viewer.id, {
-      action: "lesson.move",
-      targetType: "lesson",
-      targetId: id,
-      before: { roomId: lesson.roomId, periodNumber: lesson.periodNumber },
-      after: placement,
-    });
-
-    const students = await db
-      .select({ id: lessonStudents.studentId })
-      .from(lessonStudents)
-      .where(and(eq(lessonStudents.lessonId, id), eq(lessonStudents.isCancelled, false)));
-
-    inBackground(
-      c,
-      notify(
-        c.env,
-        db,
-        [lesson.tutorId, ...students.map((student) => student.id)],
-        "lesson_changed",
-        {
-          title: "Séance déplacée",
-          body: `${formatDay(lesson.date)}, ${formatPeriod(calendar.periods, placement.periodNumber, dayOfWeek(lesson.date))} : ${room.name}.`,
-          link: `/seances/${id}`,
-        },
-      ),
-    );
-
-    return c.body(null, 204);
   });

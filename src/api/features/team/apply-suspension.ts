@@ -8,7 +8,7 @@ import { audit } from "../../lib/audit";
 import type { Db } from "../../lib/db";
 import { inList } from "../../lib/in-list";
 
-/** Rewrites a person's roles; the Better Auth "admin" role follows ours so impersonation stays admin-only. */
+/** Rewrites a person's roles; the Better Auth "admin" role follows ours so session revocation stays admin-only. */
 export async function replaceRoles(db: Db, userId: string, roles: ReadonlyArray<Role>) {
   await db.delete(userRoles).where(eq(userRoles.userId, userId));
 
@@ -27,7 +27,7 @@ export async function replaceRoles(db: Db, userId: string, roles: ReadonlyArray<
   }
 }
 
-/** Suspension or block, by hand only: an internal reason for the team, a message for the person. */
+/** A suspension, by hand only: an internal reason for the team, a message for the person. */
 export async function suspendPerson(
   db: Db,
   actorId: string,
@@ -40,7 +40,6 @@ export async function suspendPerson(
       userId,
       createdById: actorId,
       ...suspension,
-      endsOn: suspension.kind === "blocked" ? null : suspension.endsOn,
     })
     .returning();
 
@@ -54,7 +53,7 @@ export async function suspendPerson(
   return created;
 }
 
-/** Lifts every suspension or block still open for these people, so each can use the app again. */
+/** Lifts every suspension still open for these people, so each can use the app again. */
 export async function liftSuspensions(db: Db, actorId: string, userIds: ReadonlyArray<string>) {
   const lifted = await db
     .update(suspensions)

@@ -1,11 +1,14 @@
 import { Hono } from "hono";
+import { createMiddleware } from "hono/factory";
 import { HTTPException } from "hono/http-exception";
 
 import type { AppEnv } from "./lib/app-env";
 import { authFor } from "./lib/auth";
 import { getDb } from "./lib/db";
 import { ensureSeeded } from "./lib/seed/ensure-seeded";
+import { startActingFor } from "./lib/act-for";
 import { loadViewer } from "./lib/viewer";
+import { recordActFor } from "./features/team/record-act-for";
 import { chatRequestRoutes } from "./features/conversations/chat-request-routes";
 import { conversationRoutes } from "./features/conversations/routes";
 import { fileRoutes } from "./features/files/routes";
@@ -27,49 +30,60 @@ import { tutorRoutes } from "./features/tutor/routes";
 
 const app = new Hono<AppEnv>();
 
-app.use("/api/*", async (c, next) => {
-  const db = getDb(c.env.DB);
+// Typed once here, so helpers taking a plain Context<AppEnv> accept it.
+app.use(
+  "/api/*",
+  createMiddleware<AppEnv>(async (c, next) => {
+    const db = getDb(c.env.DB);
 
-  c.set("db", db);
+    c.set("db", db);
 
-  c.set("viewer", null);
+    c.set("viewer", null);
 
-  c.set("impersonatedBy", null);
+    c.set("actor", null);
 
-  await ensureSeeded(db);
+    await ensureSeeded(db);
 
-  if (c.req.path.startsWith("/api/auth/")) {
+    if (c.req.path.startsWith("/api/auth/")) {
+      await next();
+
+      return;
+    }
+
+    const { headers, response: session } = await authFor(c).api.getSession({
+      headers: c.req.raw.headers,
+      returnHeaders: true,
+    });
+
+    if (session) {
+      c.set("viewer", await loadViewer(db, session.user.id));
+
+      await startActingFor(c);
+    }
+
     await next();
 
-    return;
-  }
+    await recordActFor(c);
 
-  const { headers, response: session } = await authFor(c).api.getSession({
-    headers: c.req.raw.headers,
-    returnHeaders: true,
-  });
+    // The session cookie cache, refreshed once its minute is up: without it every request would
+    // look the session up in D1 again.
+    const cookies = headers.getSetCookie();
 
-  if (session) {
-    c.set("viewer", await loadViewer(db, session.user.id));
+    if (cookies.length > 0) {
+      // A copy: some responses (a proxied fetch, a redirect) have read-only headers.
+      c.res = new Response(c.res.body, c.res);
 
-    c.set("impersonatedBy", session.session.impersonatedBy ?? null);
-  }
-
-  await next();
-
-  // The session cookie cache, refreshed once its minute is up: without it every request would
-  // look the session up in D1 again.
-  const cookies = headers.getSetCookie();
-
-  if (cookies.length > 0) {
-    // A copy: some responses (a proxied fetch, a redirect) have read-only headers.
-    c.res = new Response(c.res.body, c.res);
-
-    for (const cookie of cookies) {
-      c.res.headers.append("Set-Cookie", cookie);
+      for (const cookie of cookies) {
+        c.res.headers.append("Set-Cookie", cookie);
+      }
     }
-  }
-});
+  }),
+);
+
+// The team acts for people through "Agir pour" (journaled, told to them), never by taking their session.
+app.on(["POST"], ["/api/auth/admin/impersonate-user", "/api/auth/admin/stop-impersonating"], (c) =>
+  c.json({ error: { code: "not_found", message: "Introuvable." } }, 404),
+);
 
 app.on(["GET", "POST"], "/api/auth/*", async (c) => authFor(c).handler(c.req.raw));
 

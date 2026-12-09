@@ -27,7 +27,6 @@ import { Route as AppEquipeIndexRouteImport } from './routes/_app/equipe/index'
 import { Route as AppEquipeGestionRouteImport } from './routes/_app/equipe/_gestion'
 import { Route as AppEquipeActiviteRouteImport } from './routes/_app/equipe/activite'
 import { Route as AppEquipeEchangesRouteImport } from './routes/_app/equipe/echanges'
-import { Route as AppEquipeNotificationsRouteImport } from './routes/_app/equipe/notifications'
 import { Route as AppEquipePlanningRouteImport } from './routes/_app/equipe/planning'
 import { Route as AppGroupesIndexRouteImport } from './routes/_app/groupes.index'
 import { Route as AppGroupesGroupIdRouteImport } from './routes/_app/groupes.$groupId'
@@ -135,11 +134,6 @@ const AppEquipeActiviteRoute = AppEquipeActiviteRouteImport.update({
 const AppEquipeEchangesRoute = AppEquipeEchangesRouteImport.update({
   id: '/echanges',
   path: '/echanges',
-  getParentRoute: () => AppEquipeRoute,
-} as any)
-const AppEquipeNotificationsRoute = AppEquipeNotificationsRouteImport.update({
-  id: '/notifications',
-  path: '/notifications',
   getParentRoute: () => AppEquipeRoute,
 } as any)
 const AppEquipePlanningRoute = AppEquipePlanningRouteImport.update({
@@ -267,7 +261,6 @@ export interface FileRoutesByFullPath {
   '/demandes/$requestId': typeof AppDemandesRequestIdRoute
   '/equipe/activite': typeof AppEquipeActiviteRoute
   '/equipe/echanges': typeof AppEquipeEchangesRoute
-  '/equipe/notifications': typeof AppEquipeNotificationsRoute
   '/equipe/planning': typeof AppEquipePlanningRoute
   '/groupes/$groupId': typeof AppGroupesGroupIdRoute
   '/groupes/nouveau': typeof AppGroupesNouveauRoute
@@ -306,7 +299,6 @@ export interface FileRoutesByTo {
   '/equipe': typeof AppEquipeIndexRoute
   '/equipe/activite': typeof AppEquipeActiviteRoute
   '/equipe/echanges': typeof AppEquipeEchangesRoute
-  '/equipe/notifications': typeof AppEquipeNotificationsRoute
   '/equipe/planning': typeof AppEquipePlanningRoute
   '/groupes/$groupId': typeof AppGroupesGroupIdRoute
   '/groupes/nouveau': typeof AppGroupesNouveauRoute
@@ -347,7 +339,6 @@ export interface FileRoutesById {
   '/_app/equipe/_gestion': typeof AppEquipeGestionRouteWithChildren
   '/_app/equipe/activite': typeof AppEquipeActiviteRoute
   '/_app/equipe/echanges': typeof AppEquipeEchangesRoute
-  '/_app/equipe/notifications': typeof AppEquipeNotificationsRoute
   '/_app/equipe/planning': typeof AppEquipePlanningRoute
   '/_app/groupes/$groupId': typeof AppGroupesGroupIdRoute
   '/_app/groupes/nouveau': typeof AppGroupesNouveauRoute
@@ -388,7 +379,6 @@ export interface FileRouteTypes {
     | '/demandes/$requestId'
     | '/equipe/activite'
     | '/equipe/echanges'
-    | '/equipe/notifications'
     | '/equipe/planning'
     | '/groupes/$groupId'
     | '/groupes/nouveau'
@@ -427,7 +417,6 @@ export interface FileRouteTypes {
     | '/equipe'
     | '/equipe/activite'
     | '/equipe/echanges'
-    | '/equipe/notifications'
     | '/equipe/planning'
     | '/groupes/$groupId'
     | '/groupes/nouveau'
@@ -467,7 +456,6 @@ export interface FileRouteTypes {
     | '/_app/equipe/_gestion'
     | '/_app/equipe/activite'
     | '/_app/equipe/echanges'
-    | '/_app/equipe/notifications'
     | '/_app/equipe/planning'
     | '/_app/groupes/$groupId'
     | '/_app/groupes/nouveau'
@@ -624,13 +612,6 @@ declare module '@tanstack/react-router' {
       path: '/echanges'
       fullPath: '/equipe/echanges'
       preLoaderRoute: typeof AppEquipeEchangesRouteImport
-      parentRoute: typeof AppEquipeRoute
-    }
-    '/_app/equipe/notifications': {
-      id: '/_app/equipe/notifications'
-      path: '/notifications'
-      fullPath: '/equipe/notifications'
-      preLoaderRoute: typeof AppEquipeNotificationsRouteImport
       parentRoute: typeof AppEquipeRoute
     }
     '/_app/equipe/planning': {
@@ -801,7 +782,6 @@ interface AppEquipeRouteChildren {
   AppEquipeGestionRoute: typeof AppEquipeGestionRouteWithChildren
   AppEquipeActiviteRoute: typeof AppEquipeActiviteRoute
   AppEquipeEchangesRoute: typeof AppEquipeEchangesRoute
-  AppEquipeNotificationsRoute: typeof AppEquipeNotificationsRoute
   AppEquipePlanningRoute: typeof AppEquipePlanningRoute
   AppEquipeIndexRoute: typeof AppEquipeIndexRoute
   AppEquipeChapitresChapterIdRoute: typeof AppEquipeChapitresChapterIdRoute
@@ -813,7 +793,6 @@ const AppEquipeRouteChildren: AppEquipeRouteChildren = {
   AppEquipeGestionRoute: AppEquipeGestionRouteWithChildren,
   AppEquipeActiviteRoute: AppEquipeActiviteRoute,
   AppEquipeEchangesRoute: AppEquipeEchangesRoute,
-  AppEquipeNotificationsRoute: AppEquipeNotificationsRoute,
   AppEquipePlanningRoute: AppEquipePlanningRoute,
   AppEquipeIndexRoute: AppEquipeIndexRoute,
   AppEquipeChapitresChapterIdRoute: AppEquipeChapitresChapterIdRoute,

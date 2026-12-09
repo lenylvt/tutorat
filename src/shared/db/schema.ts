@@ -21,7 +21,6 @@ import {
   INVITE_STATUSES,
   CONVERSATION_TYPES,
   CHAT_REQUEST_STATUSES,
-  SUSPENSION_KINDS,
   REPORT_STATUSES,
   OPEN_HOUR_AUDIENCE_KINDS,
   MESSAGE_REACTIONS,
@@ -55,7 +54,7 @@ export const users = sqliteTable(
     image: text("image"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
-    // Better Auth admin plugin: "admin" lets the account impersonate ("voir comme").
+    // Better Auth admin plugin: "admin" lets the account revoke other people's sessions.
     role: text("role"),
     banned: integer("banned", { mode: "boolean" }),
     banReason: text("ban_reason"),
@@ -675,7 +674,6 @@ export const suspensions = sqliteTable("suspensions", {
   userId: text("user_id")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
-  kind: text("kind", { enum: SUSPENSION_KINDS }).notNull(),
   // null = until lifted by hand.
   endsOn: text("ends_on"),
   internalReason: text("internal_reason").notNull(),

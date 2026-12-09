@@ -17,8 +17,6 @@ const dayFormat = new Intl.DateTimeFormat("fr-FR", {
 
 const TUTOR_STATUS_LABELS = { none: null, pending: "À valider", active: "Actif" } as const;
 
-const SUSPENSION_LABELS = { suspended: "Suspendu", blocked: "Bloqué" } as const;
-
 function personRow(person: Person) {
   return [
     person.name,
@@ -28,7 +26,7 @@ function personRow(person: Person) {
     person.track ? TRACK_LABELS[person.track] : null,
     person.classCode,
     TUTOR_STATUS_LABELS[person.tutorStatus],
-    person.suspension ? SUSPENSION_LABELS[person.suspension] : null,
+    person.isSuspended ? "Suspendu" : null,
     person.lastSeenAt ? dayFormat.format(new Date(person.lastSeenAt)) : null,
     dayFormat.format(new Date(person.createdAt)),
   ];

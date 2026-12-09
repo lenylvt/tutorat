@@ -1,4 +1,5 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { ScrollTextIcon } from "@/web/lib/icons";
 import { useState } from "react";
 
@@ -29,6 +30,9 @@ async function fetchJournal(before: number | undefined) {
 
 type Entry = Awaited<ReturnType<typeof fetchJournal>>[number];
 
+// The entity links' look, for the two targets only the journal links to.
+const TARGET_CLASS = "font-medium underline-offset-4 hover:underline focus-visible:underline";
+
 function Target({ entry }: { entry: Entry }) {
   const id = entry.targetId;
 
@@ -51,6 +55,24 @@ function Target({ entry }: { entry: Entry }) {
     }
     case "group": {
       return <GroupLink id={id} name="le groupe" />;
+    }
+    case "request": {
+      return (
+        <Link className={TARGET_CLASS} params={{ requestId: id }} to="/demandes/$requestId">
+          la demande
+        </Link>
+      );
+    }
+    case "conversation": {
+      return (
+        <Link
+          className={TARGET_CLASS}
+          params={{ conversationId: id }}
+          to="/messages/$conversationId"
+        >
+          la conversation
+        </Link>
+      );
     }
     default: {
       return null;

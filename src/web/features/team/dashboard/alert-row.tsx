@@ -47,7 +47,7 @@ function AlertTarget({ alert }: { alert: Alert }) {
       search={{ onglet: "demandes", statut: "open" }}
       to="/equipe/activite"
     >
-      Voir les demandes
+      Attribuer depuis les demandes en attente
     </Link>
   );
 }

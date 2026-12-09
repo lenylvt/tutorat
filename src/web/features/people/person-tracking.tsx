@@ -49,7 +49,7 @@ function Suspensions({ file }: { file: PersonFile }) {
         <div className="flex flex-col gap-1 px-4 py-3" key={suspension.id}>
           <span className="flex flex-wrap items-center gap-2">
             <Badge variant={suspension.liftedAt ? "secondary" : "warning"}>
-              {suspension.kind === "blocked" ? "Blocage" : "Suspension"}
+              Suspension
               {suspension.endsOn && ` jusqu’au ${formatShortDay(suspension.endsOn)}`}
             </Badge>
             <span className="text-muted-foreground text-sm">

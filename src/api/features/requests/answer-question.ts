@@ -18,7 +18,7 @@ import { notify } from "../notifications/notify";
 import { publishRequestChange } from "./publish-request-change";
 import { isVisibleTo } from "./request-visibility";
 
-async function loadQuestion(db: Db, viewer: Viewer, requestId: string) {
+async function loadQuestion(db: Db, viewer: Viewer, requestId: string, isTeamActing: boolean) {
   const [row] = await db
     .select({ request: requests, chapterTitle: chapters.title })
     .from(requests)
@@ -41,7 +41,10 @@ async function loadQuestion(db: Db, viewer: Viewer, requestId: string) {
     .from(requestOffers)
     .where(and(eq(requestOffers.requestId, requestId), eq(requestOffers.tutorId, viewer.id)));
 
-  if (!teaches || declined || !isVisibleTo(row.request, viewer.id, new Date())) {
+  // The team hands a question to any tutor, past a refusal or another tutor's exclusivity.
+  const isOffered = teaches && !declined && isVisibleTo(row.request, viewer.id, new Date());
+
+  if (!isTeamActing && !isOffered) {
     throw new HTTPException(403, { message: "Cette question ne vous est pas proposée." });
   }
 
@@ -53,12 +56,18 @@ async function loadQuestion(db: Db, viewer: Viewer, requestId: string) {
  * the one they already share), and the question lands in it as the student's first message, tied
  * to the chapter. Runs in the booking desk, so two tutors cannot both take it.
  */
-export async function answerQuestion(env: Env, db: Db, viewer: Viewer, requestId: string) {
-  if (viewer.tutorStatus !== "active") {
+export async function answerQuestion(
+  env: Env,
+  db: Db,
+  viewer: Viewer,
+  requestId: string,
+  isTeamActing = false,
+) {
+  if (viewer.tutorStatus !== "active" && !isTeamActing) {
     throw new HTTPException(403, { message: "Votre profil de tuteur n’est pas encore validé." });
   }
 
-  const { request, chapterTitle } = await loadQuestion(db, viewer, requestId);
+  const { request, chapterTitle } = await loadQuestion(db, viewer, requestId, isTeamActing);
 
   const [claimed] = await db
     .update(requests)

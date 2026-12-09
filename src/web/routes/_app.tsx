@@ -6,7 +6,7 @@ import { AppShell } from "@/web/features/shell";
 /** Every signed-in page: requires a session and a finished first visit, then draws the shell. */
 export const Route = createFileRoute("/_app")({
   beforeLoad: async ({ context }) => {
-    const { viewer } = await context.queryClient.ensureQueryData(sessionQuery);
+    const { viewer, actor } = await context.queryClient.ensureQueryData(sessionQuery);
 
     if (!viewer) {
       throw redirect({ to: "/connexion", replace: true });
@@ -18,7 +18,8 @@ export const Route = createFileRoute("/_app")({
       viewer.level !== "alumni" &&
       viewer.roles.some((role) => role === "student" || role === "tutor");
 
-    if (!viewer.infoAcceptedAt || !viewer.onboardedAt || needsClass) {
+    // The team acting for someone skips the first visit: consent and setup are the person's own.
+    if (actor === null && (!viewer.infoAcceptedAt || !viewer.onboardedAt || needsClass)) {
       throw redirect({ to: "/bienvenue", replace: true });
     }
   },

@@ -1,5 +1,4 @@
 import {
-  BellRingIcon,
   BookOpenIcon,
   CalendarCogIcon,
   CalendarDaysIcon,
@@ -104,7 +103,6 @@ export function navGroups(roles: ReadonlyArray<Role>, features: Features) {
               } satisfies NavItem,
             ]
           : []),
-        { to: "/equipe/notifications", label: "Notifications groupées", icon: BellRingIcon },
       ],
     });
   }

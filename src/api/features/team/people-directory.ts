@@ -41,7 +41,7 @@ export async function loadPeopleDirectory(db: Db) {
   const subjects = await db.select().from(tutorSubjects);
 
   const active = await db
-    .select({ userId: suspensions.userId, kind: suspensions.kind })
+    .select({ userId: suspensions.userId })
     .from(suspensions)
     .where(
       and(
@@ -58,7 +58,7 @@ export async function loadPeopleDirectory(db: Db) {
   // Indexed by person once: matching each person against every row slowed the page as the lycée grew.
   const rolesOf = groupByUser(roles, (role) => role.userId);
   const subjectsOf = groupByUser(subjects, (subject) => subject.tutorId);
-  const suspensionOf = new Map(active.map((suspension) => [suspension.userId, suspension.kind]));
+  const suspendedIds = new Set(active.map((suspension) => suspension.userId));
   const lastSeenOf = new Map(lastSeen.map((session) => [session.userId, session.updatedAt]));
 
   return rows.map(({ user, classCode }) => ({
@@ -72,7 +72,7 @@ export async function loadPeopleDirectory(db: Db) {
     tutorStatus: user.tutorStatus,
     roles: (rolesOf.get(user.id) ?? []).map((role) => role.role),
     subjectIds: (subjectsOf.get(user.id) ?? []).map((subject) => subject.subjectId),
-    suspension: suspensionOf.get(user.id) ?? null,
+    isSuspended: suspendedIds.has(user.id),
     lastSeenAt: lastSeenOf.get(user.id) ?? null,
     createdAt: user.createdAt,
   }));

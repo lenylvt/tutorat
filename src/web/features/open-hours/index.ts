@@ -1,3 +1,5 @@
+export { EditOpenHourDialog } from "./edit-open-hour-dialog";
+
 export { NewOpenHourPage } from "./new-open-hour-page";
 
 export { OpenHourRow } from "./open-hour-row";
