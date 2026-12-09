@@ -22,6 +22,7 @@ import { Route as AppFichiersRouteImport } from './routes/_app/fichiers'
 import { Route as AppMatieresRouteImport } from './routes/_app/matieres'
 import { Route as AppPlanningRouteImport } from './routes/_app/planning'
 import { Route as AppProfilRouteImport } from './routes/_app/profil'
+import { Route as ConnexionLienRouteImport } from './routes/connexion_.lien'
 import { Route as AppDemandesRequestIdRouteImport } from './routes/_app/demandes.$requestId'
 import { Route as AppEquipeIndexRouteImport } from './routes/_app/equipe/index'
 import { Route as AppEquipeGestionRouteImport } from './routes/_app/equipe/_gestion'
@@ -111,6 +112,11 @@ const AppProfilRoute = AppProfilRouteImport.update({
   id: '/profil',
   path: '/profil',
   getParentRoute: () => AppRoute,
+} as any)
+const ConnexionLienRoute = ConnexionLienRouteImport.update({
+  id: '/connexion_/lien',
+  path: '/connexion/lien',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AppDemandesRequestIdRoute = AppDemandesRequestIdRouteImport.update({
   id: '/demandes/$requestId',
@@ -258,6 +264,7 @@ export interface FileRoutesByFullPath {
   '/matieres': typeof AppMatieresRoute
   '/planning': typeof AppPlanningRoute
   '/profil': typeof AppProfilRoute
+  '/connexion/lien': typeof ConnexionLienRoute
   '/demandes/$requestId': typeof AppDemandesRequestIdRoute
   '/equipe/activite': typeof AppEquipeActiviteRoute
   '/equipe/echanges': typeof AppEquipeEchangesRoute
@@ -295,6 +302,7 @@ export interface FileRoutesByTo {
   '/matieres': typeof AppMatieresRoute
   '/planning': typeof AppPlanningRoute
   '/profil': typeof AppProfilRoute
+  '/connexion/lien': typeof ConnexionLienRoute
   '/demandes/$requestId': typeof AppDemandesRequestIdRoute
   '/equipe': typeof AppEquipeIndexRoute
   '/equipe/activite': typeof AppEquipeActiviteRoute
@@ -335,6 +343,7 @@ export interface FileRoutesById {
   '/_app/matieres': typeof AppMatieresRoute
   '/_app/planning': typeof AppPlanningRoute
   '/_app/profil': typeof AppProfilRoute
+  '/connexion_/lien': typeof ConnexionLienRoute
   '/_app/demandes/$requestId': typeof AppDemandesRequestIdRoute
   '/_app/equipe/_gestion': typeof AppEquipeGestionRouteWithChildren
   '/_app/equipe/activite': typeof AppEquipeActiviteRoute
@@ -376,6 +385,7 @@ export interface FileRouteTypes {
     | '/matieres'
     | '/planning'
     | '/profil'
+    | '/connexion/lien'
     | '/demandes/$requestId'
     | '/equipe/activite'
     | '/equipe/echanges'
@@ -413,6 +423,7 @@ export interface FileRouteTypes {
     | '/matieres'
     | '/planning'
     | '/profil'
+    | '/connexion/lien'
     | '/demandes/$requestId'
     | '/equipe'
     | '/equipe/activite'
@@ -452,6 +463,7 @@ export interface FileRouteTypes {
     | '/_app/matieres'
     | '/_app/planning'
     | '/_app/profil'
+    | '/connexion_/lien'
     | '/_app/demandes/$requestId'
     | '/_app/equipe/_gestion'
     | '/_app/equipe/activite'
@@ -484,6 +496,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   BienvenueRoute: typeof BienvenueRoute
   ConnexionRoute: typeof ConnexionRoute
+  ConnexionLienRoute: typeof ConnexionLienRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -578,6 +591,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/profil'
       preLoaderRoute: typeof AppProfilRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/connexion_/lien': {
+      id: '/connexion_/lien'
+      path: '/connexion/lien'
+      fullPath: '/connexion/lien'
+      preLoaderRoute: typeof ConnexionLienRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_app/demandes/$requestId': {
       id: '/_app/demandes/$requestId'
@@ -857,6 +877,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   BienvenueRoute: BienvenueRoute,
   ConnexionRoute: ConnexionRoute,
+  ConnexionLienRoute: ConnexionLienRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

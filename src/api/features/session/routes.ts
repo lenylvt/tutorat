@@ -79,8 +79,19 @@ export const sessionRoutes = new Hono<AppEnv>()
     const secrets: SignInSecrets = {};
 
     const auth = authFor(c, {
-      onMagicLink: (url) => {
-        secrets.link = url;
+      // Not Better Auth's own verify URL: that one spends the token on the first GET, and a
+      // browser that opens the link twice (or a mail scanner) keeps a used token and no cookie.
+      // This page verifies from script, so only the page that actually shows does it.
+      onMagicLinkToken: (token) => {
+        const link = new URL("/connexion/lien", new URL(c.req.url).origin);
+
+        link.searchParams.set("jeton", token);
+
+        if (callbackPath !== undefined) {
+          link.searchParams.set("retour", callbackPath);
+        }
+
+        secrets.link = link.href;
       },
       onCode: (code) => {
         secrets.code = code;

@@ -25,12 +25,12 @@ const SIGN_IN_PATHS = new Set([
 const emailBodySchema = z.object({ email: z.string() }).loose();
 
 /**
- * Receives the link and the code Better Auth generates. They are not mailed here: the sign-in route
- * puts both in one mail, the link for browsers and the code for the installed app, whose cookies
- * the mail app's browser cannot reach.
+ * Receives the link token and the code Better Auth generates. They are not mailed here: the
+ * sign-in route puts both in one mail, the link for browsers and the code for the installed app,
+ * whose cookies the mail app's browser cannot reach.
  */
 export type SignInCollector = {
-  onMagicLink: (url: string) => void;
+  onMagicLinkToken: (token: string) => void;
   onCode: (code: string) => void;
 };
 
@@ -87,8 +87,8 @@ export function createAuth({ env, db, baseURL, collector }: AuthOptions) {
     plugins: [
       magicLink({
         expiresIn: 60 * SIGN_IN_MINUTES,
-        sendMagicLink: async ({ url }) => {
-          collector?.onMagicLink(url);
+        sendMagicLink: async ({ token }) => {
+          collector?.onMagicLinkToken(token);
         },
       }),
       emailOTP({
