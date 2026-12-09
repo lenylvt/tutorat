@@ -191,7 +191,7 @@ export function PersonEditor({ person }: { person: PersonFile["person"] }) {
         </div>
       </fieldset>
       {error && <p className="text-destructive-foreground text-sm">{error}</p>}
-      <Button className="self-start max-sm:self-stretch" disabled={save.isPending} type="submit">
+      <Button disabled={save.isPending} type="submit">
         Enregistrer la fiche
       </Button>
     </form>

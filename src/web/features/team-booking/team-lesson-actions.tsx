@@ -68,7 +68,6 @@ function StudentRows({ lesson }: { lesson: TeamLesson }) {
             }}
           />
           <Button
-            className="self-start max-sm:self-stretch"
             disabled={seat.isPending}
             onClick={() =>
               seat.mutate(newcomer.id, {
@@ -136,11 +135,7 @@ export function TeamLessonActions({ lesson }: { lesson: TeamLesson }) {
     <Section title="Gestion par l’équipe">
       <div className="flex flex-col gap-4">
         {lesson.status === "cancelled" && !isPast && (
-          <Button
-            className="self-start max-sm:self-stretch"
-            disabled={restore.isPending}
-            onClick={() => restore.mutate(undefined)}
-          >
+          <Button disabled={restore.isPending} onClick={() => restore.mutate(undefined)}>
             <RotateCcwIcon aria-hidden="true" />
             Rétablir la séance
           </Button>

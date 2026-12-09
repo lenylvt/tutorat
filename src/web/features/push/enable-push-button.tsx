@@ -28,7 +28,6 @@ export function EnablePushButton() {
 
   return (
     <Button
-      className="self-start max-sm:self-stretch"
       disabled={isPending}
       onClick={enable}
       variant={permission === "granted" ? "outline" : "default"}

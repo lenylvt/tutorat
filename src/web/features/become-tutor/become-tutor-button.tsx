@@ -9,12 +9,7 @@ export function BecomeTutorButton({ variant = "default" }: { variant?: "default"
   const become = useBecomeTutor();
 
   return (
-    <Button
-      className="self-start max-sm:self-stretch"
-      disabled={become.isPending}
-      onClick={() => become.mutate()}
-      variant={variant}
-    >
+    <Button disabled={become.isPending} onClick={() => become.mutate()} variant={variant}>
       {become.isPending ? <Spinner aria-hidden="true" /> : <GraduationCapIcon aria-hidden="true" />}
       Devenir tuteur
     </Button>

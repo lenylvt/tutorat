@@ -107,7 +107,6 @@ export function ScheduleEditor({ schedules, onChange }: ScheduleEditorProps) {
         </div>
       ))}
       <Button
-        className="self-start max-sm:self-stretch"
         onClick={() =>
           onChange([
             ...schedules,
