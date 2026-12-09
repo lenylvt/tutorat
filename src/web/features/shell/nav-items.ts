@@ -29,6 +29,9 @@ import type { Role } from "@/shared/roles";
 import { canAdminister, canTutor, isTeam } from "@/shared/roles";
 import type { Features } from "@/shared/settings";
 
+/** Home pages match exactly; every other entry stays lit on its sub-pages. */
+export const EXACT_NAV_PATHS = new Set(["/accueil", "/equipe"]);
+
 export type NavItem = { to: NonNullable<LinkProps["to"]>; label: string; icon: IconComponent };
 
 export type NavGroup = { label: string | null; items: Array<NavItem> };

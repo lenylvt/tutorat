@@ -7,15 +7,14 @@ import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@/web/lib/ui/
 
 import { useCollapsedGroups } from "./nav-collapsed-groups";
 import type { NavItem } from "./nav-items";
-import { navGroups } from "./nav-items";
-
-// Home pages match exactly; a section stays lit on its sub-pages.
-const EXACT_PATHS = new Set(["/accueil", "/equipe"]);
+import { EXACT_NAV_PATHS, navGroups } from "./nav-items";
 
 function isActivePath(pathname: string, item: NavItem) {
   const to = String(item.to);
 
-  return EXACT_PATHS.has(to) ? pathname === to : pathname === to || pathname.startsWith(`${to}/`);
+  return EXACT_NAV_PATHS.has(to)
+    ? pathname === to
+    : pathname === to || pathname.startsWith(`${to}/`);
 }
 
 type NavListProps = {
@@ -42,7 +41,7 @@ export function NavList({ onNavigate, density = "compact" }: NavListProps) {
           <div className="flex flex-col gap-px">
             {group.items.map((item) => (
               <Link
-                activeOptions={{ exact: EXACT_PATHS.has(item.to) }}
+                activeOptions={{ exact: EXACT_NAV_PATHS.has(item.to) }}
                 className={cn(
                   "group/nav flex items-center gap-2.5 rounded-md px-2.5 text-[13px] text-muted-foreground outline-none transition-colors hover:bg-black/4 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:bg-black/7 data-[status=active]:font-medium data-[status=active]:text-foreground dark:data-[status=active]:bg-white/10 dark:hover:bg-white/6",
                   isCompact ? "h-8" : "min-h-11",

@@ -21,7 +21,14 @@ export function Breadcrumbs() {
   const { features } = useSession();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const pageTitle = useCurrentPageTitle();
-  const crumbs = crumbsForPath(pathname, navGroups(viewer.roles, features), pageTitle);
+
+  const crumbs = crumbsForPath(
+    pathname,
+    navGroups(viewer.roles, features),
+    pageTitle,
+    viewer.roles,
+  );
+
   const last = crumbs.length - 1;
 
   return (
