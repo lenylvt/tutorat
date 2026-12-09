@@ -53,18 +53,27 @@ export function AppShell() {
   return (
     <div className="flex min-h-dvh bg-muted-solid print:min-h-0 print:bg-background">
       <ChromeColor />
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 overflow-y-auto px-3 pt-4 pb-6 lg:block print:hidden">
-        <p className="px-3 pb-4 font-semibold">Tutorat</p>
-        <NavList />
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-2 px-2 pt-3 pb-3 lg:flex print:hidden">
+        <div className="flex items-center gap-1">
+          <ProfileMenu variant="sidebar" />
+          <NotificationsDrawer />
+        </div>
+        <div className="-me-1 min-h-0 flex-1 overflow-y-auto pe-1 pt-1">
+          <NavList />
+        </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="pt-[env(safe-area-inset-top)] print:hidden">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-2 py-1.5">
             <div className="flex min-w-0 items-center gap-1">
               <HistoryButtons />
-              <ProfileMenu />
+              <div className="lg:hidden">
+                <ProfileMenu />
+              </div>
             </div>
-            <NotificationsDrawer />
+            <div className="lg:hidden">
+              <NotificationsDrawer />
+            </div>
           </div>
         </header>
         <main className="flex flex-1 flex-col rounded-t-3xl border-t bg-background pb-[env(safe-area-inset-bottom)] lg:me-2 lg:rounded-t-2xl lg:border-x print:m-0 print:rounded-none print:border-0">

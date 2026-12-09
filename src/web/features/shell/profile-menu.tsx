@@ -10,7 +10,7 @@ import { Button } from "@/web/lib/ui/button";
 import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "@/web/lib/ui/menu";
 
 /** The name with the class in grey, "(2N4)": its menu holds the profile and signing out. */
-export function ProfileMenu() {
+export function ProfileMenu({ variant = "header" }: { variant?: "header" | "sidebar" }) {
   const viewer = useViewer();
   const { actor } = useSession();
   const navigate = useNavigate();
@@ -31,15 +31,33 @@ export function ProfileMenu() {
 
   return (
     <Menu>
-      <MenuTrigger render={<Button className="min-w-0" size="sm" variant="ghost" />} title={label}>
-        <span className="truncate">
-          {viewer.name}
-          {viewer.classCode && (
-            <span className="font-normal text-muted-foreground"> ({viewer.classCode})</span>
-          )}
-        </span>
-        <ChevronDownIcon aria-hidden="true" className="opacity-64" />
-      </MenuTrigger>
+      {variant === "sidebar" ? (
+        <MenuTrigger
+          className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-start outline-none transition-colors hover:bg-black/4 focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-black/7 dark:data-popup-open:bg-white/10 dark:hover:bg-white/6"
+          title={label}
+        >
+          <span className="min-w-0 flex-1 truncate font-medium text-[13px]">
+            {viewer.name}
+            {viewer.classCode && (
+              <span className="font-normal text-muted-foreground"> {viewer.classCode}</span>
+            )}
+          </span>
+          <ChevronDownIcon aria-hidden="true" className="size-3.5 shrink-0 opacity-64" />
+        </MenuTrigger>
+      ) : (
+        <MenuTrigger
+          render={<Button className="min-w-0" size="sm" variant="ghost" />}
+          title={label}
+        >
+          <span className="truncate">
+            {viewer.name}
+            {viewer.classCode && (
+              <span className="font-normal text-muted-foreground"> ({viewer.classCode})</span>
+            )}
+          </span>
+          <ChevronDownIcon aria-hidden="true" className="opacity-64" />
+        </MenuTrigger>
+      )}
       <MenuPopup align="start">
         <MenuItem onClick={() => void navigate({ to: "/profil" })}>
           <UserIcon aria-hidden="true" />

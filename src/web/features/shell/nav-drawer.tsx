@@ -43,6 +43,7 @@ export function NavDrawer() {
         </DrawerHeader>
         <DrawerPanel className="pb-[max(--spacing(4),env(safe-area-inset-bottom))]">
           <NavList
+            density="touch"
             onNavigate={() => {
               setIsOpen(false);
             }}
