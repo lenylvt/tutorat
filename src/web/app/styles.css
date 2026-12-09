@@ -3,6 +3,8 @@
 @import "@fontsource-variable/geist-mono";
 
 @custom-variant dark (&:is(.dark *));
+/* The installed app (iOS PWA), where Safari's edge blur sits under the status bar. */
+@custom-variant standalone (@media (display-mode: standalone));
 
 @theme inline {
   --animate-skeleton: skeleton 2s -1s infinite linear;

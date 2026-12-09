@@ -69,7 +69,8 @@ export function AppShell() {
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="pt-[env(safe-area-inset-top)] print:hidden">
+        {/* In the installed app the header clears Safari's blur under the status bar. */}
+        <header className="pt-[env(safe-area-inset-top)] standalone:pt-[calc(env(safe-area-inset-top)+--spacing(3))] print:hidden">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-2 py-1.5">
             <div className="flex min-w-0 items-center gap-1">
               <div className="lg:hidden">
