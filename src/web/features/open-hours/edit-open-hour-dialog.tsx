@@ -26,6 +26,7 @@ import { Spinner } from "@/web/lib/ui/spinner";
 import { Textarea } from "@/web/lib/ui/textarea";
 
 import { AudienceFields } from "./audience-fields";
+import { ChapterToggles } from "./chapter-toggles";
 
 type EditOpenHourDialogProps = {
   lessonId: string;
@@ -128,10 +129,11 @@ export function EditOpenHourDialog({
                 value={description}
               />
             </Field>
-            <AudienceFields
-              onChange={setDraftAudience}
+            <AudienceFields onChange={setDraftAudience} value={draftAudience} />
+            <ChapterToggles
+              audience={draftAudience}
+              onChange={(chapterIds) => setDraftAudience({ ...draftAudience, chapterIds })}
               subjectId={subjectId}
-              value={draftAudience}
             />
             {error && <p className="text-destructive-foreground text-sm">{error}</p>}
           </DialogPanel>

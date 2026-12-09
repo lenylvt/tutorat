@@ -3,7 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import type { z } from "zod";
 
 import { formatDay } from "../../../shared/calendar/format-day";
-import { addDays } from "../../../shared/calendar/iso-date";
+import { weeklyDates } from "../../../shared/calendar/weekly-dates";
 import {
   chapters,
   classes,
@@ -127,9 +127,7 @@ export async function createOpenHours(
 ) {
   const subject = await checkAudience(db, input.subjectId, input.audience);
 
-  const dates = Array.from({ length: input.weeks }, (_, week) =>
-    addDays(input.date, week * 7),
-  ).filter((date) => calendar.weekOf(date) !== null);
+  const dates = weeklyDates(input.date, input.weeks, (date) => calendar.weekOf(date) !== null);
 
   if (dates.length === 0) {
     throw new HTTPException(409, { message: "Ces dates tombent pendant les vacances." });
