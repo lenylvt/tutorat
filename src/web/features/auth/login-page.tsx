@@ -22,12 +22,7 @@ import {
   CardPanel,
 } from "@/web/lib/ui/card";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/web/lib/ui/field";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-  InputGroupText,
-} from "@/web/lib/ui/input-group";
+import { Input } from "@/web/lib/ui/input";
 import { Spinner } from "@/web/lib/ui/spinner";
 
 import { AutoHeight } from "@/web/lib/screen/auto-height";
@@ -127,26 +122,21 @@ export function LoginPage() {
 
                             return (
                               <Field invalid={message !== undefined} name={field.name}>
-                                <FieldLabel>Identifiant</FieldLabel>
-                                <InputGroup>
-                                  <InputGroupInput
-                                    autoCapitalize="none"
-                                    autoComplete="username"
-                                    autoCorrect="off"
-                                    enterKeyHint="go"
-                                    onBlur={field.handleBlur}
-                                    onChange={(event) => field.handleChange(event.target.value)}
-                                    placeholder="prénom.nom"
-                                    ref={inputRef}
-                                    size="lg"
-                                    spellCheck={false}
-                                    type="text"
-                                    value={field.state.value}
-                                  />
-                                  <InputGroupAddon align="inline-end">
-                                    <InputGroupText>@{MONLYCEE_DOMAIN}</InputGroupText>
-                                  </InputGroupAddon>
-                                </InputGroup>
+                                <FieldLabel>Identifiant {MONLYCEE_DOMAIN}</FieldLabel>
+                                <Input
+                                  autoCapitalize="none"
+                                  autoComplete="username"
+                                  autoCorrect="off"
+                                  enterKeyHint="go"
+                                  onBlur={field.handleBlur}
+                                  onChange={(event) => field.handleChange(event.target.value)}
+                                  placeholder="prénom.nom"
+                                  ref={inputRef}
+                                  size="lg"
+                                  spellCheck={false}
+                                  type="text"
+                                  value={field.state.value}
+                                />
                                 {message === undefined ? (
                                   <FieldDescription>
                                     Le même identifiant que sur l’ENT.
