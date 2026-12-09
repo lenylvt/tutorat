@@ -1,11 +1,12 @@
-import { addDays } from "../../../shared/calendar/iso-date";
+import { addDays, mondayOf } from "../../../shared/calendar/iso-date";
 import { parisDate } from "../../../shared/calendar/paris-time";
 import type { Db } from "../../lib/db";
 import { eligibleTutors } from "../../lib/schedule/eligible-tutors";
 import type { SchoolCalendarData, Slot } from "../../lib/schedule/school-calendar";
 import { loadTutorAvailability } from "../../lib/schedule/tutor-availability";
 
-const SEARCH_DAYS = 28;
+// This week and the next two: the slot picker shows them one week at a time.
+const SEARCH_WEEKS = 3;
 
 type SlotSearch = {
   chapterId: string;
@@ -20,7 +21,7 @@ export function earliestStart(minDelayHours: number) {
   return new Date(Date.now() + minDelayHours * 3_600_000);
 }
 
-/** Slots in the next four weeks where at least one tutor of the chapter is free, with who. */
+/** Slots in this week and the next two where at least one tutor of the chapter is free, with who. */
 export async function findOpenSlots(db: Db, calendar: SchoolCalendarData, search: SlotSearch) {
   const tutors = (await eligibleTutors(db, search.chapterId)).filter(
     (tutor) => tutor.id !== search.studentId,
@@ -28,7 +29,7 @@ export async function findOpenSlots(db: Db, calendar: SchoolCalendarData, search
 
   const earliest = earliestStart(search.minDelayHours);
   const from = parisDate(earliest);
-  const to = addDays(from, SEARCH_DAYS);
+  const to = addDays(mondayOf(parisDate(new Date())), SEARCH_WEEKS * 7 - 1);
 
   const availability = await loadTutorAvailability(db, calendar, from, to);
 

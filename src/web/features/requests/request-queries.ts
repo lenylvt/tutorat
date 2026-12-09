@@ -17,7 +17,7 @@ async function fetchTutors(chapterId: string) {
 
 export const myRequestsQuery = queryOptions({ queryKey: ["requests", "mine"], queryFn: fetchMine });
 
-/** Slots in the next four weeks where at least one tutor of the chapter is free. */
+/** Slots in this week and the next two where at least one tutor of the chapter is free. */
 export const openSlotsQuery = (chapterId: string) =>
   queryOptions({
     queryKey: ["requests", "slots", chapterId],
