@@ -1,3 +1,4 @@
+import { ChapterToggles } from "@/web/lib/controls/chapter-toggles";
 import { ChoiceSelect } from "@/web/lib/controls/choice-select";
 import { Field, FieldError, FieldLabel } from "@/web/lib/ui/field";
 
@@ -17,8 +18,8 @@ type SubjectStepProps = {
 };
 
 /**
- * The "Sur quel chapitre ?" step: subject, then its chapter, then a tutor if wanted. Subjects and
- * a subject's chapters are short lists, so plain menus; only the tutor list, which can be long, has a search.
+ * The "Sur quel chapitre ?" step: subject in a plain menu, then its chapter in the app's chapter
+ * selector, then a tutor if wanted; only the tutor list, which can be long, has a search.
  */
 export function SubjectStep({
   subjects,
@@ -31,36 +32,38 @@ export function SubjectStep({
   onChapterChange,
   onTutorChange,
 }: SubjectStepProps) {
+  const subject = subjects.find((candidate) => candidate.value === subjectId);
+
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <Field>
-          <FieldLabel>Matière</FieldLabel>
-          <ChoiceSelect
-            ariaLabel="Matière"
-            onChange={onSubjectChange}
-            options={subjects}
-            placeholder="Choisir une matière"
-            value={subjectId}
-          />
-        </Field>
+      <Field>
+        <FieldLabel>Matière</FieldLabel>
+        <ChoiceSelect
+          ariaLabel="Matière"
+          onChange={onSubjectChange}
+          options={subjects}
+          placeholder="Choisir une matière"
+          value={subjectId}
+        />
+      </Field>
+      {subject && (
         <Field invalid={error !== null}>
           <FieldLabel>Chapitre</FieldLabel>
-          <ChoiceSelect
-            ariaLabel="Chapitre"
-            isDisabled={subjectId === null}
-            onChange={onChapterChange}
-            options={chapters
-              .filter((chapter) => chapter.subjectId === subjectId)
-              .map((chapter) => ({ value: chapter.id, label: chapter.title }))}
-            placeholder={
-              subjectId === null ? "Choisissez d’abord une matière" : "Choisir un chapitre"
-            }
-            value={chapterId === "" ? null : chapterId}
+          <ChapterToggles
+            isSingle
+            onChange={(chapterIds) => onChapterChange(chapterIds[0] ?? "")}
+            rows={[
+              {
+                key: subject.value,
+                title: subject.label,
+                chapters: chapters.filter((chapter) => chapter.subjectId === subject.value),
+              },
+            ]}
+            selected={chapterId === "" ? [] : [chapterId]}
           />
           {error && <FieldError match>{error}</FieldError>}
         </Field>
-      </div>
+      )}
       <TutorField chapterId={chapterId} onChange={onTutorChange} value={tutorId} />
     </div>
   );

@@ -4,7 +4,7 @@ import { ChoiceSelect } from "@/web/lib/controls/choice-select";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/web/lib/ui/field";
 
 import { chapterFitsAudience } from "../chapter-fits-audience";
-import { ChapterToggles } from "../chapter-toggles";
+import { AudienceChapters } from "../audience-chapters";
 
 type TopicStepProps = {
   subjectId: string;
@@ -52,7 +52,7 @@ export function TopicStep({
       {subjectId !== "" && (
         <Field>
           <FieldLabel>Chapitres (facultatif)</FieldLabel>
-          <ChapterToggles audience={audience} onChange={onChaptersChange} subjectId={subjectId} />
+          <AudienceChapters audience={audience} onChange={onChaptersChange} subjectId={subjectId} />
           <FieldDescription>
             Sans chapitre choisi, la séance porte sur toute la matière.
           </FieldDescription>

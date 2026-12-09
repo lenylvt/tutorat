@@ -15,7 +15,7 @@ Web (`src/web/features/`): `auth` (e-mailed code + link), `live` (per-person liv
 
 API (`src/api/features/`): one folder per domain; `live/` holds the `LiveChannel` Durable Object (one per person, tells open apps which query keys to re-read) and `requests/booking-desk.ts` the `BookingDesk` one (one per school, runs acceptances one at a time); every CMS endpoint lives under `team/` (`/api/team/...`; the team's own bookings in `team/booking/`), except rooms (`/api/rooms`). `scheduler/` runs on the 15-minute cron.
 
-`src/web/lib/`: `screen/` (Page, PageTabs, Panel, Section, ActionRow, InfoHint, AutoHeight, StepFrame and SummaryList for step-by-step forms, status views, VirtualRows), `controls/` (ChoiceSelect for short fixed lists, ChoiceCombobox for long lists of names, Segmented, SearchInput, SortableList, DayNavigator for one-day views, SlotPicker for choosing periods week by week, ToggleRows for rows of toggle choices, FILTER_SELECT_CLASS), `download/` (downloadFile, toCsv for French Excel: `;`, BOM, formula-looking cells escaped), `use-optimistic-mutation.ts`, API client.
+`src/web/lib/`: `screen/` (Page, PageTabs, Panel, Section, ActionRow, InfoHint, AutoHeight, StepFrame and SummaryList for step-by-step forms, status views, VirtualRows), `controls/` (ChoiceSelect for short fixed lists, ChoiceCombobox for long lists of names, Segmented, SearchInput, SortableList, DayNavigator for one-day views, SlotPicker for choosing periods week by week, ToggleRows for rows of toggle choices, ChapterToggles the one chapter selector, FILTER_SELECT_CLASS), `download/` (downloadFile, toCsv for French Excel: `;`, BOM, formula-looking cells escaped), `use-optimistic-mutation.ts`, API client.
 
 ## Domain terms
 
