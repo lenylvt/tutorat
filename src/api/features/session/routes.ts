@@ -49,6 +49,16 @@ function actorSummary(actor: Viewer | null) {
   return actor === null ? null : { id: actor.id, name: actor.name };
 }
 
+/**
+ * On the dev server tutors are never made to install the app: a phone on the LAN reaches it over
+ * plain http, where it cannot be installed.
+ */
+function devSettings(env: Env, settings: Awaited<ReturnType<typeof getSettings>>) {
+  return env.DEV_SHOW_MAGIC_LINK === "true"
+    ? { ...settings, isInstallRequiredForTutors: false }
+    : settings;
+}
+
 export const sessionRoutes = new Hono<AppEnv>()
   .post("/magic-link", validate("json", magicLinkRequestSchema), async (c) => {
     const { identifiant: email, callbackPath } = c.req.valid("json");
@@ -144,7 +154,7 @@ export const sessionRoutes = new Hono<AppEnv>()
       viewer,
       actor: actorSummary(c.get("actor")),
       features: await getFeatures(db),
-      settings: await getSettings(db),
+      settings: devSettings(c.env, await getSettings(db)),
       vapidPublicKey: c.env.VAPID_PUBLIC_KEY,
     });
   });
