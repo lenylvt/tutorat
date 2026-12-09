@@ -132,6 +132,18 @@ const ROUTES: ReadonlyArray<ActForRoute> = [
     summary: "publié le contenu d’une séance pour vous",
     link: "/seances/:id",
   },
+  {
+    method: "PATCH",
+    path: "/api/lessons/:id/contents/:id",
+    summary: "corrigé une note de séance",
+    link: "/seances/:id",
+  },
+  {
+    method: "DELETE",
+    path: "/api/lessons/:id/contents/:id",
+    summary: "supprimé une note de séance",
+    link: "/seances/:id",
+  },
   { method: "POST", path: "/api/groups", summary: "créé un groupe pour vous", link: "/groupes" },
   { method: "PUT", path: "/api/groups/:id", summary: "modifié votre groupe", link: "/groupes/:id" },
   {
@@ -182,6 +194,12 @@ const ROUTES: ReadonlyArray<ActForRoute> = [
     method: "POST",
     path: "/api/files/:id/complete",
     summary: "ajouté un fichier à votre bibliothèque",
+    link: "/fichiers",
+  },
+  {
+    method: "PATCH",
+    path: "/api/files/:id",
+    summary: "renommé un de vos fichiers",
     link: "/fichiers",
   },
   {

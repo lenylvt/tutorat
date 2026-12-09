@@ -9,7 +9,7 @@ import { downloadLessonIcs } from "@/web/features/agenda";
 import { FileRow } from "@/web/features/files";
 import { ChapterLink, GroupLink, PersonLink, RoomLink } from "@/web/features/links";
 import { useSession, useViewer } from "@/web/features/session";
-import { formatCountOf, formatDateTime } from "@/web/lib/format";
+import { formatCountOf } from "@/web/lib/format";
 import { toastUndo } from "@/web/lib/toast-error";
 import { todayInParis } from "@/web/lib/today";
 import { ActionRow } from "@/web/lib/screen/action-row";
@@ -25,7 +25,8 @@ import { lessonQuery } from "./lesson-queries";
 import type { LessonDetail } from "./lesson-queries";
 import { LateMenu } from "./late-menu";
 import { lessonWhen } from "./lesson-when";
-import { PublishContent } from "./publish-content";
+import { LessonNote } from "./content/lesson-note";
+import { PublishContent } from "./content/publish-content";
 import { ReportDialog } from "./report-dialog";
 import { TeamHistory } from "./team-history";
 import { useCancelLesson } from "./use-cancel-lesson";
@@ -207,6 +208,8 @@ type LessonContentProps = {
 };
 
 function LessonContent({ lesson, teamTools }: LessonContentProps) {
+  const viewer = useViewer();
+
   return (
     <>
       <Section title="Séance">
@@ -232,12 +235,12 @@ function LessonContent({ lesson, teamTools }: LessonContentProps) {
             </p>
           )}
           {lesson.contents.map((content) => (
-            <article className="flex flex-col gap-1" key={content.id}>
-              <p className="whitespace-pre-wrap">{content.body}</p>
-              <p className="text-muted-foreground text-sm">
-                {content.authorName} · {formatDateTime(content.createdAt)}
-              </p>
-            </article>
+            <LessonNote
+              canEdit={lesson.myRole === "team" || content.authorId === viewer.id}
+              key={content.id}
+              lessonId={lesson.id}
+              note={content}
+            />
           ))}
           {lesson.files.length > 0 && (
             <div className="flex flex-col divide-y">

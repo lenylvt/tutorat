@@ -14,7 +14,7 @@ type ActivityPageProps = {
   onSearchChange: (search: ActivitySearch) => void;
 };
 
-/** What happens in the tutoring: lessons by week, requests by status, regular groups. */
+/** What happens in the tutoring: lessons by day, requests by status, regular groups. */
 export function ActivityPage({ search, onSearchChange }: ActivityPageProps) {
   const { features } = useSession();
 
@@ -33,10 +33,10 @@ export function ActivityPage({ search, onSearchChange }: ActivityPageProps) {
         <TeamLessonsPanel
           onStatusChange={(etat) => onSearchChange({ ...search, etat })}
           onTextChange={(q) => onSearchChange({ ...search, q: q === "" ? undefined : q })}
-          onWeekChange={(semaine) => onSearchChange({ ...search, semaine })}
+          date={search.jour}
+          onDateChange={(jour) => onSearchChange({ ...search, jour })}
           status={search.etat}
           text={search.q ?? ""}
-          week={search.semaine}
         />
       )}
       {tab === "demandes" && (

@@ -14,7 +14,7 @@ import { ChoiceSelect } from "@/web/lib/controls/choice-select";
 import { toastError, toastSuccess } from "@/web/lib/toast-error";
 import { Button } from "@/web/lib/ui/button";
 import { Checkbox } from "@/web/lib/ui/checkbox";
-import { Field, FieldLabel } from "@/web/lib/ui/field";
+import { Field, FieldDescription, FieldLabel } from "@/web/lib/ui/field";
 import { Input } from "@/web/lib/ui/input";
 import { Label } from "@/web/lib/ui/label";
 
@@ -41,6 +41,7 @@ export function PersonEditor({ person }: { person: PersonFile["person"] }) {
 
   const [draft, setDraft] = useState<PersonUpdate>({
     name: person.name,
+    email: person.email,
     level: person.level,
     track: person.track,
     classId: person.classId,
@@ -81,13 +82,27 @@ export function PersonEditor({ person }: { person: PersonFile["person"] }) {
         save.mutate(parsed.data);
       }}
     >
-      <Field>
-        <FieldLabel>Nom affiché</FieldLabel>
-        <Input
-          onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-          value={draft.name}
-        />
-      </Field>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Field>
+          <FieldLabel>Nom affiché</FieldLabel>
+          <Input
+            className="pointer-coarse:text-[16px]"
+            onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+            value={draft.name}
+          />
+        </Field>
+        <Field>
+          <FieldLabel>Adresse e-mail</FieldLabel>
+          <Input
+            autoComplete="off"
+            className="pointer-coarse:text-[16px]"
+            onChange={(event) => setDraft({ ...draft, email: event.target.value })}
+            type="email"
+            value={draft.email}
+          />
+          <FieldDescription>Le code de connexion part à cette adresse.</FieldDescription>
+        </Field>
+      </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field>
           <FieldLabel>Niveau</FieldLabel>

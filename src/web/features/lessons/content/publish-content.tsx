@@ -11,7 +11,7 @@ import { Field, FieldLabel } from "@/web/lib/ui/field";
 import { Spinner } from "@/web/lib/ui/spinner";
 import { Textarea } from "@/web/lib/ui/textarea";
 
-import { lessonQuery } from "./lesson-queries";
+import { lessonQuery } from "../lesson-queries";
 
 /** The tutor posts notes, board photos and files to the lesson. */
 export function PublishContent({ lessonId, subjectId }: { lessonId: string; subjectId: string }) {

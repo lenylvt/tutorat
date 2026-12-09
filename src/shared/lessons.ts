@@ -11,3 +11,8 @@ export const lessonContentSchema = z
     message: "Écrivez une note ou ajoutez un fichier.",
     path: ["body"],
   });
+
+/** A published lesson note, corrected by its author or the team. */
+export const lessonContentEditSchema = z.object({
+  body: z.string().trim().min(1, "Écrivez la note, ou supprimez-la.").max(5000),
+});

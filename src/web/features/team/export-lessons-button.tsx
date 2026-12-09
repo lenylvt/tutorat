@@ -34,10 +34,10 @@ function lessonRow(lesson: TeamLesson) {
   ];
 }
 
-type ExportLessonsButtonProps = { lessons: ReadonlyArray<TeamLesson>; monday: string };
+type ExportLessonsButtonProps = { lessons: ReadonlyArray<TeamLesson>; date: string };
 
-/** The week's lessons the list shows, with its search and status, as a spreadsheet. */
-export function ExportLessonsButton({ lessons, monday }: ExportLessonsButtonProps) {
+/** The day's lessons the list shows, with its search and status, as a spreadsheet. */
+export function ExportLessonsButton({ lessons, date }: ExportLessonsButtonProps) {
   if (lessons.length === 0) {
     return null;
   }
@@ -63,7 +63,7 @@ export function ExportLessonsButton({ lessons, monday }: ExportLessonsButtonProp
 
     downloadFile(
       new Blob([csv], { type: "text/csv;charset=utf-8" }),
-      `tutorat-seances-semaine-${monday}.csv`,
+      `tutorat-seances-${date}.csv`,
     );
   }
 

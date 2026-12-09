@@ -64,6 +64,7 @@ const AUDIT_LABELS = new Map(
     "tutor.chapters": "Chapitres d’un tuteur modifiés",
     "user.sign_out": "Personne déconnectée",
     "user.suspend": "Personne suspendue",
+    "user.suspension_update": "Suspension modifiée",
     "user.unsuspend": "Suspension levée",
     "user.update": "Fiche modifiée",
     "year.archive": "Année archivée",

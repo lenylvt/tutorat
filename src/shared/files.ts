@@ -10,3 +10,6 @@ export const newFileSchema = z.object({
   size: z.number().int().min(1).max(MAX_FILE_BYTES, FILE_TOO_LARGE_MESSAGE),
   subjectId: z.string().min(1).nullable(),
 });
+
+/** What the owner (or the team acting for them) changes on a stored file. */
+export const fileEditSchema = newFileSchema.pick({ name: true, subjectId: true });

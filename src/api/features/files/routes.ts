@@ -11,7 +11,12 @@ import {
   lessons,
   subjects,
 } from "../../../shared/db/schema";
-import { FILE_TOO_LARGE_MESSAGE, MAX_FILE_BYTES, newFileSchema } from "../../../shared/files";
+import {
+  FILE_TOO_LARGE_MESSAGE,
+  MAX_FILE_BYTES,
+  fileEditSchema,
+  newFileSchema,
+} from "../../../shared/files";
 import type { AppEnv } from "../../lib/app-env";
 import { inBatches } from "../../lib/in-batches";
 import { validate } from "../../lib/validate";
@@ -113,6 +118,7 @@ export const fileRoutes = new Hono<AppEnv>()
           size: file.size,
           createdAt: file.createdAt,
           isMine: file.ownerId === viewer.id,
+          subjectId: file.subjectId,
           subjectName: subjectName ?? lesson?.subjectName ?? null,
           lesson: lesson ? { id: lesson.id, date: lesson.date } : null,
         };
@@ -219,6 +225,19 @@ export const fileRoutes = new Hono<AppEnv>()
         "Cache-Control": "private, max-age=3600",
       },
     });
+  })
+  .patch("/:id", validate("json", fileEditSchema), async (c) => {
+    const viewer = requireViewer(c);
+
+    const file = await loadFile(c, c.req.param("id"));
+
+    if (file.ownerId !== viewer.id) {
+      throw new HTTPException(403, { message: "Ce fichier n’est pas à vous." });
+    }
+
+    await c.get("db").update(files).set(c.req.valid("json")).where(eq(files.id, file.id));
+
+    return c.body(null, 204);
   })
   .delete("/:id", async (c) => {
     const viewer = requireViewer(c);

@@ -10,6 +10,7 @@ import { useOptimisticMutation } from "@/web/lib/use-optimistic-mutation";
 import { Badge } from "@/web/lib/ui/badge";
 import { Button } from "@/web/lib/ui/button";
 
+import { EditSuspensionDialog } from "./edit-suspension-dialog";
 import { personQuery } from "./people-queries";
 import type { PersonFile } from "./people-queries";
 import { Nothing } from "./nothing";
@@ -60,14 +61,12 @@ function Suspensions({ file }: { file: PersonFile }) {
           <p>Raison interne : {suspension.internalReason}</p>
           <p className="text-muted-foreground">Message : {suspension.messageToUser}</p>
           {!suspension.liftedAt && (
-            <Button
-              className="self-start"
-              onClick={() => lift.mutate(suspension.id)}
-              size="sm"
-              variant="outline"
-            >
-              Lever la suspension
-            </Button>
+            <div className="flex flex-wrap gap-1">
+              <Button onClick={() => lift.mutate(suspension.id)} size="sm" variant="outline">
+                Lever la suspension
+              </Button>
+              <EditSuspensionDialog personId={file.person.id} suspension={suspension} />
+            </div>
           )}
         </div>
       ))}

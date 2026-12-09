@@ -28,6 +28,7 @@ import { FileRow } from "./file-row";
 import { libraryQuery } from "./files-query";
 import type { FilesSearch } from "./files-search";
 import type { LibraryFile } from "./files-query";
+import { RenameFileDialog } from "./rename-file-dialog";
 import { UploadButton } from "./upload-button";
 
 const VIEWS = [
@@ -163,7 +164,14 @@ export function FilesPage({ search, onSearchChange }: FilesPageProps) {
             {group.files.map((file) => (
               <div className="px-4" key={file.id}>
                 <FileRow
-                  action={file.isMine ? <DeleteFile file={file} /> : undefined}
+                  action={
+                    file.isMine ? (
+                      <span className="flex">
+                        <RenameFileDialog file={file} />
+                        <DeleteFile file={file} />
+                      </span>
+                    ) : undefined
+                  }
                   file={file}
                 />
               </div>

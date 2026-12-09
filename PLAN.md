@@ -264,9 +264,9 @@ Un seul **bouton rond en bas au centre**. Il ouvre une feuille (sheet) avec tout
 Comme un CMS : **chaque nom, séance, salle, chapitre ou groupe est un lien** vers sa fiche, et chaque fiche liste tout ce qui la touche.
 
 - **Tableau de bord** : séances de la semaine, demandes sans tuteur, alertes (signalements, salle pleine, tuteurs à valider), chapitres les plus demandés, tuteurs les plus actifs.
-- **Personnes** : tableau filtrable (rôle, niveau, classe, matière, statut). **Actions groupées** (changer de rôle, de classe, suspendre, envoyer une notification). La fiche d'une personne montre profil, rôles, dispos, séances, groupes, conversations, annulations, signalements, suspensions, journal, plus « Agir pour » (§3.12).
-- **Séances**, **Demandes**, **Groupes**, **Conversations** : listes filtrables, avec création et actions sur chaque ligne (§3.12).
-- **Planning des salles** : glisser-déposer.
+- **Personnes** : tableau filtrable (rôle, niveau, classe, matière, statut). **Actions groupées** (changer de rôle, de classe, suspendre, envoyer une notification). La fiche d'une personne se modifie entièrement (nom, adresse e-mail, niveau, classe, rôles, statut de tuteur, maximum d'élèves, suspension en cours) et montre profil, rôles, dispos, séances, groupes, conversations, annulations, signalements, suspensions, journal, plus « Agir pour » (§3.12).
+- **Séances**, **Demandes**, **Groupes**, **Conversations** : listes filtrables, avec création et actions sur chaque ligne (§3.12). Les séances se lisent un jour à la fois, comme le planning des salles, rangées par heure.
+- **Planning des salles** : un jour à la fois (flèches, calendrier, « Aujourd'hui »), salles en colonnes et heures en lignes, glisser-déposer.
 - **Support** : boîte de réception des fils de support.
 - **Notifications groupées** : depuis **Personnes** : filtrer (ex. les 1re 3, les tuteurs de maths), « Tout sélectionner », puis « Envoyer une notification ».
 - **Programmes** : matières → niveaux → chapitres. Ajout, renommage, réordonnancement par glisser-déposer, désactivation.

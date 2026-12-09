@@ -1,16 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarOffIcon, ChevronLeftIcon, ChevronRightIcon, DoorOpenIcon } from "@/web/lib/icons";
+import { CalendarOffIcon, DoorOpenIcon } from "@/web/lib/icons";
 import { useState } from "react";
 
-import { addDays } from "@/shared/calendar/iso-date";
-import { formatCount, formatCountOf, formatShortDay } from "@/web/lib/format";
+import { DayNavigator } from "@/web/lib/controls/day-navigator";
+import { formatCount, formatCountOf } from "@/web/lib/format";
 import { Page } from "@/web/lib/screen/page";
 import { PageTabs } from "@/web/lib/screen/page-tabs";
 import { EmptyState, ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 import { todayInParis } from "@/web/lib/today";
 import { Badge } from "@/web/lib/ui/badge";
-import { Button } from "@/web/lib/ui/button";
-import { Input } from "@/web/lib/ui/input";
 
 import { MoveDialog } from "./move-dialog";
 import { PlanningGrid } from "./planning-grid";
@@ -53,43 +51,11 @@ export function RoomPlanningPage({ search, onSearchChange }: RoomPlanningPagePro
 
   return (
     <Page
-      actions={
-        <div className="flex items-center gap-1">
-          <Button
-            aria-label="Jour précédent"
-            onClick={() => setDate(addDays(date, -1))}
-            size="icon"
-            variant="outline"
-          >
-            <ChevronLeftIcon aria-hidden="true" />
-          </Button>
-          <Input
-            aria-label="Jour affiché"
-            className="w-40"
-            onChange={(event) => event.target.value !== "" && setDate(event.target.value)}
-            type="date"
-            value={date}
-          />
-          <Button
-            aria-label="Jour suivant"
-            onClick={() => setDate(addDays(date, 1))}
-            size="icon"
-            variant="outline"
-          >
-            <ChevronRightIcon aria-hidden="true" />
-          </Button>
-          {date !== today && (
-            <Button onClick={() => setDate(today)} variant="ghost">
-              Aujourd’hui
-            </Button>
-          )}
-        </div>
-      }
+      actions={<DayNavigator onChange={setDate} today={today} value={date} />}
       hint="Où a lieu chaque séance du jour. Glissez une séance vers une autre case, ou touchez-la pour choisir une salle et une heure. Le tuteur et les élèves sont prévenus."
       title="Planning des salles"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium first-letter:uppercase">{formatShortDay(date)}</span>
         {day?.week && <Badge variant="outline">Semaine {day.week}</Badge>}
         {day && day.periods.length > 0 && (
           <span className="text-muted-foreground text-sm tabular-nums">

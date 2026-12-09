@@ -1,8 +1,8 @@
-import { and, eq, inArray, ne } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne } from "drizzle-orm";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 
-import { sessions, suspensions, userRoles, users } from "../../../shared/db/schema";
+import { allowedEmails, sessions, suspensions, userRoles, users } from "../../../shared/db/schema";
 import { ROLES } from "../../../shared/db/column-values";
 import { canChangeRole } from "../../../shared/roles";
 import {
@@ -75,6 +75,24 @@ export const teamPeopleRoutes = new Hono<AppEnv>()
       throw new HTTPException(403, { message: "Seul l’admin change les rôles de l’équipe." });
     }
 
+    if (profile.email !== before.email) {
+      const [taken] = await db
+        .select({ name: users.name })
+        .from(users)
+        .where(eq(users.email, profile.email));
+
+      if (taken) {
+        throw new HTTPException(409, {
+          message: `Cette adresse est déjà celle de ${taken.name}.`,
+        });
+      }
+
+      // The new address may sign in; the old one stops being let in for this person.
+      await db.delete(allowedEmails).where(eq(allowedEmails.email, before.email));
+
+      await db.insert(allowedEmails).values({ email: profile.email }).onConflictDoNothing();
+    }
+
     await db.update(users).set(profile).where(eq(users.id, id));
 
     if (changedRoles.length > 0) {
@@ -99,6 +117,39 @@ export const teamPeopleRoutes = new Hono<AppEnv>()
     await suspendPerson(c.get("db"), viewer.id, c.req.param("id"), c.req.valid("json"));
 
     return c.body(null, 201);
+  })
+  .patch("/:id/suspensions/:suspensionId", validate("json", suspensionSchema), async (c) => {
+    const viewer = requireTeam(c);
+    const db = c.get("db");
+    const userId = c.req.param("id");
+    const change = c.req.valid("json");
+
+    const [updated] = await db
+      .update(suspensions)
+      .set(change)
+      .where(
+        and(
+          eq(suspensions.id, c.req.param("suspensionId")),
+          eq(suspensions.userId, userId),
+          isNull(suspensions.liftedAt),
+        ),
+      )
+      .returning();
+
+    if (!updated) {
+      throw new HTTPException(404, { message: "Cette suspension est déjà levée." });
+    }
+
+    inBackground(c, publishLive(c.env, [userId], ["session"]));
+
+    await audit(db, viewer.id, {
+      action: "user.suspension_update",
+      targetType: "user",
+      targetId: userId,
+      after: change,
+    });
+
+    return c.body(null, 204);
   })
   .post("/:id/suspensions/lift", async (c) => {
     const viewer = requireTeam(c);

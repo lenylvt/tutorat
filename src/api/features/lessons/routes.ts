@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, gte, lte, or } from "drizzle-orm";
 import { Hono } from "hono";
+import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 
 import { parisDate } from "../../../shared/calendar/paris-time";
@@ -12,7 +13,11 @@ import {
   reports,
   users,
 } from "../../../shared/db/schema";
-import { lessonContentSchema, lessonScopeSchema } from "../../../shared/lessons";
+import {
+  lessonContentEditSchema,
+  lessonContentSchema,
+  lessonScopeSchema,
+} from "../../../shared/lessons";
 import { cancelSchema } from "../../../shared/requests";
 import { isTeam } from "../../../shared/roles";
 import type { AppEnv } from "../../lib/app-env";
@@ -30,6 +35,28 @@ import { loadLessonCards } from "./lesson-cards";
 import { inList } from "../../lib/in-list";
 import { inEu } from "../../lib/in-eu";
 import { loadAudiences } from "../open-hours/load-audiences";
+
+/** A lesson note its author or the team may correct or remove; anyone else gets a 404. */
+async function requireContentEditor(c: Context<AppEnv>) {
+  const viewer = requireViewer(c);
+
+  const [content] = await c
+    .get("db")
+    .select()
+    .from(lessonContents)
+    .where(
+      and(
+        eq(lessonContents.id, c.req.param("contentId") ?? ""),
+        eq(lessonContents.lessonId, c.req.param("id") ?? ""),
+      ),
+    );
+
+  if (!content || (content.authorId !== viewer.id && !isTeam(viewer.roles))) {
+    throw new HTTPException(404, { message: "Note introuvable." });
+  }
+
+  return content;
+}
 
 export const lessonRoutes = new Hono<AppEnv>()
   .get("/mine", validate("query", lessonScopeSchema), async (c) => {
@@ -100,6 +127,7 @@ export const lessonRoutes = new Hono<AppEnv>()
     const contents = await db
       .select({
         id: lessonContents.id,
+        authorId: lessonContents.authorId,
         body: lessonContents.body,
         createdAt: lessonContents.createdAt,
         authorName: users.name,
@@ -209,6 +237,24 @@ export const lessonRoutes = new Hono<AppEnv>()
     }
 
     inBackground(c, publishLive(c.env, [viewer.id], ["lessons", "requests", "conversations"]));
+
+    return c.body(null, 204);
+  })
+  .patch("/:id/contents/:contentId", validate("json", lessonContentEditSchema), async (c) => {
+    const content = await requireContentEditor(c);
+
+    await c
+      .get("db")
+      .update(lessonContents)
+      .set({ body: c.req.valid("json").body })
+      .where(eq(lessonContents.id, content.id));
+
+    return c.body(null, 204);
+  })
+  .delete("/:id/contents/:contentId", async (c) => {
+    const content = await requireContentEditor(c);
+
+    await c.get("db").delete(lessonContents).where(eq(lessonContents.id, content.id));
 
     return c.body(null, 204);
   })
