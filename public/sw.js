@@ -6,14 +6,25 @@ self.addEventListener("install", () => {
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    (async () => {
+      const names = await caches.keys();
+
+      await Promise.all(
+        names.filter((name) => name === "tutorat-build").map((name) => caches.delete(name)),
+      );
+
+      await self.clients.claim();
+    })(),
+  );
 });
 
 // The installed app has no reload button: offline, it must still open, then load its data once the
 // network is back. Pages come from the network first and fall back to the last app shell; build
 // files carry a hash in their name and never change, so they come from the cache first.
 const SHELL_CACHE = "tutorat-shell";
-const BUILD_CACHE = "tutorat-build";
+// Renamed once to drop copies of index.html that were cached under missing chunk names.
+const BUILD_CACHE = "tutorat-build-2";
 const MAX_BUILD_FILES = 150;
 
 function isAppPage(request, url) {
@@ -74,7 +85,8 @@ async function buildFile(event) {
 
   const response = await fetch(event.request);
 
-  if (response.ok) {
+  // A removed chunk is answered with index.html (200): caching it would break that name for good.
+  if (response.ok && !response.headers.get("content-type")?.includes("text/html")) {
     event.waitUntil(keepBuildFile(event.request, response.clone()));
   }
 
