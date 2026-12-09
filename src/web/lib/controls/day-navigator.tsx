@@ -27,12 +27,17 @@ type DayNavigatorProps = {
   onChange: (date: string) => void;
 };
 
-/** One day at a time: arrows for the day before and after, the date itself opens a calendar. */
+/** One day at a time: arrows for the day before and after, the date itself opens a calendar, and a way back to today on its left once another day is open. */
 export function DayNavigator({ value, today, onChange }: DayNavigatorProps) {
   const [isPicking, setPicking] = useState(false);
 
   return (
     <div className="flex items-center gap-2">
+      {value !== today && (
+        <Button onClick={() => onChange(today)} variant="ghost">
+          Aujourd’hui
+        </Button>
+      )}
       <Group aria-label="Jour affiché">
         <Button
           aria-label="Jour précédent"
@@ -76,11 +81,6 @@ export function DayNavigator({ value, today, onChange }: DayNavigatorProps) {
           <ChevronRightIcon aria-hidden="true" />
         </Button>
       </Group>
-      {value !== today && (
-        <Button onClick={() => onChange(today)} variant="ghost">
-          Aujourd’hui
-        </Button>
-      )}
     </div>
   );
 }
