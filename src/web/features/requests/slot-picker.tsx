@@ -64,7 +64,8 @@ export function SlotPicker({ slots, selected, onChange }: SlotPickerProps) {
                 return (
                   <Toggle
                     aria-label={`${formatShortDay(day)}, ${formatTimeRange(slot.startsAt, slot.endsAt)}, ${tutors}`}
-                    className="tabular-nums data-pressed:border-primary data-pressed:bg-primary data-pressed:text-primary-foreground"
+                    // The outline toggle paints its own pressed fill in dark mode: a chosen slot stays filled.
+                    className="tabular-nums data-pressed:border-primary data-pressed:bg-primary data-pressed:text-primary-foreground dark:data-pressed:bg-primary"
                     key={key}
                     onPressedChange={(isOn) => toggle(key, isOn)}
                     pressed={selected.has(key)}
