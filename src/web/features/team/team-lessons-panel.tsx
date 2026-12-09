@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { OPEN_HOURS_NAME } from "@/shared/open-hours-name";
@@ -10,15 +9,12 @@ import { DayNavigator } from "@/web/lib/controls/day-navigator";
 import { SearchInput } from "@/web/lib/controls/search-input";
 import { Segmented } from "@/web/lib/controls/segmented";
 import { formatCountOf, formatTimeRange } from "@/web/lib/format";
-import { LayoutGridIcon } from "@/web/lib/icons";
 import { matchesText } from "@/web/lib/matches-text";
 import { Panel } from "@/web/lib/screen/panel";
 import { Section } from "@/web/lib/screen/section";
 import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 import { todayInParis } from "@/web/lib/today";
-import { Button } from "@/web/lib/ui/button";
 
-import { ExportLessonsButton } from "./export-lessons-button";
 import { teamLessonsQuery } from "./team-queries";
 import type { TeamLesson } from "./team-queries";
 
@@ -82,16 +78,8 @@ export function TeamLessonsPanel({
 
   return (
     <Panel
-      actions={
-        <div className="flex flex-wrap items-center gap-2">
-          <DayNavigator onChange={onDateChange} today={today} value={day} />
-          <Button render={<Link search={{ date: day }} to="/equipe/planning" />} variant="outline">
-            <LayoutGridIcon aria-hidden="true" />
-            Planning des salles
-          </Button>
-        </div>
-      }
-      heading="Séances du jour"
+      actions={<DayNavigator onChange={onDateChange} today={today} value={day} />}
+      heading={lessons.data ? formatCountOf(shown.length, "séance") : undefined}
     >
       <div className="flex flex-wrap items-center gap-2">
         <PlanLessonDialog />
@@ -125,12 +113,6 @@ export function TeamLessonsPanel({
       )}
       {shown.length > 0 && (
         <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-muted-foreground tabular-nums">
-              {formatCountOf(shown.length, "séance")}
-            </span>
-            <ExportLessonsButton date={day} lessons={shown} />
-          </div>
           {byStartTime(shown).map(([time, atThatTime]) => (
             <Section isFlush key={time} title={time}>
               <div className="divide-y">
