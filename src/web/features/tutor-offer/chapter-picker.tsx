@@ -44,6 +44,7 @@ export function ChapterPicker({ selected, onChange, tutorLevel }: ChapterPickerP
       <Segmented label="Niveau" onChange={setLevel} options={levels} value={level} />
       <ChapterToggles
         hasWholeRow
+        isCollapsible
         onChange={(chapterIds) => onChange(new Set(chapterIds))}
         rows={subjects.map((subject) => ({
           key: subject.id,
