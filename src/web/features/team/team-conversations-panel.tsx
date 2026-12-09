@@ -8,6 +8,7 @@ import { OpenDirectDialog } from "@/web/features/team-booking";
 import { SearchInput } from "@/web/lib/controls/search-input";
 import { formatCountOf } from "@/web/lib/format";
 import { Section } from "@/web/lib/screen/section";
+import { Toolbar } from "@/web/lib/screen/toolbar";
 import { Segmented } from "@/web/lib/controls/segmented";
 import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 
@@ -46,8 +47,7 @@ export function TeamConversationsPanel({
 
   return (
     <Panel>
-      <div className="flex flex-wrap items-center gap-2 max-sm:*:flex-1">
-        <OpenDirectDialog />
+      <Toolbar actions={<OpenDirectDialog />}>
         <SearchInput label="Titre ou message" onChange={setText} value={text} />
         {!isSupportInbox && onTypeChange && (
           <Segmented
@@ -58,7 +58,7 @@ export function TeamConversationsPanel({
             value={type ?? "all"}
           />
         )}
-      </div>
+      </Toolbar>
       {conversations.isPending && <LoadingRows count={6} />}
       {conversations.isError && (
         <ErrorState error={conversations.error} onRetry={() => void conversations.refetch()} />

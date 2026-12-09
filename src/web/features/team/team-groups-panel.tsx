@@ -8,6 +8,7 @@ import { ActForPickerDialog } from "@/web/features/act-for";
 import { SearchInput } from "@/web/lib/controls/search-input";
 import { formatCountOf } from "@/web/lib/format";
 import { Section } from "@/web/lib/screen/section";
+import { Toolbar } from "@/web/lib/screen/toolbar";
 import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 import { Badge } from "@/web/lib/ui/badge";
 
@@ -24,15 +25,18 @@ export function TeamGroupsPanel() {
 
   return (
     <Panel>
-      <div className="flex flex-wrap items-center gap-2 max-sm:*:flex-1">
-        <ActForPickerDialog
-          description="Choisissez le tuteur : sa page de création de groupe s’ouvre, et vous la remplissez pour lui."
-          label="Nouveau groupe"
-          path="/groupes/nouveau"
-          role="tutor"
-        />
+      <Toolbar
+        actions={
+          <ActForPickerDialog
+            description="Choisissez le tuteur : sa page de création de groupe s’ouvre, et vous la remplissez pour lui."
+            label="Nouveau groupe"
+            path="/groupes/nouveau"
+            role="tutor"
+          />
+        }
+      >
         <SearchInput label="Groupe, tuteur, matière" onChange={setText} value={text} />
-      </div>
+      </Toolbar>
       {groups.isPending && <LoadingRows count={5} />}
       {groups.isError && <ErrorState error={groups.error} onRetry={() => void groups.refetch()} />}
       {groups.data && (

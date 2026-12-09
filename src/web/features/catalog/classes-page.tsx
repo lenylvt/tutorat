@@ -10,6 +10,7 @@ import { SearchInput } from "@/web/lib/controls/search-input";
 import { matchesText } from "@/web/lib/matches-text";
 import { Page } from "@/web/lib/screen/page";
 import { PageTabs } from "@/web/lib/screen/page-tabs";
+import { Toolbar } from "@/web/lib/screen/toolbar";
 import { Button } from "@/web/lib/ui/button";
 
 import { AllowlistSection } from "./allowlist-section";
@@ -68,38 +69,37 @@ export function ClassesPage({ search, onSearchChange }: ClassesPageProps) {
   ];
 
   return (
-    <Page
-      actions={
-        canEdit &&
-        tab !== "acces" && (
-          <ClassDialog
-            initial={{ name: "", code: "", level, track: null, active: true }}
-            onSave={(draft) => create.mutate(draft)}
-            submitLabel="Ajouter la classe"
-            title="Nouvelle classe"
-            trigger={<Button />}
-            triggerLabel={
-              <>
-                <PlusIcon aria-hidden="true" />
-                Ajouter une classe
-              </>
-            }
-          />
-        )
-      }
-      hint="Les classes que les élèves choisissent à l’inscription."
-      title="Classes"
-    >
+    <Page hint="Les classes que les élèves choisissent à l’inscription." title="Classes">
       <PageTabs onChange={(onglet) => onSearchChange({ onglet })} tabs={tabs} value={tab} />
       {tab === "acces" ? (
         <AllowlistSection canEdit={canEdit} />
       ) : (
         <>
-          <SearchInput
-            label="Nom ou code de la classe"
-            onChange={(q) => onSearchChange({ ...search, q: q === "" ? undefined : q })}
-            value={search.q ?? ""}
-          />
+          <Toolbar
+            actions={
+              canEdit && (
+                <ClassDialog
+                  initial={{ name: "", code: "", level, track: null, active: true }}
+                  onSave={(draft) => create.mutate(draft)}
+                  submitLabel="Ajouter la classe"
+                  title="Nouvelle classe"
+                  trigger={<Button />}
+                  triggerLabel={
+                    <>
+                      <PlusIcon aria-hidden="true" />
+                      Ajouter une classe
+                    </>
+                  }
+                />
+              )
+            }
+          >
+            <SearchInput
+              label="Nom ou code de la classe"
+              onChange={(q) => onSearchChange({ ...search, q: q === "" ? undefined : q })}
+              value={search.q ?? ""}
+            />
+          </Toolbar>
           <ClassesSection
             canEdit={canEdit}
             canReorder={!search.q}

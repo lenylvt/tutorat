@@ -12,6 +12,7 @@ import { formatCountOf, formatTimeRange } from "@/web/lib/format";
 import { matchesText } from "@/web/lib/matches-text";
 import { Panel } from "@/web/lib/screen/panel";
 import { Section } from "@/web/lib/screen/section";
+import { Toolbar } from "@/web/lib/screen/toolbar";
 import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 import { todayInParis } from "@/web/lib/today";
 
@@ -78,14 +79,19 @@ export function TeamLessonsPanel({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center gap-2 max-sm:*:flex-1">
-        <PlanLessonDialog />
-        <ActForPickerDialog
-          description="Choisissez le prof : sa page de création s’ouvre, et vous la remplissez pour lui."
-          label={`Nouvelles ${OPEN_HOURS_NAME}`}
-          path="/open-hours/nouvelle"
-          role="tutor"
-        />
+      <Toolbar
+        actions={
+          <>
+            <PlanLessonDialog />
+            <ActForPickerDialog
+              description="Choisissez le prof : sa page de création s’ouvre, et vous la remplissez pour lui."
+              label={`Nouvelles ${OPEN_HOURS_NAME}`}
+              path="/open-hours/nouvelle"
+              role="tutor"
+            />
+          </>
+        }
+      >
         <SearchInput label="Matière, tuteur, élève, salle" onChange={onTextChange} value={text} />
         <Segmented
           className="grow"
@@ -94,7 +100,7 @@ export function TeamLessonsPanel({
           options={STATUSES}
           value={status ?? "all"}
         />
-      </div>
+      </Toolbar>
       <Panel
         actions={<DayNavigator onChange={onDateChange} today={today} value={day} />}
         heading={lessons.data ? formatCountOf(shown.length, "séance") : undefined}

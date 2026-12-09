@@ -7,6 +7,7 @@ import { weekOf } from "@/shared/calendar/school-week";
 import { useSchool, useViewer } from "@/web/features/session";
 import { Page } from "@/web/lib/screen/page";
 import { Section } from "@/web/lib/screen/section";
+import { Toolbar } from "@/web/lib/screen/toolbar";
 import { Segmented } from "@/web/lib/controls/segmented";
 import { EmptyState, ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 import { todayInParis } from "@/web/lib/today";
@@ -35,13 +36,16 @@ export function LessonsPage({ tab = "a-venir", onTabChange }: LessonsPageProps) 
   const [today] = useState(todayInParis);
 
   return (
-    <Page
-      actions={
-        scope === "upcoming" && lessons.data ? <CancelTodayButton lessons={lessons.data} /> : null
-      }
-      title="Mes séances"
-    >
-      <Segmented label="Période" onChange={onTabChange} options={TABS} value={tab} />
+    <Page title="Mes séances">
+      {/* Under the tabs: what only one tab offers never moves the tabs when it comes and goes. */}
+      <Toolbar>
+        <Segmented label="Période" onChange={onTabChange} options={TABS} value={tab} />
+        {scope === "upcoming" && lessons.data && (
+          <div className="flex empty:hidden sm:ms-auto max-sm:*:grow">
+            <CancelTodayButton lessons={lessons.data} />
+          </div>
+        )}
+      </Toolbar>
       {lessons.isPending && <LoadingRows count={4} />}
       {lessons.isError && (
         <ErrorState error={lessons.error} onRetry={() => void lessons.refetch()} />

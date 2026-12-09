@@ -5,6 +5,7 @@ import { canAdminister } from "@/shared/roles";
 import { useViewer } from "@/web/features/session";
 import { Page } from "@/web/lib/screen/page";
 import { PageTabs } from "@/web/lib/screen/page-tabs";
+import { Toolbar } from "@/web/lib/screen/toolbar";
 import { EmptyState, ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 import { Button } from "@/web/lib/ui/button";
 
@@ -30,23 +31,6 @@ export function CalendarPage({ tab = "annees", onTabChange }: CalendarPageProps)
 
   return (
     <Page
-      actions={
-        canEdit &&
-        tab === "annees" && (
-          <YearDialog
-            onSave={(draft) => createYear.mutate(draft)}
-            submitLabel="Ajouter l’année"
-            title="Nouvelle année scolaire"
-            trigger={<Button />}
-            triggerLabel={
-              <>
-                <PlusIcon aria-hidden="true" />
-                Ajouter une année
-              </>
-            }
-          />
-        )
-      }
       hint="Les séances ne sont proposées qu’aux heures de cours, hors vacances."
       title="Calendrier"
     >
@@ -71,7 +55,29 @@ export function CalendarPage({ tab = "annees", onTabChange }: CalendarPageProps)
             ]}
             value={tab}
           />
-          {tab === "annees" && <YearsSection canEdit={canEdit} years={schoolCalendar.years} />}
+          {tab === "annees" && (
+            <>
+              {canEdit && (
+                <Toolbar
+                  actions={
+                    <YearDialog
+                      onSave={(draft) => createYear.mutate(draft)}
+                      submitLabel="Ajouter l’année"
+                      title="Nouvelle année scolaire"
+                      trigger={<Button />}
+                      triggerLabel={
+                        <>
+                          <PlusIcon aria-hidden="true" />
+                          Ajouter une année
+                        </>
+                      }
+                    />
+                  }
+                />
+              )}
+              <YearsSection canEdit={canEdit} years={schoolCalendar.years} />
+            </>
+          )}
           {tab === "vacances" &&
             (currentYear ? (
               <HolidaysSection

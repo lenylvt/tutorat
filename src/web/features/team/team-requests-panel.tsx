@@ -10,6 +10,7 @@ import { matchesText } from "@/web/lib/matches-text";
 import { Panel } from "@/web/lib/screen/panel";
 import { SearchInput } from "@/web/lib/controls/search-input";
 import { Section } from "@/web/lib/screen/section";
+import { Toolbar } from "@/web/lib/screen/toolbar";
 import { Segmented } from "@/web/lib/controls/segmented";
 import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 import { Badge } from "@/web/lib/ui/badge";
@@ -56,13 +57,16 @@ export function TeamRequestsPanel({ status, onStatusChange }: TeamRequestsPanelP
 
   return (
     <Panel>
-      <div className="flex flex-wrap items-center gap-2 max-sm:*:flex-1">
-        <ActForPickerDialog
-          description="Choisissez l’élève : sa page de demande s’ouvre, et vous la remplissez pour lui."
-          label="Nouvelle demande"
-          path="/aide"
-          role="student"
-        />
+      <Toolbar
+        actions={
+          <ActForPickerDialog
+            description="Choisissez l’élève : sa page de demande s’ouvre, et vous la remplissez pour lui."
+            label="Nouvelle demande"
+            path="/aide"
+            role="student"
+          />
+        }
+      >
         <SearchInput label="Élève, classe, chapitre" onChange={setText} value={text} />
         <Segmented
           className="grow"
@@ -71,7 +75,7 @@ export function TeamRequestsPanel({ status, onStatusChange }: TeamRequestsPanelP
           options={STATUSES}
           value={status ?? "all"}
         />
-      </div>
+      </Toolbar>
       {requests.isPending && <LoadingRows count={6} />}
       {requests.isError && (
         <ErrorState error={requests.error} onRetry={() => void requests.refetch()} />

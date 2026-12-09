@@ -15,7 +15,7 @@ export function Panel({ heading, actions, children }: PanelProps) {
         <div className="flex flex-wrap items-center gap-2">
           {heading && <h2 className="font-semibold text-lg tabular-nums">{heading}</h2>}
           {actions && (
-            <div className="ms-auto flex flex-wrap items-center gap-2 max-sm:ms-0 max-sm:w-full max-sm:*:flex-1">
+            <div className="ms-auto flex flex-wrap items-center gap-2 empty:hidden max-sm:ms-0 max-sm:w-full max-sm:*:flex-1">
               {actions}
             </div>
           )}
