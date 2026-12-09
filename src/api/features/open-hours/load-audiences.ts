@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 
 import { TRACKS } from "../../../shared/db/column-values";
-import { chapters, lessons, openHourAudiences, subjects } from "../../../shared/db/schema";
+import { chapters, classes, lessons, openHourAudiences, subjects } from "../../../shared/db/schema";
 import { OPEN_HOUR_LEVELS } from "../../../shared/open-hours";
 import type { OpenHourAudience } from "../../../shared/open-hours";
 import type { Db } from "../../lib/db";
@@ -26,6 +26,15 @@ export async function loadAudiences(db: Db, lessonIds: ReadonlyArray<string>) {
   ]);
 
   const chapterIds = rows.flatMap((row) => (row.kind === "chapter" ? [row.value] : []));
+  const classIds = rows.flatMap((row) => (row.kind === "class" ? [row.value] : []));
+
+  const classRows =
+    classIds.length > 0
+      ? await db
+          .select({ id: classes.id, level: classes.level })
+          .from(classes)
+          .where(inList(classes.id, classIds))
+      : [];
 
   const chapterRows =
     chapterIds.length > 0
@@ -53,7 +62,7 @@ export async function loadAudiences(db: Db, lessonIds: ReadonlyArray<string>) {
       resolved: {
         levels: set.levels,
         tracks: set.tracks,
-        classIds: set.classIds,
+        classes: classRows.filter((schoolClass) => set.classIds.includes(schoolClass.id)),
         chapters: chapterRows.filter((chapter) => set.chapterIds.includes(chapter.id)),
         subjectTrack: subjectTracks.find((row) => row.lessonId === lessonId)?.track ?? null,
       },

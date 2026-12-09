@@ -6,7 +6,7 @@ import type { ResolvedAudience } from "./is-in-audience";
 const EVERYONE: ResolvedAudience = {
   levels: [],
   tracks: [],
-  classIds: [],
+  classes: [],
   chapters: [],
   subjectTrack: null,
 };
@@ -30,8 +30,43 @@ describe("isInAudience", () => {
     expect(isInAudience(PREMIERE_STMG, { ...EVERYONE, levels: ["1re"] })).toBe(true);
     expect(isInAudience(SECONDE, { ...EVERYONE, tracks: ["stmg"] })).toBe(false);
     expect(isInAudience(PREMIERE_STMG, { ...EVERYONE, tracks: ["stmg"] })).toBe(true);
-    expect(isInAudience(SECONDE, { ...EVERYONE, classIds: ["2b"] })).toBe(false);
-    expect(isInAudience(SECONDE, { ...EVERYONE, classIds: ["2a", "2b"] })).toBe(true);
+  });
+
+  it("lets only the classes chosen in, when nothing else is", () => {
+    const twoB = { ...EVERYONE, classes: [{ id: "2b", level: "2nde" }] } as const;
+
+    expect(isInAudience(SECONDE, twoB)).toBe(false);
+    expect(isInAudience(PREMIERE_STMG, twoB)).toBe(false);
+
+    expect(
+      isInAudience(SECONDE, {
+        ...EVERYONE,
+        classes: [
+          { id: "2a", level: "2nde" },
+          { id: "2b", level: "2nde" },
+        ],
+      }),
+    ).toBe(true);
+  });
+
+  it("narrows only the level a class belongs to", () => {
+    const audience = {
+      ...EVERYONE,
+      levels: ["2nde", "1re"],
+      classes: [{ id: "2b", level: "2nde" }],
+    } as const;
+
+    expect(isInAudience(SECONDE, audience)).toBe(false);
+    expect(isInAudience({ ...SECONDE, classId: "2b" }, audience)).toBe(true);
+    expect(isInAudience(PREMIERE_STMG, audience)).toBe(true);
+  });
+
+  it("narrows only the levels that have a voie", () => {
+    const audience = { ...EVERYONE, levels: ["2nde", "1re"], tracks: ["generale"] } as const;
+
+    expect(isInAudience(SECONDE, audience)).toBe(true);
+    expect(isInAudience(PREMIERE_STMG, audience)).toBe(false);
+    expect(isInAudience({ ...PREMIERE_STMG, track: "generale" }, audience)).toBe(true);
   });
 
   it("reaches the pupils a chapter is taught to", () => {

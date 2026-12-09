@@ -3,23 +3,38 @@ import { describe, expect, it } from "vite-plus/test";
 import { audienceSummary } from "./audience-summary";
 
 const SCHOOL = {
-  classes: [{ id: "c1", name: "2nde A" }],
+  classes: [
+    { id: "c1", name: "2nde 2", level: "2nde" as const },
+    { id: "c2", name: "1re 4", level: "1re" as const },
+  ],
   chapters: [{ id: "ch1", title: "Fonctions" }],
 };
 
+const NOBODY_CHOSEN = { levels: [], tracks: [], classIds: [], chapterIds: [] };
+
 describe("audienceSummary", () => {
   it("says everyone when nothing narrows it", () => {
-    expect(audienceSummary({ levels: [], tracks: [], classIds: [], chapterIds: [] }, SCHOOL)).toBe(
-      "Tous les élèves",
+    expect(audienceSummary(NOBODY_CHOSEN, SCHOOL)).toBe("Tous les élèves");
+  });
+
+  it("names a class in place of its level, and keeps the other levels whole", () => {
+    expect(
+      audienceSummary({ ...NOBODY_CHOSEN, levels: ["2nde", "1re"], classIds: ["c1"] }, SCHOOL),
+    ).toBe("2nde 2, Première");
+  });
+
+  it("names only the classes when no level is ticked", () => {
+    expect(audienceSummary({ ...NOBODY_CHOSEN, classIds: ["c1", "c2"] }, SCHOOL)).toBe(
+      "2nde 2, 1re 4",
     );
   });
 
-  it("names each filter the teacher set", () => {
+  it("puts the voie on the levels that have one", () => {
     expect(
       audienceSummary(
-        { levels: ["2nde", "1re"], tracks: ["stmg"], classIds: ["c1"], chapterIds: ["ch1"] },
+        { ...NOBODY_CHOSEN, levels: ["2nde", "1re"], tracks: ["stmg"], chapterIds: ["ch1"] },
         SCHOOL,
       ),
-    ).toBe("Seconde, Première · Technologique · 2nde A · Fonctions");
+    ).toBe("Seconde, Première technologique · Fonctions");
   });
 });
