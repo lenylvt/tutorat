@@ -46,7 +46,15 @@ export function Section({
         {action && <CardFrameAction>{action}</CardFrameAction>}
       </CardFrameHeader>
       <Card>
-        <CardPanel className={cn(isFlush && "flex flex-col divide-y p-0")}>{children}</CardPanel>
+        <CardPanel
+          className={cn(
+            // A lone button fills its block, like every main action.
+            "[&>a[data-slot=button]]:w-full [&>button]:w-full",
+            isFlush && "flex flex-col divide-y p-0",
+          )}
+        >
+          {children}
+        </CardPanel>
       </Card>
     </CardFrame>
   );

@@ -88,7 +88,8 @@ export function TeamRequestsPanel({ status, onStatusChange }: TeamRequestsPanelP
           <VirtualRows
             className="divide-y"
             renderRow={(request) => (
-              <div className="flex items-start gap-3 px-4 py-3">
+              // On a phone the actions go under the text instead of squeezing it.
+              <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-start">
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span>
                     <PersonLink id={request.studentId} name={request.studentName} />
@@ -105,7 +106,7 @@ export function TeamRequestsPanel({ status, onStatusChange }: TeamRequestsPanelP
                     · {formatAgo(request.createdAt)}
                   </span>
                 </div>
-                <div className="flex shrink-0 flex-col items-end gap-2">
+                <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:flex-col sm:items-end">
                   <Badge variant={STATUS_BADGES[request.status].variant}>
                     {STATUS_BADGES[request.status].label}
                   </Badge>

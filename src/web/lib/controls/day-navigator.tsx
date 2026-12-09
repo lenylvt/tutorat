@@ -32,13 +32,14 @@ export function DayNavigator({ value, today, onChange }: DayNavigatorProps) {
   const [isPicking, setPicking] = useState(false);
 
   return (
-    <div className="flex items-center gap-2">
+    // Full width on a phone: the date shrinks before anything leaves the screen.
+    <div className="flex items-center gap-2 max-sm:w-full">
       {value !== today && (
         <Button onClick={() => onChange(today)} variant="ghost">
           Aujourd’hui
         </Button>
       )}
-      <Group aria-label="Jour affiché">
+      <Group aria-label="Jour affiché" className="max-sm:min-w-0 max-sm:flex-1">
         <Button
           aria-label="Jour précédent"
           onClick={() => onChange(addDays(value, -1))}
@@ -50,10 +51,15 @@ export function DayNavigator({ value, today, onChange }: DayNavigatorProps) {
         <GroupSeparator />
         <Popover onOpenChange={setPicking} open={isPicking}>
           <PopoverTrigger
-            render={<Button className="min-w-36 justify-start tabular-nums" variant="outline" />}
+            render={
+              <Button
+                className="min-w-0 shrink justify-start tabular-nums max-sm:flex-1 sm:min-w-36"
+                variant="outline"
+              />
+            }
           >
             <CalendarIcon aria-hidden="true" />
-            <span className="first-letter:uppercase">{formatShortDay(value)}</span>
+            <span className="truncate first-letter:uppercase">{formatShortDay(value)}</span>
           </PopoverTrigger>
           <PopoverPopup align="start" className="p-2">
             <Calendar
