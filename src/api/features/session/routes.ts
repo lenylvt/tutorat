@@ -15,7 +15,7 @@ import { validate } from "../../lib/validate";
 import { loadViewer } from "../../lib/viewer";
 import type { Db } from "../../lib/db";
 import type { Viewer } from "../../lib/viewer";
-import { wasSignInMailJustSent } from "./was-sign-in-mail-just-sent";
+import { signInMailWaitSeconds } from "./sign-in-mail-wait-seconds";
 
 /** What Better Auth generated for this mail, filled in by the collector callbacks. */
 type SignInSecrets = { link?: string; code?: string };
@@ -68,10 +68,11 @@ export const sessionRoutes = new Hono<AppEnv>()
       throw new HTTPException(403, { message: NOT_ALLOWED_MESSAGE });
     }
 
-    if (await wasSignInMailJustSent(c.get("db"), email)) {
+    const waitSeconds = await signInMailWaitSeconds(c.get("db"), email);
+
+    if (waitSeconds > 0) {
       throw new HTTPException(429, {
-        message:
-          "Un e-mail vient de partir à cette adresse. Attendez une minute avant d’en redemander un.",
+        message: `Un e-mail vient de partir à cette adresse. Réessayez dans ${waitSeconds} s.`,
       });
     }
 
