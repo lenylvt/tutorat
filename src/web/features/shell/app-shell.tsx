@@ -14,6 +14,8 @@ import { NavDrawer } from "./nav-drawer";
 import { NavList } from "./nav-list";
 import { NotificationsDrawer } from "./notifications-drawer";
 import { ProfileMenu } from "./profile-menu";
+import { useNavTrailSync } from "./use-nav-trail-sync";
+import { useTeamCrumbs } from "./use-team-crumbs";
 
 function Banners() {
   const viewer = useViewer();
@@ -50,6 +52,10 @@ export function AppShell() {
 
   usePushSync();
 
+  useNavTrailSync();
+
+  const hasCrumbs = useTeamCrumbs() !== null;
+
   return (
     <div className="flex min-h-dvh bg-muted-solid print:min-h-0 print:bg-background">
       <ChromeColor />
@@ -79,9 +85,11 @@ export function AppShell() {
           </div>
         </header>
         <main className="flex flex-1 flex-col rounded-t-3xl border-t bg-background pb-[env(safe-area-inset-bottom)] lg:me-2 lg:rounded-t-2xl lg:border-x print:m-0 print:rounded-none print:border-0">
-          <div className="px-4 pt-3 lg:hidden print:hidden">
-            <Breadcrumbs />
-          </div>
+          {hasCrumbs && (
+            <div className="px-4 pt-3 lg:hidden print:hidden">
+              <Breadcrumbs />
+            </div>
+          )}
           <Banners />
           <Outlet />
         </main>

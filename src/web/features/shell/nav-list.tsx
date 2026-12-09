@@ -1,21 +1,13 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 
 import { useSession, useViewer } from "@/web/features/session";
 import { cn } from "@/web/lib/cn";
+import { useNavTrail } from "@/web/lib/screen/nav-trail-store";
 import { ChevronDownIcon } from "@/web/lib/icons";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@/web/lib/ui/collapsible";
 
 import { useCollapsedGroups } from "./nav-collapsed-groups";
-import type { NavItem } from "./nav-items";
-import { EXACT_NAV_PATHS, navGroups } from "./nav-items";
-
-function isActivePath(pathname: string, item: NavItem) {
-  const to = String(item.to);
-
-  return EXACT_NAV_PATHS.has(to)
-    ? pathname === to
-    : pathname === to || pathname.startsWith(`${to}/`);
-}
+import { navGroups } from "./nav-items";
 
 type NavListProps = {
   onNavigate?: () => void;
@@ -26,14 +18,16 @@ type NavListProps = {
 export function NavList({ onNavigate, density = "compact" }: NavListProps) {
   const viewer = useViewer();
   const { features } = useSession();
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  // The entry the screen was opened from stays lit: a conversation opened from "Échanges" is not
+  // a page of "Messages".
+  const activeEntry = useNavTrail()?.entryTo ?? null;
   const { collapsed, toggle } = useCollapsedGroups();
   const isCompact = density === "compact";
 
   return (
     <nav aria-label="Navigation" className="flex flex-col gap-3">
       {navGroups(viewer.roles, features).map((group) => {
-        const hasActiveItem = group.items.some((item) => isActivePath(pathname, item));
+        const hasActiveItem = group.items.some((item) => String(item.to) === activeEntry);
         // A folded group still opens onto the page you are on, so the lit row is never hidden.
         const isOpen = group.label === null || !collapsed.has(group.label) || hasActiveItem;
 
@@ -41,9 +35,11 @@ export function NavList({ onNavigate, density = "compact" }: NavListProps) {
           <div className="flex flex-col gap-px">
             {group.items.map((item) => (
               <Link
-                activeOptions={{ exact: EXACT_NAV_PATHS.has(item.to) }}
+                // The router lights a link on its own sub-paths; exact, so only the trail decides.
+                activeOptions={{ exact: true, includeSearch: false }}
+                data-current={String(item.to) === activeEntry}
                 className={cn(
-                  "group/nav flex items-center gap-2.5 rounded-md px-2.5 text-sm text-muted-foreground outline-none transition-colors hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:bg-selected data-[status=active]:font-medium data-[status=active]:text-foreground",
+                  "group/nav flex items-center gap-2.5 rounded-md px-2.5 text-sm text-muted-foreground outline-none transition-colors hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[current=true]:bg-selected data-[current=true]:font-medium data-[current=true]:text-foreground",
                   isCompact ? "h-8" : "min-h-11",
                 )}
                 key={item.to}
@@ -52,7 +48,7 @@ export function NavList({ onNavigate, density = "compact" }: NavListProps) {
               >
                 <item.icon
                   aria-hidden="true"
-                  className="size-4 shrink-0 text-muted-foreground group-data-[status=active]/nav:text-foreground"
+                  className="size-4 shrink-0 text-muted-foreground group-data-[current=true]/nav:text-foreground"
                 />
                 <span className="truncate">{item.label}</span>
               </Link>

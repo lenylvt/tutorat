@@ -7,6 +7,7 @@ Peer tutoring for one French lycée. The full product spec is `PLAN.md` (roles, 
 - coss ui only: components from `src/web/lib/ui/`, Lucide icons, Inter + Geist Mono. No Hugeicons, no shadcn re-adds.
 - App frame: grey frame, small flat grey header (name, class in grey as the menu trigger, bell opening the notifications drawer), white `rounded-t-3xl` main.
 - The user checks the browser themself: give them the LAN URL, do not open a browser.
+- Navigation trail (`lib/screen/nav-trail-store.ts`, `shell/nav-trail.ts`): a menu entry starts a trail, every other screen continues it, so a chat or lesson opened from a team page stays under that page (breadcrumb, lit menu entry, back button). The breadcrumb shows only on the team's menu groups. What only one tab offers goes in a `Toolbar` under the tabs, never in the page header.
 
 ## Feature map
 

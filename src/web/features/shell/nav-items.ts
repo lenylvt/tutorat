@@ -34,13 +34,19 @@ export const EXACT_NAV_PATHS = new Set(["/accueil", "/equipe"]);
 
 export type NavItem = { to: NonNullable<LinkProps["to"]>; label: string; icon: IconComponent };
 
-export type NavGroup = { label: string | null; items: Array<NavItem> };
+export type NavGroup = {
+  label: string | null;
+  /** The team's pages (Suivi, Établissement, Administration): the only ones with a breadcrumb. */
+  isTeam: boolean;
+  items: Array<NavItem>;
+};
 
 /** Every destination, grouped by role: the same list in the bottom sheet and the PC sidebar. */
 export function navGroups(roles: ReadonlyArray<Role>, features: Features) {
   const groups: Array<NavGroup> = [
     {
       label: null,
+      isTeam: false,
       items: [
         { to: "/accueil", label: "Accueil", icon: HouseIcon },
         { to: "/seances", label: "Mes séances", icon: CalendarIcon },
@@ -60,6 +66,7 @@ export function navGroups(roles: ReadonlyArray<Role>, features: Features) {
   if (roles.includes("student")) {
     groups.push({
       label: "Élève",
+      isTeam: false,
       items: [
         { to: "/aide", label: "Demander de l’aide", icon: HandHelpingIcon } satisfies NavItem,
         { to: "/open-hours", label: OPEN_HOURS_NAME, icon: PresentationIcon } satisfies NavItem,
@@ -70,6 +77,7 @@ export function navGroups(roles: ReadonlyArray<Role>, features: Features) {
   if (canTutor(roles)) {
     groups.push({
       label: roles.includes("teacher") ? "Prof" : "Tuteur",
+      isTeam: false,
       items: [
         // A student who also teaches already has the entry in their own group.
         ...(roles.includes("teacher") && !roles.includes("student")
@@ -92,6 +100,7 @@ export function navGroups(roles: ReadonlyArray<Role>, features: Features) {
   if (isTeam(roles)) {
     groups.push({
       label: "Suivi",
+      isTeam: true,
       items: [
         { to: "/equipe", label: "Tableau de bord", icon: LayoutDashboardIcon },
         { to: "/equipe/personnes", label: "Personnes", icon: UsersIcon },
@@ -114,6 +123,7 @@ export function navGroups(roles: ReadonlyArray<Role>, features: Features) {
     groups.push(
       {
         label: "Établissement",
+        isTeam: true,
         items: [
           { to: "/equipe/programmes", label: "Programmes", icon: FileTextIcon },
           { to: "/equipe/classes", label: "Classes", icon: SchoolIcon },
@@ -123,6 +133,7 @@ export function navGroups(roles: ReadonlyArray<Role>, features: Features) {
       },
       {
         label: "Administration",
+        isTeam: true,
         items: [{ to: "/equipe/reglages", label: "Réglages", icon: SettingsIcon }],
       },
     );

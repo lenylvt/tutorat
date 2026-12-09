@@ -1,8 +1,6 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { Fragment } from "react";
 
-import { useSession, useViewer } from "@/web/features/session";
-import { useCurrentPageTitle } from "@/web/lib/screen/page-title-store";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -12,22 +10,16 @@ import {
   BreadcrumbSeparator,
 } from "@/web/lib/ui/breadcrumb";
 
-import { crumbsForPath } from "./crumbs-for-path";
-import { navGroups } from "./nav-items";
+import { useTeamCrumbs } from "./use-team-crumbs";
 
-/** Where the screen sits in the menu, with a link back to its section. */
+/** Where the screen sits: the team's menu entry it was opened from, then each screen since. */
 export function Breadcrumbs() {
-  const viewer = useViewer();
-  const { features } = useSession();
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const pageTitle = useCurrentPageTitle();
+  const router = useRouter();
+  const crumbs = useTeamCrumbs();
 
-  const crumbs = crumbsForPath(
-    pathname,
-    navGroups(viewer.roles, features),
-    pageTitle,
-    viewer.roles,
-  );
+  if (!crumbs || crumbs.length === 0) {
+    return null;
+  }
 
   const last = crumbs.length - 1;
 
@@ -40,8 +32,21 @@ export function Breadcrumbs() {
             <BreadcrumbItem className="min-w-0">
               {index === last ? (
                 <BreadcrumbPage className="truncate font-medium">{crumb.label}</BreadcrumbPage>
-              ) : crumb.to ? (
-                <BreadcrumbLink className="truncate" render={<Link to={crumb.to} />}>
+              ) : crumb.href ? (
+                <BreadcrumbLink
+                  className="truncate"
+                  href={crumb.href}
+                  onClick={(event) => {
+                    // A plain click stays in the app; with a modifier the browser opens a tab.
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                      return;
+                    }
+
+                    event.preventDefault();
+
+                    void router.navigate({ href: crumb.href ?? undefined });
+                  }}
+                >
                   {crumb.label}
                 </BreadcrumbLink>
               ) : (
