@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { useDocumentTitle } from "@/web/lib/hooks/use-document-title";
 import { InfoHint } from "@/web/lib/screen/info-hint";
+import { usePublishPageTitle } from "@/web/lib/screen/page-title-store";
 
 type PageProps = {
   title: string;
@@ -16,6 +17,8 @@ type PageProps = {
 /** Every screen: its title (also the tab title), optional actions, then its content. */
 export function Page({ title, description, hint, actions, children }: PageProps) {
   useDocumentTitle(title);
+
+  usePublishPageTitle(title);
 
   return (
     // Every screen uses the whole width on PC, so no page looks narrower than the next.

@@ -9,7 +9,7 @@ import { formatShortDay } from "@/web/lib/format";
 import { Alert, AlertDescription, AlertTitle } from "@/web/lib/ui/alert";
 
 import { ChromeColor } from "./chrome-color";
-import { HistoryButtons } from "./history-buttons";
+import { Breadcrumbs } from "./breadcrumbs";
 import { NavDrawer } from "./nav-drawer";
 import { NavList } from "./nav-list";
 import { NotificationsDrawer } from "./notifications-drawer";
@@ -66,9 +66,11 @@ export function AppShell() {
         <header className="pt-[env(safe-area-inset-top)] print:hidden">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-2 py-1.5">
             <div className="flex min-w-0 items-center gap-1">
-              <HistoryButtons />
               <div className="lg:hidden">
                 <ProfileMenu />
+              </div>
+              <div className="hidden min-w-0 ps-2 lg:block">
+                <Breadcrumbs />
               </div>
             </div>
             <div className="lg:hidden">
@@ -77,6 +79,9 @@ export function AppShell() {
           </div>
         </header>
         <main className="flex flex-1 flex-col rounded-t-3xl border-t bg-background pb-[env(safe-area-inset-bottom)] lg:me-2 lg:rounded-t-2xl lg:border-x print:m-0 print:rounded-none print:border-0">
+          <div className="px-4 pt-3 lg:hidden print:hidden">
+            <Breadcrumbs />
+          </div>
           <Banners />
           <Outlet />
         </main>
