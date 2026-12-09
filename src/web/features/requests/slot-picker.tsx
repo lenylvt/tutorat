@@ -23,8 +23,8 @@ const timeFormat = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "Europe/Paris",
 });
 
-// Three weeks ahead at most: further out, neither side can say yet whether they will be free.
-const MAX_WEEKS = 3;
+// Four weeks ahead at most: further out, neither side can say yet whether they will be free.
+const MAX_WEEKS = 4;
 
 /**
  * Open slots one week at a time, by day, each a toggle showing its start time and how many tutors

@@ -5,8 +5,8 @@ import { eligibleTutors } from "../../lib/schedule/eligible-tutors";
 import type { SchoolCalendarData, Slot } from "../../lib/schedule/school-calendar";
 import { loadTutorAvailability } from "../../lib/schedule/tutor-availability";
 
-// This week and the next two: the slot picker shows them one week at a time.
-const SEARCH_WEEKS = 3;
+// This week and the next three: the slot picker shows them one week at a time.
+const SEARCH_WEEKS = 4;
 
 type SlotSearch = {
   chapterId: string;
@@ -21,7 +21,7 @@ export function earliestStart(minDelayHours: number) {
   return new Date(Date.now() + minDelayHours * 3_600_000);
 }
 
-/** Slots in this week and the next two where at least one tutor of the chapter is free, with who. */
+/** Slots in this week and the next three where at least one tutor of the chapter is free, with who. */
 export async function findOpenSlots(db: Db, calendar: SchoolCalendarData, search: SlotSearch) {
   const tutors = (await eligibleTutors(db, search.chapterId)).filter(
     (tutor) => tutor.id !== search.studentId,

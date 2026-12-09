@@ -38,8 +38,8 @@ export function SlotsField({ chapterId, tutorId, selected, onChange }: SlotsFiel
       <EmptyState
         description={
           tutorId === null
-            ? "Aucun tuteur n’est libre sur ce chapitre dans les trois semaines. Écrivez à l’équipe dans le chat support."
-            : "Ce tuteur n’est libre sur aucun créneau dans les trois semaines. Choisissez « N’importe quel tuteur »."
+            ? "Aucun tuteur n’est libre sur ce chapitre dans les quatre semaines. Écrivez à l’équipe dans le chat support."
+            : "Ce tuteur n’est libre sur aucun créneau dans les quatre semaines. Choisissez « N’importe quel tuteur »."
         }
         icon={CalendarXIcon}
         title="Pas de créneau libre"
