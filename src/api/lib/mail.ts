@@ -20,7 +20,12 @@ export async function sendMail(env: Env, mail: Mail) {
 
   const response = await fetch(RELOOP_SEND_URL, {
     method: "POST",
-    headers: { "x-api-key": env.RELOOP_API_KEY, "Content-Type": "application/json" },
+    // Reloop refuses a request without a User-Agent, and a Worker's fetch sends none.
+    headers: {
+      "x-api-key": env.RELOOP_API_KEY,
+      "Content-Type": "application/json",
+      "User-Agent": "tutorat",
+    },
     body: JSON.stringify({ from: `Tutorat <${env.MAIL_FROM}>`, ...mail }),
   });
 
