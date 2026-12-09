@@ -27,3 +27,8 @@ export const monlyceeAddressSchema = z
       .regex(/^[a-z0-9][a-z0-9._-]*$/u, "Lettres, chiffres, points et tirets seulement."),
   )
   .transform((identifiant) => `${identifiant}@${MONLYCEE_DOMAIN}`);
+
+/** What a person types for an address: "jeanne.baut@monlycee.net" becomes "jeanne.baut". */
+export function identifiantOf(address: string) {
+  return address.replace(new RegExp(`@${MONLYCEE_DOMAIN}$`, "u"), "");
+}

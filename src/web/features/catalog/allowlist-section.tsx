@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { identifiantOf, MONLYCEE_DOMAIN, monlyceeAddressSchema } from "@/shared/auth";
 import { useSession } from "@/web/features/session";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
@@ -16,26 +17,46 @@ const allowlistQuery = {
   queryFn: async () => call(api.api.team.school.allowlist.$get()),
 };
 
-function parseEmails(text: string) {
-  return [
+function parseIdentifiants(text: string) {
+  const tokens = [
     ...new Set(
       text
         .split(/[\s,;]+/u)
-        .map((line) => line.trim().toLowerCase())
-        .filter((line) => line !== ""),
+        .map((token) => token.trim().toLowerCase())
+        .filter((token) => token !== ""),
     ),
   ];
+
+  const addresses: Array<string> = [];
+  const invalid: Array<string> = [];
+
+  for (const token of tokens) {
+    const parsed = monlyceeAddressSchema.safeParse(token);
+
+    if (parsed.success) {
+      addresses.push(parsed.data);
+    } else {
+      invalid.push(token);
+    }
+  }
+
+  return { addresses: [...new Set(addresses)], invalid };
 }
 
 function AllowlistEditor({ initial, canEdit }: { initial: Array<string>; canEdit: boolean }) {
   const queryClient = useQueryClient();
-  const [text, setText] = useState(initial.join("\n"));
-  const emails = parseEmails(text);
+  const [text, setText] = useState(initial.map(identifiantOf).join("\n"));
+  const { addresses, invalid } = parseIdentifiants(text);
+  const hasInvalid = invalid.length > 0;
 
   const save = useMutation({
-    mutationFn: async () => call(api.api.team.school.allowlist.$put({ json: { emails } })),
+    mutationFn: async () =>
+      call(api.api.team.school.allowlist.$put({ json: { emails: addresses } })),
     onSuccess: (result) =>
-      toastSuccess("Liste enregistrée", `${result.count} adresse${result.count > 1 ? "s" : ""}.`),
+      toastSuccess(
+        "Liste enregistrée",
+        `${result.count} identifiant${result.count > 1 ? "s" : ""}.`,
+      ),
     onError: (error) => toastError(error, () => save.mutate()),
     onSettled: async () => queryClient.invalidateQueries({ queryKey: allowlistQuery.queryKey }),
   });
@@ -46,24 +67,33 @@ function AllowlistEditor({ initial, canEdit }: { initial: Array<string>; canEdit
       onSubmit={(event) => {
         event.preventDefault();
 
-        save.mutate();
+        if (!hasInvalid) {
+          save.mutate();
+        }
       }}
     >
       <Field>
-        <FieldLabel>Adresses e-mail autorisées</FieldLabel>
+        <FieldLabel>Identifiants {MONLYCEE_DOMAIN} autorisés</FieldLabel>
         <Textarea
           className="min-h-40 font-mono"
           disabled={!canEdit}
           onChange={(event) => setText(event.target.value)}
-          placeholder={"jeanne.martin@exemple.fr\npaul.durand@exemple.fr"}
+          placeholder={"jeanne.martin\npaul.durand"}
           value={text}
         />
         <FieldDescription className="tabular-nums">
-          {emails.length} adresse{emails.length > 1 ? "s" : ""}, une par ligne.
+          {addresses.length} identifiant{addresses.length > 1 ? "s" : ""}, un par ligne. Pas besoin
+          du @{MONLYCEE_DOMAIN}.
         </FieldDescription>
+        {hasInvalid && (
+          <p className="text-destructive-foreground text-sm" role="alert">
+            À corriger avant d’enregistrer : {invalid.slice(0, 5).join(", ")}
+            {invalid.length > 5 ? ` et ${invalid.length - 5} autres` : ""}.
+          </p>
+        )}
       </Field>
       {canEdit && (
-        <Button disabled={save.isPending} type="submit">
+        <Button disabled={save.isPending || hasInvalid} type="submit">
           {save.isPending ? "Enregistrement…" : "Enregistrer la liste"}
         </Button>
       )}
@@ -80,8 +110,8 @@ export function AllowlistSection({ canEdit }: { canEdit: boolean }) {
     <Section
       description={
         isRestricted
-          ? "L’accès est limité : seules ces adresses peuvent se connecter."
-          : "L’accès est ouvert à toute adresse. Activez la restriction dans Réglages pour utiliser cette liste."
+          ? "L’accès est limité : seuls ces identifiants peuvent se connecter."
+          : "L’accès est ouvert à tout compte. Activez la restriction dans Réglages pour utiliser cette liste."
       }
       title="Liste d’accès"
     >

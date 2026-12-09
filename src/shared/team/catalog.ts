@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { monlyceeAddressSchema } from "../auth";
 import { LEVELS, TRACKS } from "../db/column-values";
 
 export const subjectSchema = z.object({
@@ -29,7 +30,7 @@ export const classSchema = z.object({
 });
 
 export const allowlistSchema = z.object({
-  emails: z.array(z.string().trim().toLowerCase().pipe(z.email())).max(5000),
+  emails: z.array(monlyceeAddressSchema).max(5000),
 });
 
 export const chapterTutorSchema = z.object({ tutorId: z.string().min(1) });
