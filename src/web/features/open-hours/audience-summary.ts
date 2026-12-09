@@ -54,5 +54,8 @@ export function audienceSummary(audience: OpenHourAudience, school: SchoolNames)
     return [`${LEVEL_LABELS[level]} ${voies}`];
   });
 
-  return withChapters(parts.length === 0 ? "Aucun élève" : parts.join(", "));
+  const who = parts.length === 0 ? "Aucun élève" : parts.join(", ");
+  const isSingleClass = parts.length === 1 && chosenClasses.length === 1;
+
+  return withChapters(isSingleClass ? `${who} uniquement` : who);
 }
