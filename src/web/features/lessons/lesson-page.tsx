@@ -24,7 +24,7 @@ import { LessonAsks } from "./lesson-asks";
 import { lessonQuery } from "./lesson-queries";
 import type { LessonDetail } from "./lesson-queries";
 import { LateMenu } from "./late-menu";
-import { lessonWhen } from "./lesson-when";
+import { lessonWhen } from "@/web/lib/calendar/lesson-when";
 import { LessonNote } from "./content/lesson-note";
 import { PublishContent } from "./content/publish-content";
 import { ReportDialog } from "./report-dialog";

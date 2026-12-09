@@ -7,7 +7,7 @@ import { Badge } from "@/web/lib/ui/badge";
 
 import type { LessonCard } from "./lesson-queries";
 import { lessonPeople } from "./lesson-people";
-import { lessonWhen } from "./lesson-when";
+import { lessonWhen } from "@/web/lib/calendar/lesson-when";
 
 /** One lesson in a list: date and time, chapter, room and people; opens the lesson. */
 export function LessonRow({ lesson }: { lesson: LessonCard }) {

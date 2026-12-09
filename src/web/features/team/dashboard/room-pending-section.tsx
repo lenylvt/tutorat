@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
-import { lessonWhen } from "@/web/features/lessons";
+import { lessonWhen } from "@/web/lib/calendar/lesson-when";
 import { LessonLink } from "@/web/features/links";
 import { Section } from "@/web/lib/screen/section";
 import { Button } from "@/web/lib/ui/button";

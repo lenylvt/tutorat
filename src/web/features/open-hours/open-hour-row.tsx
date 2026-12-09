@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronRightIcon } from "@/web/lib/icons";
 
-import { lessonWhen } from "@/web/features/lessons";
+import { lessonWhen } from "@/web/lib/calendar/lesson-when";
 import { useSchool } from "@/web/features/session";
 import { formatCountOf } from "@/web/lib/format";
 import { Badge } from "@/web/lib/ui/badge";
