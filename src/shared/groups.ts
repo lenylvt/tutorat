@@ -20,3 +20,6 @@ export const groupSchema = z.object({
 export const groupResponseSchema = z.object({ isAccepted: z.boolean() });
 
 export const groupFilesSchema = z.object({ fileIds: z.array(z.string().min(1)).min(1).max(30) });
+
+/** The group whose tutor's busy periods are asked; none for a group being created. */
+export const groupBusyQuerySchema = z.object({ groupId: z.string().min(1).optional() });

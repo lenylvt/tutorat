@@ -1,23 +1,23 @@
-import { and, asc, eq, gte, inArray, isNull } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull } from "drizzle-orm";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 
 import { parisDate } from "../../../shared/calendar/paris-time";
 import {
-  chapters,
-  classes,
   conversations,
-  groupChapters,
   groupMembers,
-  groupSchedules,
   groups,
   lessonStudents,
   lessons,
   subjects,
   users,
 } from "../../../shared/db/schema";
-import { groupFilesSchema, groupResponseSchema, groupSchema } from "../../../shared/groups";
-import { isTeam } from "../../../shared/roles";
+import {
+  groupBusyQuerySchema,
+  groupFilesSchema,
+  groupResponseSchema,
+  groupSchema,
+} from "../../../shared/groups";
 import type { AppEnv } from "../../lib/app-env";
 import { audit } from "../../lib/audit";
 import { inBackground } from "../../lib/in-background";
@@ -30,11 +30,13 @@ import {
   createConversation,
   removeConversationMember,
 } from "../conversations/create-conversation";
-import { linkFiles, linkedFiles } from "../files/file-links";
-import { loadLessonCards } from "../lessons/lesson-cards";
+import { linkFiles } from "../files/file-links";
 import { generateGroupLessons } from "./generate-lessons";
 import { inviteStudents, loadEditableGroup, replaceGroupDetails } from "./group-editing";
 import { closeGroup, reopenGroup } from "./group-closing";
+import { loadGroupDetail } from "./load-group-detail";
+import { requireFreeSchedules } from "./require-free-schedules";
+import { tutorBusyLessons } from "./tutor-busy-lessons";
 
 export const groupRoutes = new Hono<AppEnv>()
   .get("/mine", async (c) => {
@@ -74,6 +76,17 @@ export const groupRoutes = new Hono<AppEnv>()
         })),
     );
   })
+  // The periods the group's tutor (or the viewer, for a new group) is already taken on, so the
+  // form offers only the free ones.
+  .get("/busy", validate("query", groupBusyQuerySchema), async (c) => {
+    const viewer = requireViewer(c);
+    const db = c.get("db");
+    const { groupId } = c.req.valid("query");
+
+    const group = groupId ? await loadEditableGroup(db, groupId, viewer) : null;
+
+    return c.json(await tutorBusyLessons(db, group?.tutorId ?? viewer.id, group?.id ?? null));
+  })
   .post("/", validate("json", groupSchema), async (c) => {
     const viewer = requireActive(c);
 
@@ -84,6 +97,8 @@ export const groupRoutes = new Hono<AppEnv>()
     await requireFeature(db, "groups");
 
     const input = c.req.valid("json");
+
+    await requireFreeSchedules(db, await loadSchoolCalendar(db), viewer.id, null, input.schedules);
 
     const [group] = await db
       .insert(groups)
@@ -125,6 +140,14 @@ export const groupRoutes = new Hono<AppEnv>()
     const group = await loadEditableGroup(db, c.req.param("id"), viewer);
 
     const input = c.req.valid("json");
+
+    await requireFreeSchedules(
+      db,
+      await loadSchoolCalendar(db),
+      group.tutorId,
+      group.id,
+      input.schedules,
+    );
 
     await db
       .update(groups)
@@ -279,71 +302,6 @@ export const groupRoutes = new Hono<AppEnv>()
   })
   .get("/:id", async (c) => {
     const viewer = requireViewer(c);
-    const db = c.get("db");
-    const id = c.req.param("id");
 
-    const [row] = await db
-      .select({ group: groups, subjectName: subjects.name, tutorName: users.name })
-      .from(groups)
-      .innerJoin(subjects, eq(subjects.id, groups.subjectId))
-      .innerJoin(users, eq(users.id, groups.tutorId))
-      .where(eq(groups.id, id));
-
-    const members = await db
-      .select({
-        id: users.id,
-        name: users.name,
-        classCode: classes.code,
-        status: groupMembers.status,
-      })
-      .from(groupMembers)
-      .innerJoin(users, eq(users.id, groupMembers.studentId))
-      .leftJoin(classes, eq(classes.id, users.classId))
-      .where(eq(groupMembers.groupId, id))
-      .orderBy(asc(users.name));
-
-    const canSee =
-      row &&
-      (row.group.tutorId === viewer.id ||
-        members.some((member) => member.id === viewer.id && member.status !== "declined") ||
-        isTeam(viewer.roles));
-
-    if (!row || !canSee) {
-      throw new HTTPException(404, { message: "Groupe introuvable." });
-    }
-
-    const lessonRows = await db
-      .select({ id: lessons.id })
-      .from(lessons)
-      .where(eq(lessons.groupId, id))
-      .orderBy(asc(lessons.date))
-      .limit(80);
-
-    const [conversation] = await db
-      .select({ id: conversations.id })
-      .from(conversations)
-      .where(eq(conversations.groupId, id));
-
-    return c.json({
-      ...row.group,
-      subjectName: row.subjectName,
-      tutorName: row.tutorName,
-      isMine: row.group.tutorId === viewer.id,
-      canEdit: row.group.tutorId === viewer.id || isTeam(viewer.roles),
-      myStatus: members.find((member) => member.id === viewer.id)?.status ?? null,
-      members,
-      chapters: await db
-        .select({ id: chapters.id, title: chapters.title })
-        .from(groupChapters)
-        .innerJoin(chapters, eq(chapters.id, groupChapters.chapterId))
-        .where(eq(groupChapters.groupId, id)),
-      schedules: await db.select().from(groupSchedules).where(eq(groupSchedules.groupId, id)),
-      lessons: await loadLessonCards(
-        db,
-        await loadSchoolCalendar(db),
-        lessonRows.map((lesson) => lesson.id),
-      ),
-      files: await linkedFiles(db, "group", [id]),
-      conversationId: conversation?.id ?? null,
-    });
+    return c.json(await loadGroupDetail(c.get("db"), c.req.param("id"), viewer));
   });

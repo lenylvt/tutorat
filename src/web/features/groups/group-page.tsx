@@ -34,7 +34,8 @@ import {
   useReopenGroup,
   useRespondToGroup,
 } from "./group-actions";
-import { GroupForm } from "./group-form";
+import { GroupForm } from "./form/group-form";
+import type { GroupStepSlug } from "./new-group-search";
 import { groupQuery } from "./group-queries";
 import type { GroupDetail } from "./group-queries";
 import { describeSchedule } from "./week-rule-labels";
@@ -131,6 +132,7 @@ function GroupContent({ group }: { group: GroupDetail }) {
   const school = useSchool();
   const viewer = useViewer();
   const [isEditing, setEditing] = useState(false);
+  const [editStep, setEditStep] = useState<GroupStepSlug | undefined>(undefined);
   const addFiles = useAddGroupFiles(group.id);
   const today = todayInParis();
   const upcoming = group.lessons.filter((lesson) => lesson.date >= today);
@@ -163,6 +165,8 @@ function GroupContent({ group }: { group: GroupDetail }) {
               .map((member) => member.id),
           }}
           initialStudents={group.members.filter((member) => member.status !== "declined")}
+          onStepChange={setEditStep}
+          step={editStep}
         />
       </Section>
     );

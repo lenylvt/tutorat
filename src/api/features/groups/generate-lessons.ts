@@ -2,7 +2,9 @@ import { and, eq, gte, isNull } from "drizzle-orm";
 
 import { addDays, dayOfWeek } from "../../../shared/calendar/iso-date";
 import { parisDate } from "../../../shared/calendar/paris-time";
+import { GROUP_HORIZON_DAYS } from "../../../shared/calendar/schedule-clash";
 import {
+  groupChapters,
   groupMembers,
   groupSchedules,
   groups,
@@ -14,8 +16,8 @@ import type { Db } from "../../lib/db";
 import { inList } from "../../lib/in-list";
 import { availableRooms } from "../../lib/schedule/room-availability";
 import { loadSchoolCalendar } from "../../lib/schedule/school-calendar";
+import { tutorBusyLessons } from "./tutor-busy-lessons";
 
-const HORIZON_DAYS = 28;
 // Seats per insert: each binds three parameters, and D1 refuses more than 100 in a statement.
 const SEAT_ROWS = 30;
 
@@ -28,7 +30,7 @@ export async function generateGroupLessons(db: Db, onlyGroupId?: string) {
   const calendar = await loadSchoolCalendar(db);
 
   const today = parisDate(new Date());
-  const until = addDays(today, HORIZON_DAYS);
+  const until = addDays(today, GROUP_HORIZON_DAYS);
 
   const activeGroups = await db
     .select()
@@ -56,6 +58,38 @@ export async function generateGroupLessons(db: Db, onlyGroupId?: string) {
       .select()
       .from(lessons)
       .where(and(eq(lessons.groupId, group.id), gte(lessons.date, today)));
+
+    // A single chapter names the group's lessons, as for an Open Hour; several stay on the group.
+    const groupChapterRows = await db
+      .select({ chapterId: groupChapters.chapterId })
+      .from(groupChapters)
+      .where(eq(groupChapters.groupId, group.id));
+
+    const chapterId =
+      groupChapterRows.length === 1 ? (groupChapterRows[0]?.chapterId ?? null) : null;
+
+    // After an edit, the lessons not yet held follow the group's subject and chapter.
+    const outdated = existing.filter(
+      (lesson) =>
+        lesson.status === "scheduled" &&
+        (lesson.subjectId !== group.subjectId || lesson.chapterId !== chapterId),
+    );
+
+    if (outdated.length > 0) {
+      await db
+        .update(lessons)
+        .set({ subjectId: group.subjectId, chapterId })
+        .where(
+          inList(
+            lessons.id,
+            outdated.map((lesson) => lesson.id),
+          ),
+        );
+    }
+
+    // A period the tutor took for another lesson since the group was set up is skipped, never
+    // double booked.
+    const busy = await tutorBusyLessons(db, group.tutorId, group.id);
 
     // This runs every 15 minutes: only members not yet seated are inserted.
     const seated = new Set(
@@ -91,6 +125,17 @@ export async function generateGroupLessons(db: Db, onlyGroupId?: string) {
           (row) => row.date === date && row.periodNumber === schedule.periodNumber,
         );
 
+        const isTutorBusy = busy.some(
+          (other) =>
+            other.date === date &&
+            other.periodNumber <= schedule.periodNumber &&
+            schedule.periodNumber < other.periodNumber + other.periodCount,
+        );
+
+        if (!lesson && isTutorBusy) {
+          continue;
+        }
+
         if (!lesson) {
           const free = schedule.roomId
             ? (
@@ -107,6 +152,7 @@ export async function generateGroupLessons(db: Db, onlyGroupId?: string) {
             .values({
               tutorId: group.tutorId,
               subjectId: group.subjectId,
+              chapterId,
               date,
               periodNumber: schedule.periodNumber,
               roomId: free?.id ?? defaultRoom?.id ?? null,

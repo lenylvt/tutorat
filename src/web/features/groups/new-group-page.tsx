@@ -1,14 +1,17 @@
 import { Page } from "@/web/lib/screen/page";
-import { Section } from "@/web/lib/screen/section";
 
-import { GroupForm } from "./group-form";
+import { GroupForm } from "./form/group-form";
+import type { GroupStepSlug } from "./new-group-search";
 
-export function NewGroupPage() {
+type NewGroupPageProps = {
+  step: GroupStepSlug | undefined;
+  onStepChange: (step: GroupStepSlug) => void;
+};
+
+export function NewGroupPage({ step, onStepChange }: NewGroupPageProps) {
   return (
     <Page title="Créer un groupe">
-      <Section title="Groupe">
-        <GroupForm />
-      </Section>
+      <GroupForm onStepChange={onStepChange} step={step} />
     </Page>
   );
 }
