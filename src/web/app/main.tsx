@@ -11,8 +11,11 @@ import { listenForOpenLink } from "../features/push/listen-for-open-link";
 import { RouteError } from "../features/shell/route-error";
 import { applySystemTheme } from "../lib/theme";
 import { registerServiceWorker } from "./register-service-worker";
+import { reloadOnStaleBuild } from "./reload-on-stale-build";
 import { ToastProvider } from "../lib/ui/toast";
 import { routeTree } from "../route-tree.gen";
+
+reloadOnStaleBuild();
 
 applySystemTheme();
 
