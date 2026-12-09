@@ -77,10 +77,7 @@ export function TeamLessonsPanel({
     ) ?? [];
 
   return (
-    <Panel
-      actions={<DayNavigator onChange={onDateChange} today={today} value={day} />}
-      heading={lessons.data ? formatCountOf(shown.length, "séance") : undefined}
-    >
+    <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-2">
         <PlanLessonDialog />
         <ActForPickerDialog
@@ -98,32 +95,37 @@ export function TeamLessonsPanel({
           value={status ?? "all"}
         />
       </div>
-      {lessons.isPending && <LoadingRows count={6} />}
-      {lessons.isError && (
-        <ErrorState error={lessons.error} onRetry={() => void lessons.refetch()} />
-      )}
-      {lessons.data && shown.length === 0 && (
-        <Section isFlush title="Aucune séance">
-          <p className="px-4 py-3 text-muted-foreground">
-            {lessons.data.length === 0
-              ? "Rien de prévu ce jour-là. Changez de jour, ou prévoyez une séance."
-              : "Aucune séance ne correspond à la recherche."}
-          </p>
-        </Section>
-      )}
-      {shown.length > 0 && (
-        <div className="flex flex-col gap-4">
-          {byStartTime(shown).map(([time, atThatTime]) => (
-            <Section isFlush key={time} title={time}>
-              <div className="divide-y">
-                {atThatTime.map((lesson) => (
-                  <LessonRow key={lesson.id} lesson={lesson} />
-                ))}
-              </div>
-            </Section>
-          ))}
-        </div>
-      )}
-    </Panel>
+      <Panel
+        actions={<DayNavigator onChange={onDateChange} today={today} value={day} />}
+        heading={lessons.data ? formatCountOf(shown.length, "séance") : undefined}
+      >
+        {lessons.isPending && <LoadingRows count={6} />}
+        {lessons.isError && (
+          <ErrorState error={lessons.error} onRetry={() => void lessons.refetch()} />
+        )}
+        {lessons.data && shown.length === 0 && (
+          <Section isFlush title="Aucune séance">
+            <p className="px-4 py-3 text-muted-foreground">
+              {lessons.data.length === 0
+                ? "Rien de prévu ce jour-là. Changez de jour, ou prévoyez une séance."
+                : "Aucune séance ne correspond à la recherche."}
+            </p>
+          </Section>
+        )}
+        {shown.length > 0 && (
+          <div className="flex flex-col gap-4">
+            {byStartTime(shown).map(([time, atThatTime]) => (
+              <Section isFlush key={time} title={time}>
+                <div className="divide-y">
+                  {atThatTime.map((lesson) => (
+                    <LessonRow key={lesson.id} lesson={lesson} />
+                  ))}
+                </div>
+              </Section>
+            ))}
+          </div>
+        )}
+      </Panel>
+    </div>
   );
 }
