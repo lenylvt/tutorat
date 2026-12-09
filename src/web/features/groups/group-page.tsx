@@ -49,7 +49,7 @@ function Invitation({ group }: { group: GroupDetail }) {
       description={`${group.tutorName} vous invite à rejoindre ce groupe.`}
       title="Invitation"
     >
-      <div className="flex gap-2">
+      <div className="flex gap-2 max-sm:*:flex-1">
         <Button onClick={() => respond.mutate(true)}>Rejoindre le groupe</Button>
         <Button onClick={() => respond.mutate(false)} variant="ghost">
           Refuser

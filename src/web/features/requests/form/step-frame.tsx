@@ -132,7 +132,7 @@ export function StepFrame({
               Retour
             </Button>
           )}
-          <div className="ms-auto">{next}</div>
+          <div className="ms-auto max-sm:flex-1 max-sm:*:w-full">{next}</div>
         </CardFrameFooter>
       </CardFrame>
       <nav aria-label="Étapes" className="hidden lg:block">

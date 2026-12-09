@@ -66,7 +66,7 @@ export function ChatRequestsSection() {
               <p className="truncate text-muted-foreground text-sm">« {request.message} »</p>
             )}
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 max-sm:w-full max-sm:*:flex-1">
             <Button onClick={() => respond.mutate({ id: request.id, isAccepted: true })} size="sm">
               Accepter
             </Button>

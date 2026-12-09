@@ -35,7 +35,7 @@ function AvailabilityEditor({ file, onDone }: { file: PersonFile; onDone: () => 
   return (
     <div className="flex flex-col gap-4">
       <AvailabilityGrid onChange={setSlots} slots={slots} />
-      <div className="flex gap-2">
+      <div className="flex gap-2 max-sm:*:flex-1">
         <Button
           onClick={() => {
             save.mutate(slots);
@@ -63,7 +63,7 @@ function ChaptersEditor({ file, onDone }: { file: PersonFile; onDone: () => void
   return (
     <div className="flex flex-col gap-4 p-4">
       <ChapterPicker onChange={setSelected} selected={selected} tutorLevel={file.person.level} />
-      <div className="flex gap-2">
+      <div className="flex gap-2 max-sm:*:flex-1">
         <Button
           onClick={() => {
             save.mutate([...selected]);

@@ -29,7 +29,7 @@ export function Segmented<Value extends string>({
     <div className={cn("min-w-0", className)} ref={containerRef}>
       {isFitting ? (
         <SegmentedControl
-          className="w-max"
+          className="w-max max-sm:w-full max-sm:*:flex-1"
           ref={contentRef}
           render={
             <RadioGroupPrimitive

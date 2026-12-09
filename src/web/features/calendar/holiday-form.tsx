@@ -59,7 +59,7 @@ export function HolidayForm({ initial, submitLabel, onSave, onCancel }: HolidayF
           type="date"
           value={draft.endsOn}
         />
-        <div className="flex gap-2">
+        <div className="flex gap-2 max-sm:*:flex-1">
           {onCancel && (
             <Button onClick={onCancel} variant="ghost">
               Annuler

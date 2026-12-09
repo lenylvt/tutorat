@@ -42,7 +42,7 @@ export function QuestionCard({ question }: { question: InboxQuestion }) {
             ))}
           </div>
         )}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 max-sm:*:flex-1">
           <Button disabled={answer.isPending} onClick={() => answer.mutate(question.id)}>
             <MessageCircleIcon aria-hidden="true" />
             Répondre par chat

@@ -123,7 +123,7 @@ export function BellScheduleSection({
           </p>
         )}
         {canEdit && (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 max-sm:*:flex-1">
             <Button
               onClick={() => {
                 const last = rows.at(-1);

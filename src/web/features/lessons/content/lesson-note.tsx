@@ -86,7 +86,7 @@ export function LessonNote({ lessonId, note, canEdit }: LessonNoteProps) {
           value={draft}
         />
         {error && <p className="text-destructive-foreground text-sm">{error}</p>}
-        <div className="flex gap-2">
+        <div className="flex gap-2 max-sm:*:flex-1">
           <Button disabled={save.isPending} size="sm" type="submit">
             {save.isPending && <Spinner aria-hidden="true" />}
             Enregistrer la note

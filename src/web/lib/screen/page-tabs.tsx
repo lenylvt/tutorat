@@ -31,8 +31,9 @@ export function PageTabs<T extends string>({ tabs, value, onChange }: PageTabsPr
     <div className="min-w-0" ref={containerRef}>
       {isFitting ? (
         // The strip and its hint are measured together, so the hint never pushes past the edge.
-        <div className="flex w-max items-center gap-1" ref={contentRef}>
+        <div className="flex w-max items-center gap-1 max-sm:w-full" ref={contentRef}>
           <Tabs
+            className="max-sm:min-w-0 max-sm:flex-1"
             onValueChange={(next) => {
               const tab = tabs.find((candidate) => candidate.value === next);
 
@@ -42,7 +43,7 @@ export function PageTabs<T extends string>({ tabs, value, onChange }: PageTabsPr
             }}
             value={value}
           >
-            <TabsList>
+            <TabsList className="max-sm:w-full">
               {tabs.map((tab) => (
                 <TabsTab key={tab.value} value={tab.value}>
                   {tab.label}
