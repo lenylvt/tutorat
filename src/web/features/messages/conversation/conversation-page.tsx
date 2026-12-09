@@ -4,6 +4,7 @@ import { ArrowDownIcon } from "@/web/lib/icons";
 import { useViewer } from "@/web/features/session";
 import { formatCountOf } from "@/web/lib/format";
 import { useDocumentTitle } from "@/web/lib/hooks/use-document-title";
+import { usePublishPageTitle } from "@/web/lib/screen/page-title-store";
 import { ErrorState, LoadingRows } from "@/web/lib/screen/status-views";
 import { Button } from "@/web/lib/ui/button";
 
@@ -13,6 +14,7 @@ import { conversationQuery } from "../message-queries";
 import type { Conversation } from "../message-queries";
 import { MessageThread } from "./message-thread";
 import { useDeleteMessage } from "./use-delete-message";
+import { useLeaveConversation } from "./use-leave-conversation";
 import { usePendingMessages } from "./use-pending-messages";
 import { useReactToMessage } from "./use-react-to-message";
 import { useLiveConversation } from "./use-live-conversation";
@@ -38,11 +40,13 @@ function ConversationBody({
   const live = useLiveConversation(conversationId);
   const typing = typingLabel(live.typingNames);
   const search = useThreadSearch(messages);
+  const leave = useLeaveConversation(conversationId);
 
   return (
     <>
       <ConversationHeader
         conversation={conversation}
+        onLeave={conversation.canLeave ? () => leave.mutate() : undefined}
         onSearch={search.isOpen ? undefined : search.open}
       />
       {search.isOpen && <ThreadSearchBar search={search} />}
@@ -106,7 +110,11 @@ function ConversationBody({
 export function ConversationPage({ conversationId }: { conversationId: string }) {
   const conversation = useQuery(conversationQuery(conversationId));
 
-  useDocumentTitle(conversation.data?.title ?? "Conversation");
+  const title = conversation.data?.title ?? "Conversation";
+
+  useDocumentTitle(title);
+
+  usePublishPageTitle(title);
 
   return (
     <div className="flex flex-1 flex-col">

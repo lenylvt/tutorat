@@ -221,6 +221,12 @@ const ROUTES: ReadonlyArray<ActForRoute> = [
     link: "/messages",
   },
   {
+    method: "DELETE",
+    path: "/api/conversations/:id/membership",
+    summary: "retiré une conversation de vos messages",
+    link: "/messages",
+  },
+  {
     method: "PUT",
     path: "/api/conversations/:id/messages/:id/reactions/:id",
     summary: null,

@@ -1,6 +1,13 @@
-import { Link } from "@tanstack/react-router";
-import { ArrowLeftIcon, CalendarIcon, SearchIcon, UsersRoundIcon } from "@/web/lib/icons";
+import { Link, useRouter } from "@tanstack/react-router";
+import {
+  ArrowLeftIcon,
+  CalendarIcon,
+  LogOutIcon,
+  SearchIcon,
+  UsersRoundIcon,
+} from "@/web/lib/icons";
 
+import { useBackHref } from "@/web/lib/screen/use-back-href";
 import { Button } from "@/web/lib/ui/button";
 
 import { ConversationIcon } from "../conversation-icon";
@@ -10,18 +17,25 @@ type ConversationHeaderProps = {
   conversation: Conversation;
   /** Opens the find bar; absent while it is open. */
   onSearch?: () => void;
+  /** Leaves a lesson or group chat; absent where the viewer cannot leave. */
+  onLeave?: () => void;
 };
 
-/** Back to the list, who is in the conversation, and the lesson or group it belongs to. */
-export function ConversationHeader({ conversation, onSearch }: ConversationHeaderProps) {
+/**
+ * Back to where the chat was opened from (the messages, or a team page), who is in it, and the
+ * lesson or group it belongs to.
+ */
+export function ConversationHeader({ conversation, onSearch, onLeave }: ConversationHeaderProps) {
+  const router = useRouter();
+  const backHref = useBackHref("/messages");
   const people = conversation.members.map((member) => member.name).join(", ");
 
   return (
     <header className="flex items-center gap-2 border-b px-2 py-2 lg:px-6">
       <Button
-        aria-label="Retour aux messages"
+        aria-label="Retour"
         className="rounded-full"
-        render={<Link to="/messages" />}
+        onClick={() => void router.navigate({ href: backHref })}
         size="icon"
         variant="ghost"
       >
@@ -65,6 +79,18 @@ export function ConversationHeader({ conversation, onSearch }: ConversationHeade
           variant="ghost"
         >
           <UsersRoundIcon aria-hidden="true" />
+        </Button>
+      )}
+      {onLeave && (
+        <Button
+          aria-label="Quitter la conversation"
+          className="rounded-full"
+          onClick={onLeave}
+          size="icon"
+          title="Quitter la conversation"
+          variant="ghost"
+        >
+          <LogOutIcon aria-hidden="true" />
         </Button>
       )}
     </header>

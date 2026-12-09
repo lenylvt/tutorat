@@ -12,8 +12,13 @@ import { EmptyState, ErrorState, LoadingRows } from "@/web/lib/screen/status-vie
 import { ChatRequestsSection } from "./chat-requests-section";
 import { ConversationRow } from "./conversation-row";
 import { conversationsQuery } from "./message-queries";
+import type { ConversationSummary } from "./message-queries";
 import { NewConversationDialog } from "./new-conversation-dialog";
 import { SupportRow } from "./support-row";
+
+function isOwnSupport(conversation: ConversationSummary, viewerId: string) {
+  return conversation.type === "support" && conversation.ownerId === viewerId;
+}
 
 /** Every conversation, newest first, with the chat requests waiting on top. */
 export function MessagesPage() {
@@ -23,9 +28,10 @@ export function MessagesPage() {
   const [text, setText] = useState("");
   const all = conversations.data ?? [];
 
-  const shown = all.filter((conversation) =>
-    matchesText(text, conversation.title, conversation.lastMessage ?? ""),
-  );
+  // The thread with the team stays on top, however old its last message.
+  const shown = all
+    .filter((conversation) => matchesText(text, conversation.title, conversation.lastMessage ?? ""))
+    .toSorted((a, b) => Number(isOwnSupport(b, viewer.id)) - Number(isOwnSupport(a, viewer.id)));
 
   const hasSupport = all.some((conversation) => conversation.type === "support");
 

@@ -17,7 +17,8 @@ import { linkedFiles } from "../files/file-links";
 import { loadConversationAccess } from "./conversation-access";
 import { summarizeConversations } from "./conversation-summaries";
 import { WRITER_HEADER } from "./conversation-room";
-import { createConversation } from "./create-conversation";
+import { createConversation, removeConversationMember } from "./create-conversation";
+import { isLeavable } from "./conversation-entitlement";
 import { findOrCreateDirect, haveMet } from "./direct-conversations";
 import { postMessage } from "./post-message";
 import { recentConversationIds } from "./recent-conversation-ids";
@@ -166,6 +167,7 @@ export const conversationRoutes = new Hono<AppEnv>()
     return c.json({
       ...summary,
       canWrite: access.canWrite,
+      canLeave: access.isMember && isLeavable(access.conversation),
       canDelete: isTeam(viewer.roles),
       readUpTo,
       seenUpTo: other?.lastReadAt ?? null,
@@ -201,6 +203,30 @@ export const conversationRoutes = new Hono<AppEnv>()
     inBackground(c, result.afterResponse());
 
     return c.json(result.message, 201);
+  })
+  // Leaving a lesson or group chat takes it out of the list and stops its notifications.
+  .delete("/:id/membership", async (c) => {
+    const viewer = requireViewer(c);
+    const db = c.get("db");
+
+    const [conversation] = await db
+      .select()
+      .from(conversations)
+      .where(eq(conversations.id, c.req.param("id")));
+
+    if (!conversation) {
+      throw new HTTPException(404, { message: "Conversation introuvable." });
+    }
+
+    if (!isLeavable(conversation)) {
+      throw new HTTPException(400, {
+        message: "Seuls les chats de séance et de groupe peuvent être quittés.",
+      });
+    }
+
+    await removeConversationMember(db, conversation.id, viewer.id);
+
+    return c.body(null, 204);
   })
   .delete("/:id/messages/:messageId", async (c) => {
     const viewer = requireViewer(c);

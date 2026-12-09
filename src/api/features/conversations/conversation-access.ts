@@ -5,9 +5,11 @@ import { conversationMembers, conversations } from "../../../shared/db/schema";
 import { isTeam } from "../../../shared/roles";
 import type { Db } from "../../lib/db";
 import type { Viewer } from "../../lib/viewer";
+import { addConversationMembers } from "./create-conversation";
+import { isEntitledTo, isLeavable } from "./conversation-entitlement";
 
 /**
- * Members read and write. The team reads and writes in every conversation (people are told at
+ * Members read and write; one who left a lesson or group chat rejoins it here. The team reads and writes in every conversation (people are told at
  * their first visit); outside its own threads each message is signed as the team's, with the name.
  */
 export async function loadConversationAccess(db: Db, viewer: Viewer, conversationId: string) {
@@ -16,7 +18,7 @@ export async function loadConversationAccess(db: Db, viewer: Viewer, conversatio
     .from(conversations)
     .where(eq(conversations.id, conversationId));
 
-  const [membership] = await db
+  let [membership] = await db
     .select()
     .from(conversationMembers)
     .where(
@@ -25,6 +27,19 @@ export async function loadConversationAccess(db: Db, viewer: Viewer, conversatio
         eq(conversationMembers.userId, viewer.id),
       ),
     );
+
+  // Someone who left a lesson or group chat comes back by opening it from the lesson or group.
+  if (
+    conversation &&
+    !membership &&
+    conversation.archivedAt === null &&
+    isLeavable(conversation) &&
+    (await isEntitledTo(db, viewer.id, conversation))
+  ) {
+    await addConversationMembers(db, conversation.id, [viewer.id]);
+
+    membership = { conversationId: conversation.id, userId: viewer.id, lastReadAt: null };
+  }
 
   const isTeamViewer = isTeam(viewer.roles);
 
