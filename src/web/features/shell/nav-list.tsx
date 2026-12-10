@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
 import { useSession, useViewer } from "@/web/features/session";
-import { cn } from "@/web/lib/cn";
 import { useNavTrail } from "@/web/lib/screen/nav-trail-store";
 import { ChevronDownIcon } from "@/web/lib/icons";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@/web/lib/ui/collapsible";
@@ -9,20 +8,14 @@ import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@/web/lib/ui/
 import { useCollapsedGroups } from "./nav-collapsed-groups";
 import { navGroups } from "./nav-items";
 
-type NavListProps = {
-  onNavigate?: () => void;
-  /** "compact" is the PC sidebar; "touch" keeps 44px rows for the phone sheet. */
-  density?: "compact" | "touch";
-};
-
-export function NavList({ onNavigate, density = "compact" }: NavListProps) {
+/** The PC sidebar's list; phones use `MobileMenu`. */
+export function NavList() {
   const viewer = useViewer();
   const { features } = useSession();
   // The entry the screen was opened from stays lit: a conversation opened from "Échanges" is not
   // a page of "Messages".
   const activeEntry = useNavTrail()?.entryTo ?? null;
   const { collapsed, toggle } = useCollapsedGroups();
-  const isCompact = density === "compact";
 
   return (
     <nav aria-label="Navigation" className="flex flex-col gap-3">
@@ -38,12 +31,8 @@ export function NavList({ onNavigate, density = "compact" }: NavListProps) {
                 // The router lights a link on its own sub-paths; exact, so only the trail decides.
                 activeOptions={{ exact: true, includeSearch: false }}
                 data-current={String(item.to) === activeEntry}
-                className={cn(
-                  "group/nav flex items-center gap-2.5 rounded-md px-2.5 text-sm text-muted-foreground outline-none transition-colors hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[current=true]:bg-selected data-[current=true]:font-medium data-[current=true]:text-foreground",
-                  isCompact ? "h-8" : "min-h-11",
-                )}
+                className="group/nav flex h-8 items-center gap-2.5 rounded-md px-2.5 text-sm text-muted-foreground outline-none transition-colors hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[current=true]:bg-selected data-[current=true]:font-medium data-[current=true]:text-foreground"
                 key={item.to}
-                onClick={onNavigate}
                 to={item.to}
               >
                 <item.icon
@@ -72,12 +61,7 @@ export function NavList({ onNavigate, density = "compact" }: NavListProps) {
             }}
             open={isOpen}
           >
-            <CollapsibleTrigger
-              className={cn(
-                "group/label flex w-full items-center gap-1 rounded-md px-2.5 text-muted-foreground text-xs outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-                isCompact ? "h-7" : "h-9",
-              )}
-            >
+            <CollapsibleTrigger className="group/label flex h-7 w-full items-center gap-1 rounded-md px-2.5 text-muted-foreground text-xs outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
               {label}
               <ChevronDownIcon
                 aria-hidden="true"

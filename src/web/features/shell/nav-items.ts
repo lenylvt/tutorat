@@ -41,7 +41,7 @@ export type NavGroup = {
   items: Array<NavItem>;
 };
 
-/** Every destination, grouped by role: the same list in the bottom sheet and the PC sidebar. */
+/** Every destination, grouped by role: the same list in the phone menu and the PC sidebar. */
 export function navGroups(roles: ReadonlyArray<Role>, features: Features) {
   const groups: Array<NavGroup> = [
     {

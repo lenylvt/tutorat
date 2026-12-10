@@ -10,7 +10,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/web/lib/ui/alert";
 
 import { ChromeColor } from "./chrome-color";
 import { Breadcrumbs } from "./breadcrumbs";
-import { NavDrawer } from "./nav-drawer";
+import { MobileMenu } from "./mobile-menu";
 import { NavList } from "./nav-list";
 import { NotificationsDrawer } from "./notifications-drawer";
 import { ProfileMenu } from "./profile-menu";
@@ -46,7 +46,7 @@ function Banners() {
 
 /**
  * Grey frame with a small flat header reaching into the status bar, the page in a white card with
- * rounded top corners. Phones navigate from the round button at the bottom; PCs from a fixed sidebar.
+ * rounded top corners. Phones navigate from the menu pill at the bottom; PCs from a fixed sidebar.
  */
 export function AppShell() {
   useLiveUpdates();
@@ -100,7 +100,7 @@ export function AppShell() {
       </div>
       {/* Its button is fixed, so the wrapper hides it on paper without moving anything on screen. */}
       <div className="print:hidden">
-        <NavDrawer />
+        <MobileMenu />
       </div>
     </div>
   );
