@@ -148,7 +148,7 @@ export function MobileMenu() {
         </motion.span>
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/32 transition-opacity duration-200 data-starting-style:opacity-0 lg:hidden" />
+        <Dialog.Backdrop className="fixed inset-0 z-50 transition-opacity duration-200 data-starting-style:opacity-0 lg:hidden" />
         <Dialog.Popup className={`${BOTTOM_CLASS} inset-x-3 z-50 max-w-sm outline-none lg:hidden`}>
           <motion.span
             className={`${SURFACE_CLASS} absolute inset-0`}
