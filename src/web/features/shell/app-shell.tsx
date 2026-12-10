@@ -12,7 +12,7 @@ import { ChromeColor } from "./chrome-color";
 import { Breadcrumbs } from "./breadcrumbs";
 import { MobileMenu } from "./mobile-menu";
 import { NavList } from "./nav-list";
-import { NotificationsDrawer } from "./notifications-drawer";
+import { NotificationsDialog } from "./notifications-dialog";
 import { ProfileMenu } from "./profile-menu";
 import { useNavTrailSync } from "./use-nav-trail-sync";
 import { usePreloadNavPages } from "./use-preload-nav-pages";
@@ -65,7 +65,7 @@ export function AppShell() {
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-2 px-2 pt-3 pb-3 lg:flex print:hidden">
         <div className="flex items-center gap-1">
           <ProfileMenu variant="sidebar" />
-          <NotificationsDrawer />
+          <NotificationsDialog />
         </div>
         <div className="-me-1 min-h-0 flex-1 overflow-y-auto pe-1 pt-1">
           <NavList />
@@ -84,7 +84,7 @@ export function AppShell() {
               </div>
             </div>
             <div className="lg:hidden">
-              <NotificationsDrawer />
+              <NotificationsDialog />
             </div>
           </div>
         </header>

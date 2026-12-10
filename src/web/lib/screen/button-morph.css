@@ -1,0 +1,49 @@
+/*
+ * A popup holding <ButtonMorph /> is only a transparent holder: the morph draws its body. Unlayered
+ * on purpose, so it wins over the popup's own utility classes.
+ */
+:has(> [data-morph-surface]) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  /* This fade keeps the popup mounted while the body folds back: Base UI waits for it. */
+  transition:
+    scale 300ms ease-in,
+    opacity 300ms ease-in;
+
+  &::before {
+    display: none;
+  }
+
+  &[data-ending-style] {
+    opacity: 0;
+  }
+
+  /* Forms wrap their parts in a `contents` element, which cannot fade itself. */
+  > :not([data-morph-surface], .contents),
+  > .contents > * {
+    transition:
+      opacity 250ms ease 100ms,
+      filter 250ms ease 100ms;
+  }
+
+  &[data-starting-style] > :not([data-morph-surface], .contents),
+  &[data-starting-style] > .contents > * {
+    opacity: 0;
+    filter: blur(4px);
+  }
+
+  &[data-ending-style] > :not([data-morph-surface], .contents),
+  &[data-ending-style] > .contents > * {
+    opacity: 0;
+    filter: blur(4px);
+    transition-duration: 100ms;
+    transition-delay: 0s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :has(> [data-morph-surface])[data-starting-style] {
+    opacity: 0;
+  }
+}

@@ -5,11 +5,6 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/web/lib/ui/input
 
 import type { ThreadSearch } from "./use-thread-search";
 
-// The bar opens from a tap on the search button: the field is where the reader types next.
-function focusField(input: HTMLInputElement | null) {
-  input?.focus();
-}
-
 /** The find bar over the thread: Enter goes to the older result, Shift+Enter the newer one. */
 export function ThreadSearchBar({ search }: { search: ThreadSearch }) {
   const hasQuery = search.query.trim() !== "";
@@ -41,7 +36,6 @@ export function ThreadSearchBar({ search }: { search: ThreadSearch }) {
             }
           }}
           placeholder="Rechercher dans la conversation"
-          ref={focusField}
           type="search"
           value={search.query}
         />

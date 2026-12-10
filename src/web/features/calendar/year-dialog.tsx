@@ -82,7 +82,6 @@ export function YearDialog({
             <Field>
               <FieldLabel>Nom</FieldLabel>
               <Input
-                autoFocus
                 maxLength={20}
                 onChange={(event) => setDraft({ ...draft, label: event.target.value })}
                 placeholder="2026-2027"

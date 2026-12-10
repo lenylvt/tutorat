@@ -8,17 +8,17 @@ import { formatAgo, formatCount } from "@/web/lib/format";
 import { ErrorState, EmptyState, LoadingRows } from "@/web/lib/screen/status-views";
 import { Button } from "@/web/lib/ui/button";
 import {
-  Drawer,
-  DrawerHeader,
-  DrawerPanel,
-  DrawerPopup,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/web/lib/ui/drawer";
+  Dialog,
+  DialogHeader,
+  DialogPanel,
+  DialogPopup,
+  DialogTitle,
+  DialogTrigger,
+} from "@/web/lib/ui/dialog";
 
 import { notificationsQuery, useMarkNotificationsRead } from "./notifications-query";
 
-export function NotificationsDrawer() {
+export function NotificationsDialog() {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const notifications = useQuery(notificationsQuery);
@@ -44,7 +44,7 @@ export function NotificationsDrawer() {
     unreadCount > 0 ? `Notifications, ${formatCount(unreadCount)} non lues` : "Notifications";
 
   return (
-    <Drawer
+    <Dialog
       onOpenChange={(open) => {
         setIsOpen(open);
 
@@ -54,7 +54,7 @@ export function NotificationsDrawer() {
       }}
       open={isOpen}
     >
-      <DrawerTrigger
+      <DialogTrigger
         render={<Button aria-label={label} className="relative" size="icon" variant="ghost" />}
       >
         <BellIcon aria-hidden="true" />
@@ -64,12 +64,12 @@ export function NotificationsDrawer() {
             className="absolute end-1.5 top-1.5 size-2 rounded-full bg-destructive ring-2 ring-muted-solid"
           />
         )}
-      </DrawerTrigger>
-      <DrawerPopup>
-        <DrawerHeader>
-          <DrawerTitle>Notifications</DrawerTitle>
-        </DrawerHeader>
-        <DrawerPanel className="pb-[max(--spacing(4),env(safe-area-inset-bottom))]">
+      </DialogTrigger>
+      <DialogPopup>
+        <DialogHeader>
+          <DialogTitle>Notifications</DialogTitle>
+        </DialogHeader>
+        <DialogPanel>
           {notifications.isPending && <LoadingRows />}
           {notifications.isError && (
             <ErrorState error={notifications.error} onRetry={() => void notifications.refetch()} />
@@ -109,8 +109,8 @@ export function NotificationsDrawer() {
               </li>
             ))}
           </ul>
-        </DrawerPanel>
-      </DrawerPopup>
-    </Drawer>
+        </DialogPanel>
+      </DialogPopup>
+    </Dialog>
   );
 }

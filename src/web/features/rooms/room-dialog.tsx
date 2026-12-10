@@ -92,7 +92,6 @@ export function RoomDialog({
               <Field>
                 <FieldLabel>Nom</FieldLabel>
                 <Input
-                  autoFocus
                   maxLength={60}
                   onChange={(event) => setDraft({ ...draft, name: event.target.value })}
                   placeholder="Salle d’étude"

@@ -82,7 +82,6 @@ export function ChapterDialog({
             <Field invalid={error !== null}>
               <FieldLabel>Titre</FieldLabel>
               <Input
-                autoFocus
                 maxLength={160}
                 onChange={(event) => setDraft({ ...draft, title: event.target.value })}
                 placeholder="Second degré"

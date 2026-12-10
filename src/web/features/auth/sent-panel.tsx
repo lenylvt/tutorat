@@ -100,7 +100,7 @@ export function SentPanel({ email, devLink, devCode, onChangeEmail, onSignedIn }
             size="lg"
             value={code}
           >
-            <OTPFieldInput aria-invalid={codeError !== null} autoFocus />
+            <OTPFieldInput aria-invalid={codeError !== null} />
             <OTPFieldInput aria-invalid={codeError !== null} aria-label="Chiffre 2 sur 6" />
             <OTPFieldInput aria-invalid={codeError !== null} aria-label="Chiffre 3 sur 6" />
             <OTPFieldSeparator />

@@ -4,8 +4,10 @@ Peer tutoring for one French lycée. The full product spec is `PLAN.md` (roles, 
 
 ## UI decisions (override the global web UI rules)
 
+- Every dialog grows out of the button that opened it (`<ButtonMorph />` from `lib/screen/button-morph.tsx`, already in `ui/dialog.tsx` and `ui/alert-dialog.tsx`); use those, not a drawer or sheet.
+- Nothing focuses a field by itself (no `autoFocus`): the keyboard only opens on a tap.
 - coss ui only: components from `src/web/lib/ui/`, Lucide icons, Inter + Geist Mono. No Hugeicons, no shadcn re-adds.
-- App frame: grey frame, small flat grey header (name, class in grey as the menu trigger, bell opening the notifications drawer), white `rounded-t-3xl` main.
+- App frame: grey frame, small flat grey header (name, class in grey as the menu trigger, bell opening the notifications dialog), white `rounded-t-3xl` main.
 - The user checks the browser themself: give them the LAN URL, do not open a browser.
 - Navigation trail (`lib/screen/nav-trail-store.ts`, `shell/nav-trail.ts`): a menu entry starts a trail, every other screen continues it, so a chat or lesson opened from a team page stays under that page (breadcrumb, lit menu entry, back button). The breadcrumb shows only on the team's menu groups. What only one tab offers goes in a `Toolbar` under the tabs, never in the page header.
 
@@ -43,7 +45,7 @@ API (`src/api/features/`): one folder per domain; `live/` holds the `LiveChannel
 - Mail goes through Reloop (`api/lib/mail.ts`, secret `RELOOP_API_KEY`, from `MAIL_FROM` on mail.tutorat.lenylvt.cc), never Cloudflare Email Service: monlycee.net rejects it (450, reverse hostname). With `DEV_SHOW_MAGIC_LINK=true` mail is only logged and the link shows on screen.
 - D1 refuses a statement with more than 100 bound parameters; local SQLite accepts thousands, so dev never shows it. A list of ids that grows with use goes through `inList` (`api/lib/in-list.ts`, one JSON parameter), never `inArray`. A multi-row insert binds rows × columns, so a list that grows goes in slices that stay under 100.
 - Route files import their `validateSearch` schema from its own file (`features/team/dashboard/dashboard-search`), never from the feature's `index.ts`: route configs sit in the entry chunk, and a barrel import there drags the whole feature into the sign-in page (measured 413 → 184 kB of preloaded JS).
-- Notification links may carry a query string (`?onglet=`): the drawer opens them with `navigate({ href })`.
+- Notification links may carry a query string (`?onglet=`): the notifications dialog opens them with `navigate({ href })`.
 - The query cache is saved in IndexedDB and put back before the first render (`app/persist-query-cache.ts`, dropped at each build): query keys never name the person, so `session/forget-previous-account.ts` empties the cache when the session changes account, and nothing is saved while acting for someone. Route loaders only `prefetchQuery` (not awaited); links preload on intent.
 - Inside `db.batch`, D1 rows come back keyed by column name: alias a joined column that shares a name (`classes.name` vs `users.name`) or it overwrites the other.
 - Nothing resolves an alert when its cause goes away (request taken, tutor validated): `team/open-alerts.ts` hides settled ones on read, so a new alert kind needs its check there.

@@ -92,7 +92,6 @@ export function SubjectDialog({
             <Field invalid={error !== null}>
               <FieldLabel>Nom</FieldLabel>
               <Input
-                autoFocus
                 onChange={(event) => setDraft({ ...draft, name: event.target.value })}
                 placeholder="Mathématiques"
                 value={draft.name}
