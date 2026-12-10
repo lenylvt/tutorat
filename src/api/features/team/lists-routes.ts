@@ -5,11 +5,10 @@ import { z } from "zod";
 import { addDays } from "../../../shared/calendar/iso-date";
 import { isoDateSchema } from "../../../shared/calendar/iso-date";
 import { parisDate } from "../../../shared/calendar/paris-time";
-import { CONVERSATION_TYPES, REQUEST_STATUSES } from "../../../shared/db/column-values";
+import { REQUEST_STATUSES } from "../../../shared/db/column-values";
 import {
   chapters,
   classes,
-  conversations,
   groupMembers,
   groups,
   lessons,
@@ -19,6 +18,7 @@ import {
   subjects,
   users,
 } from "../../../shared/db/schema";
+import { teamConversationFilterSchema } from "../../../shared/team/conversation-filter";
 import type { AppEnv } from "../../lib/app-env";
 import { audit } from "../../lib/audit";
 import { inBatches } from "../../lib/in-batches";
@@ -27,10 +27,10 @@ import { loadSchoolCalendar } from "../../lib/schedule/school-calendar";
 import { validate } from "../../lib/validate";
 import { summarizeConversations } from "../conversations/conversation-summaries";
 import { loadLessonCards } from "../lessons/lesson-cards";
+import { filteredConversationIds } from "./filtered-conversation-ids";
 
 const rangeSchema = z.object({ from: isoDateSchema.optional(), to: isoDateSchema.optional() });
 const requestFilterSchema = z.object({ status: z.enum(REQUEST_STATUSES).optional() });
-const conversationFilterSchema = z.object({ type: z.enum(CONVERSATION_TYPES).optional() });
 
 /** The team's filterable lists: lessons, requests, groups, conversations, reports. */
 export const teamListRoutes = new Hono<AppEnv>()
@@ -147,25 +147,13 @@ export const teamListRoutes = new Hono<AppEnv>()
       })),
     );
   })
-  .get("/conversations", validate("query", conversationFilterSchema), async (c) => {
+  .get("/conversations", validate("query", teamConversationFilterSchema), async (c) => {
     const viewer = requireTeam(c);
     const db = c.get("db");
-    const { type } = c.req.valid("query");
 
-    const rows = await db
-      .select({ id: conversations.id })
-      .from(conversations)
-      .where(type ? eq(conversations.type, type) : undefined)
-      .orderBy(desc(conversations.lastMessageAt))
-      .limit(90);
+    const ids = await filteredConversationIds(db, c.req.valid("query"));
 
-    return c.json(
-      await summarizeConversations(
-        db,
-        rows.map((row) => row.id),
-        viewer.id,
-      ),
-    );
+    return c.json(await summarizeConversations(db, ids, viewer.id));
   })
   .get("/reports", async (c) => {
     requireTeam(c);

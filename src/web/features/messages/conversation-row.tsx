@@ -1,17 +1,36 @@
 import { Link } from "@tanstack/react-router";
 
 import { cn } from "@/web/lib/cn";
+import { Badge } from "@/web/lib/ui/badge";
 
 import { ConversationIcon } from "./conversation-icon";
 import type { ConversationSummary } from "./message-queries";
+import { messagePreview } from "./message-preview";
 import { useListTime } from "./use-list-time";
 
-export function ConversationRow({ conversation }: { conversation: ConversationSummary }) {
+type ConversationRowProps = {
+  conversation: ConversationSummary;
+  /** Adds who is in it and whether the team owes an answer, for the team's lists. */
+  isTeamView?: boolean;
+  /** The conversation open beside the list. */
+  isCurrent?: boolean;
+};
+
+export function ConversationRow({
+  conversation,
+  isTeamView = false,
+  isCurrent = false,
+}: ConversationRowProps) {
   const time = useListTime()(conversation.lastMessageAt);
+  const isAwaiting = isTeamView && conversation.isAwaitingTeam;
+  const isHighlighted = conversation.isUnread || isAwaiting;
+  const people = conversation.participants.map((person) => person.name).join(", ");
 
   return (
     <Link
-      className="flex min-h-16 items-center gap-3 px-4 py-3 outline-none hover:bg-accent/50 focus-visible:bg-accent/50"
+      aria-current={isCurrent ? "page" : undefined}
+      className="flex min-h-18 items-center gap-3 px-4 py-3 outline-none [-webkit-touch-callout:none] hover:bg-hover focus-visible:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-[current=page]:bg-selected"
+      data-conversation-row=""
       params={{ conversationId: conversation.id }}
       to="/messages/$conversationId"
     >
@@ -21,7 +40,7 @@ export function ConversationRow({ conversation }: { conversation: ConversationSu
           <span
             className={cn(
               "min-w-0 flex-1 truncate",
-              conversation.isUnread ? "font-semibold" : "font-medium",
+              isHighlighted ? "font-semibold" : "font-medium",
             )}
           >
             {conversation.title}
@@ -30,7 +49,7 @@ export function ConversationRow({ conversation }: { conversation: ConversationSu
             <span
               className={cn(
                 "shrink-0 text-xs tabular-nums",
-                conversation.isUnread ? "font-medium text-foreground" : "text-muted-foreground",
+                isHighlighted ? "font-medium text-foreground" : "text-muted-foreground",
               )}
             >
               {time}
@@ -41,11 +60,13 @@ export function ConversationRow({ conversation }: { conversation: ConversationSu
           <span
             className={cn(
               "min-w-0 flex-1 truncate text-sm",
-              conversation.isUnread ? "text-foreground" : "text-muted-foreground",
+              isHighlighted ? "text-foreground" : "text-muted-foreground",
             )}
           >
-            {conversation.lastMessage ?? "Pas encore de message"}
+            {messagePreview(conversation)}
           </span>
+          {isAwaiting && <Badge variant="warning">À répondre</Badge>}
+          {conversation.isArchived && <Badge variant="outline">Archivée</Badge>}
           {conversation.isUnread && (
             <span
               aria-label="Non lu"
@@ -54,6 +75,11 @@ export function ConversationRow({ conversation }: { conversation: ConversationSu
             />
           )}
         </span>
+        {isTeamView && conversation.type !== "direct" && people !== "" && (
+          <span className="truncate text-muted-foreground text-xs" title={people}>
+            {people}
+          </span>
+        )}
       </span>
     </Link>
   );

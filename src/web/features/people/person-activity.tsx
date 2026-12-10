@@ -54,7 +54,7 @@ export function PersonActivity({ file }: { file: PersonFile }) {
       <Section className="lg:col-span-2" isFlush title="Conversations">
         {file.conversations.length === 0 && <Nothing>Aucune conversation.</Nothing>}
         {file.conversations.map((conversation) => (
-          <ConversationRow conversation={conversation} key={conversation.id} />
+          <ConversationRow conversation={conversation} isTeamView key={conversation.id} />
         ))}
       </Section>
     </div>

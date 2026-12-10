@@ -10,7 +10,7 @@ export function ThreadSearchBar({ search }: { search: ThreadSearch }) {
   const hasQuery = search.query.trim() !== "";
 
   return (
-    <div className="sticky top-0 z-10 flex items-center gap-2 border-b bg-background/92 px-2 py-2 backdrop-blur-md lg:px-6">
+    <div className="flex items-center gap-2 border-t px-2 py-2 lg:px-6">
       <InputGroup>
         <InputGroupAddon>
           <SearchIcon aria-hidden="true" />

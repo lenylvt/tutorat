@@ -10,7 +10,7 @@ import { sendMessageKey } from "./use-send-message";
  * The messages this person sent that the server does not have yet, shaped like the thread's own,
  * and whether each is waiting for the network rather than on its way.
  */
-export function usePendingMessages(conversationId: string) {
+export function usePendingMessages(conversationId: string, thread: ReadonlyArray<ChatMessage>) {
   const viewer = useViewer();
 
   const sends = useMutationState({
@@ -25,6 +25,8 @@ export function usePendingMessages(conversationId: string) {
       return [];
     }
 
+    const quoted = thread.find((candidate) => candidate.id === sent.data.replyToId);
+
     const message: ChatMessage = {
       id: `pending-${id}`,
       conversationId,
@@ -34,6 +36,15 @@ export function usePendingMessages(conversationId: string) {
       isFromTeam: false,
       linkType: sent.data.linkType,
       linkId: sent.data.linkId,
+      replyToId: sent.data.replyToId ?? null,
+      replyTo: quoted
+        ? {
+            id: quoted.id,
+            authorName: quoted.authorName,
+            body: quoted.body,
+            isDeleted: false,
+          }
+        : null,
       deletedAt: null,
       createdAt: new Date(state.submittedAt).toISOString(),
       files: [],

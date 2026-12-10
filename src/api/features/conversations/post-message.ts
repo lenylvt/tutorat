@@ -61,6 +61,7 @@ export async function postMessage(
       isFromTeam,
       linkType: input.linkType,
       linkId: input.linkId,
+      replyToId: input.replyToId ?? null,
     })
     .returning();
 
@@ -111,6 +112,11 @@ export async function postMessage(
 
       const isOwnerWritingToTeam =
         conversation.type === "support" && conversation.ownerId === viewer.id;
+
+      // The team's inbox, and its "à répondre" count, move with every support message.
+      if (conversation.type === "support") {
+        await publishLive(env, await teamRecipients(db, false), ["team"]);
+      }
 
       const audience = isOwnerWritingToTeam
         ? await teamRecipients(db, false)

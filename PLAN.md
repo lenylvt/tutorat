@@ -109,7 +109,9 @@ Quatre types de conversations :
 - **Direct** : possible tout de suite entre deux personnes qui ont déjà eu une séance ensemble. Sinon, on envoie une **demande de chat**, que l'autre accepte ou refuse. Les directs restent ouverts pendant les vacances.
 - **Support** : un fil par utilisateur avec « l'équipe ». Chaque réponse est signée du nom du référent ou du membre du staff. Activable ou non (réglage).
 
-Contenu des messages : texte, photos, fichiers (500 Mo max par fichier), et des liens vers une séance, un chapitre ou un fichier.
+Contenu des messages : texte, photos, fichiers (500 Mo max par fichier), et des liens vers une séance, un chapitre ou un fichier. On peut **répondre à un message** précis (swipe vers la droite sur téléphone), qui est alors cité.
+
+La liste se filtre (non lues, directes, séances, groupes, équipe) ; sur téléphone, un swipe vers la gauche marque une conversation lue ou non lue, ou la quitte. Côté équipe, les fils de support sans réponse sont marqués **« À répondre »**, et les conversations se filtrent en un toucher (à répondre, par type, archivées) ; la recherche trouve aussi les participants.
 
 ### 3.10 Suspensions
 

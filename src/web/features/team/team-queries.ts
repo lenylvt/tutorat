@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 
+import type { TeamConversationFilter } from "@/shared/team/conversation-filter";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
 
@@ -28,12 +29,10 @@ export const teamGroupsQuery = queryOptions({
   queryFn: async () => call(lists.groups.$get()),
 });
 
-export const teamConversationsQuery = (
-  type: "lesson" | "group" | "direct" | "support" | undefined,
-) =>
+export const teamConversationsQuery = (filter: TeamConversationFilter) =>
   queryOptions({
-    queryKey: ["team", "conversations", type ?? "all"],
-    queryFn: async () => call(lists.conversations.$get({ query: type ? { type } : {} })),
+    queryKey: ["team", "conversations", filter],
+    queryFn: async () => call(lists.conversations.$get({ query: filter })),
   });
 
 export const teamReportsQuery = queryOptions({

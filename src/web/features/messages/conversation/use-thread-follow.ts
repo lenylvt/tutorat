@@ -1,8 +1,14 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { firstUnreadId } from "./first-unread";
 
 type ThreadMessage = { id: string; authorId: string | null; createdAt: string };
+
+// The very bottom of the page: scrolling the last message into view would leave it under the
+// composer, which is pinned over the bottom edge.
+function scrollPageToEnd() {
+  window.scrollTo({ top: document.documentElement.scrollHeight });
+}
 
 /**
  * Where a thread opens and whether it follows. It opens on the first message that came in since
@@ -59,11 +65,26 @@ export function useThreadFollow(
     if (!hasOpenedRef.current && unread) {
       unread.scrollIntoView({ block: "center" });
     } else if (!hasOpenedRef.current || isAtBottomRef.current || lastAuthorId === viewerId) {
-      endRef.current?.scrollIntoView({ block: "end" });
+      scrollPageToEnd();
     }
 
     hasOpenedRef.current = true;
   }, [count, lastAuthorId, viewerId]);
+
+  // The keyboard opening takes half the screen: whoever was reading the end still sees it.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+
+    function keepEndInView() {
+      if (isAtBottomRef.current) {
+        scrollPageToEnd();
+      }
+    }
+
+    viewport?.addEventListener("resize", keepEndInView);
+
+    return () => viewport?.removeEventListener("resize", keepEndInView);
+  }, []);
 
   return {
     firstUnreadId: firstUnread,
@@ -71,6 +92,6 @@ export function useThreadFollow(
     observeEnd,
     isAtBottom,
     unseenCount: unseen.length,
-    scrollToEnd: () => endRef.current?.scrollIntoView({ block: "end" }),
+    scrollToEnd: scrollPageToEnd,
   };
 }

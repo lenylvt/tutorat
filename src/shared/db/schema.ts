@@ -586,6 +586,9 @@ export const messages = sqliteTable(
     isFromTeam: integer("is_from_team", { mode: "boolean" }).notNull().default(false),
     linkType: text("link_type", { enum: ["lesson", "chapter", "file"] }),
     linkId: text("link_id"),
+    // The message this one answers, in the same conversation. No foreign key: a thread is only
+    // ever removed whole, and D1 would have to rebuild the table to add one.
+    replyToId: text("reply_to_id"),
     deletedAt: integer("deleted_at", { mode: "timestamp_ms" }),
     createdAt: createdAt(),
   },

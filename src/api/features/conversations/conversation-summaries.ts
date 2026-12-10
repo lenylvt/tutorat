@@ -12,6 +12,8 @@ import {
   users,
 } from "../../../shared/db/schema";
 import type { Db } from "../../lib/db";
+import { inList } from "../../lib/in-list";
+import { isLeavable } from "./conversation-entitlement";
 
 /** Conversations with a readable title, their last message and whether the viewer has unread ones. */
 export async function summarizeConversations(
@@ -61,6 +63,8 @@ export async function summarizeConversations(
       body: messages.body,
       createdAt: messages.createdAt,
       authorId: messages.authorId,
+      // Aliased: "name" would read as the conversation's own column in a batch.
+      authorName: sql<string | null>`${users.name}`.as("author_name"),
     })
     .from(conversations)
     .innerJoin(
@@ -70,7 +74,8 @@ export async function summarizeConversations(
         sql`(select ${newest.id} from ${messages} ${newest} where ${newest.conversationId} = ${conversations.id} and ${newest.deletedAt} is null order by ${newest.createdAt} desc limit 1)`,
       ),
     )
-    .where(inArray(conversations.id, ids));
+    .innerJoin(users, eq(users.id, messages.authorId))
+    .where(inList(conversations.id, ids));
 
   return rows
     .map((row) => {
@@ -85,6 +90,22 @@ export async function summarizeConversations(
       );
 
       const last = lastMessages.find((entry) => entry.id === conversation.id);
+
+      const isArchived = conversation.archivedAt !== null;
+
+      const ownerIsListed = members.some(
+        (member) =>
+          member.conversationId === conversation.id && member.userId === conversation.ownerId,
+      );
+
+      const participants = members
+        .filter((member) => member.conversationId === conversation.id)
+        .map((member) => ({ id: member.userId, name: member.name }));
+
+      // A support thread is about its owner even if they are no longer listed as a member.
+      if (conversation.ownerId && row.ownerName && !ownerIsListed) {
+        participants.push({ id: conversation.ownerId, name: row.ownerName });
+      }
 
       const titles = {
         lesson: `${row.subjectName ?? "Séance"}${row.lessonDate ? ` · ${formatDay(row.lessonDate)}` : ""}`,
@@ -105,12 +126,25 @@ export async function summarizeConversations(
         ownerId: conversation.ownerId,
         lastMessageAt: conversation.lastMessageAt,
         lastMessage: last?.body ?? null,
+        lastAuthorName: last?.authorName ?? null,
+        isLastMine: last?.authorId === viewerId,
+        participants,
+        isMember: me !== undefined,
+        // Only members have a read mark: the team browsing everyone's threads has none to miss.
         isUnread:
+          me !== undefined &&
           conversation.lastMessageAt !== null &&
           last !== undefined &&
           last.authorId !== viewerId &&
-          (!me?.lastReadAt || conversation.lastMessageAt > me.lastReadAt),
-        isArchived: conversation.archivedAt !== null,
+          (!me.lastReadAt || conversation.lastMessageAt > me.lastReadAt),
+        // Someone wrote to the team and nobody has answered yet.
+        isAwaitingTeam:
+          !isArchived &&
+          conversation.type === "support" &&
+          last !== undefined &&
+          last.authorId === conversation.ownerId,
+        isLeavable: me !== undefined && isLeavable(conversation),
+        isArchived,
       };
     })
     .toSorted((a, b) => (b.lastMessageAt?.getTime() ?? 0) - (a.lastMessageAt?.getTime() ?? 0));

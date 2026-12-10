@@ -6,6 +6,8 @@ export const messageSchema = z
     linkType: z.enum(["lesson", "chapter", "file"]).nullable(),
     linkId: z.string().min(1).nullable(),
     fileIds: z.array(z.string().min(1)).max(10),
+    /** The message this one answers. */
+    replyToId: z.string().min(1).nullable().optional(),
   })
   .refine(
     (message) => message.body !== "" || message.fileIds.length > 0 || message.linkId !== null,

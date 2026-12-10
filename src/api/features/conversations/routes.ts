@@ -14,6 +14,7 @@ import { requireFeature } from "../../lib/settings";
 import { validate } from "../../lib/validate";
 import { requireActive, requireViewer } from "../../lib/viewer";
 import { linkedFiles } from "../files/file-links";
+import { loadConversationContext } from "./conversation-context";
 import { loadConversationAccess } from "./conversation-access";
 import { summarizeConversations } from "./conversation-summaries";
 import { WRITER_HEADER } from "./conversation-room";
@@ -23,8 +24,11 @@ import { findOrCreateDirect, haveMet } from "./direct-conversations";
 import { postMessage } from "./post-message";
 import { recentConversationIds } from "./recent-conversation-ids";
 import { loadReactions, setReaction } from "./reactions";
+import { markConversationRead, markConversationUnread } from "./read-state";
 import { relayToRoom } from "./relay-to-room";
+import { loadQuotes, requireReplyTarget } from "./reply-quotes";
 import { inEu } from "../../lib/in-eu";
+import { publishLive } from "../live/publish-live";
 
 const reactionParamSchema = z.object({
   id: z.string().min(1),
@@ -123,6 +127,11 @@ export const conversationRoutes = new Hono<AppEnv>()
       viewer.id,
     );
 
+    const quoteOf = await loadQuotes(
+      db,
+      rows.map((row) => row.message),
+    );
+
     // Read before this visit marks everything read: the thread opens at what was new.
     const people = await db
       .select({ id: users.id, name: users.name, lastReadAt: conversationMembers.lastReadAt })
@@ -166,7 +175,9 @@ export const conversationRoutes = new Hono<AppEnv>()
 
     return c.json({
       ...summary,
+      ...(await loadConversationContext(db, access.conversation)),
       canWrite: access.canWrite,
+      isTeamReply: access.isTeamReply,
       canLeave: access.isMember && isLeavable(access.conversation),
       canDelete: isTeam(viewer.roles),
       readUpTo,
@@ -176,6 +187,7 @@ export const conversationRoutes = new Hono<AppEnv>()
         ...message,
         body: message.deletedAt ? "" : message.body,
         authorName,
+        replyTo: message.deletedAt ? null : quoteOf(message.replyToId),
         files: message.deletedAt ? [] : attachments.filter((file) => file.targetId === message.id),
         reactions: message.deletedAt ? [] : reactionsOf(message.id),
       })),
@@ -191,18 +203,42 @@ export const conversationRoutes = new Hono<AppEnv>()
       throw new HTTPException(403, { message: "Vous ne pouvez pas écrire ici." });
     }
 
+    const input = c.req.valid("json");
+
+    if (input.replyToId) {
+      await requireReplyTarget(db, access.conversation.id, input.replyToId);
+    }
+
     const result = await postMessage(
       c.env,
       db,
       viewer,
       access.conversation,
-      c.req.valid("json"),
+      input,
       access.isTeamReply,
     );
 
     inBackground(c, result.afterResponse());
 
     return c.json(result.message, 201);
+  })
+  .post("/:id/read", async (c) => {
+    const viewer = requireViewer(c);
+
+    await markConversationRead(c.get("db"), viewer.id, c.req.param("id"));
+
+    inBackground(c, publishLive(c.env, [viewer.id], ["conversations"]));
+
+    return c.body(null, 204);
+  })
+  .delete("/:id/read", async (c) => {
+    const viewer = requireViewer(c);
+
+    await markConversationUnread(c.get("db"), viewer.id, c.req.param("id"));
+
+    inBackground(c, publishLive(c.env, [viewer.id], ["conversations"]));
+
+    return c.body(null, 204);
   })
   // Leaving a lesson or group chat takes it out of the list and stops its notifications.
   .delete("/:id/membership", async (c) => {

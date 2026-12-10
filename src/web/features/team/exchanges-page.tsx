@@ -6,7 +6,7 @@ import { PageTabs } from "@/web/lib/screen/page-tabs";
 
 import type { EXCHANGES_TABS, ExchangesSearch } from "./exchanges-search";
 import { TeamConversationsPanel } from "./team-conversations-panel";
-import { teamReportsQuery } from "./team-queries";
+import { teamConversationsQuery, teamReportsQuery } from "./team-queries";
 import { TeamReportsPanel } from "./team-reports-panel";
 
 type ExchangesTab = (typeof EXCHANGES_TABS)[number];
@@ -22,6 +22,11 @@ export function ExchangesPage({ search, onSearchChange }: ExchangesPageProps) {
   const reports = useQuery({ ...teamReportsQuery, enabled: features.reports });
   const openReports = reports.data?.filter((report) => report.status === "open").length;
 
+  const awaiting = useQuery({
+    ...teamConversationsQuery({ type: "support", state: "awaiting" }),
+    enabled: features.supportChat,
+  });
+
   const tabs: ReadonlyArray<{
     value: ExchangesTab;
     label: string;
@@ -33,6 +38,7 @@ export function ExchangesPage({ search, onSearchChange }: ExchangesPageProps) {
           {
             value: "support" as const,
             label: "Support",
+            count: awaiting.data?.length,
             hint: "Les questions que les élèves et les tuteurs envoient à l’équipe. Vous répondez ici, signé de votre nom.",
           },
         ]
@@ -43,7 +49,7 @@ export function ExchangesPage({ search, onSearchChange }: ExchangesPageProps) {
     {
       value: "conversations",
       label: "Conversations",
-      hint: "Toutes les conversations des séances, des groupes et entre élèves, en lecture seule. Pour répondre, ouvrez l’onglet Support.",
+      hint: "Toutes les conversations des séances, des groupes, entre élèves et avec l’équipe. Un message que vous y écrivez est signé de votre nom.",
     },
   ];
 
@@ -55,13 +61,12 @@ export function ExchangesPage({ search, onSearchChange }: ExchangesPageProps) {
   return (
     <Page title="Échanges">
       <PageTabs onChange={(onglet) => onSearchChange({ onglet })} tabs={tabs} value={tab} />
-      {tab === "support" && <TeamConversationsPanel isSupportInbox />}
+      {tab === "support" && (
+        <TeamConversationsPanel isSupportInbox onSearchChange={onSearchChange} search={search} />
+      )}
       {tab === "signalements" && <TeamReportsPanel />}
       {tab === "conversations" && (
-        <TeamConversationsPanel
-          onTypeChange={(type) => onSearchChange({ ...search, type })}
-          type={search.type}
-        />
+        <TeamConversationsPanel onSearchChange={onSearchChange} search={search} />
       )}
     </Page>
   );

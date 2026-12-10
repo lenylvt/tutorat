@@ -1,4 +1,4 @@
-import { CopyIcon, Trash2Icon } from "@/web/lib/icons";
+import { CopyIcon, MessageCircleIcon, Trash2Icon } from "@/web/lib/icons";
 
 import { MESSAGE_REACTIONS } from "@/shared/db/column-values";
 import { REACTION_LOOKS } from "@/shared/reactions";
@@ -11,6 +11,7 @@ import type { ChatMessage } from "../../message-queries";
 
 type MessageActionsProps = {
   message: ChatMessage;
+  onReply?: () => void;
   onReact?: (reaction: Reaction, isOn: boolean) => void;
   onDelete?: () => void;
 };
@@ -27,9 +28,9 @@ async function copyBody(body: string) {
 
 /**
  * What can be done to one message, the same in the hover menu and the long-press one: react,
- * copy its text, and for the team delete it. Context menu items are Base UI's menu items.
+ * reply, copy its text, and for the team delete it. Context menu items are Base UI's menu items.
  */
-export function MessageActions({ message, onReact, onDelete }: MessageActionsProps) {
+export function MessageActions({ message, onReply, onReact, onDelete }: MessageActionsProps) {
   const given = new Set(
     message.reactions.filter((reaction) => reaction.isMine).map((reaction) => reaction.reaction),
   );
@@ -56,8 +57,14 @@ export function MessageActions({ message, onReact, onDelete }: MessageActionsPro
               );
             })}
           </MenuGroup>
-          {(message.body !== "" || onDelete) && <MenuSeparator />}
+          {(onReply || message.body !== "" || onDelete) && <MenuSeparator />}
         </>
+      )}
+      {onReply && (
+        <MenuItem onClick={onReply}>
+          <MessageCircleIcon aria-hidden="true" />
+          Répondre
+        </MenuItem>
       )}
       {message.body !== "" && (
         <MenuItem onClick={() => void copyBody(message.body)}>

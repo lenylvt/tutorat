@@ -16,6 +16,8 @@ type MessageThreadProps = {
   /** Messages of this person that cannot leave until the network is back. */
   waitingIds?: ReadonlySet<string>;
   onDelete?: (messageId: string) => void;
+  /** Absent when the reader may not write here. */
+  onReply?: (message: Conversation["messages"][number]) => void;
   /** Absent when the reader may not write here, so may not react either. */
   onReact?: (messageId: string, reaction: Reaction, isOn: boolean) => void;
   /** What the find bar looks for and the message it is on, when it is open. */
@@ -39,6 +41,7 @@ export function MessageThread({
   conversation,
   waitingIds,
   onDelete,
+  onReply,
   onReact,
   search,
   firstUnreadId,
@@ -118,6 +121,7 @@ export function MessageThread({
                         key={message.id}
                         message={message}
                         onDelete={onDelete ? () => onDelete(message.id) : undefined}
+                        onReply={onReply ? () => onReply(message) : undefined}
                         onReact={
                           onReact && !isMine
                             ? (reaction, isOn) => onReact(message.id, reaction, isOn)

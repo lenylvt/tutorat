@@ -1,12 +1,15 @@
 import { ArrowUpIcon, CameraIcon, XIcon } from "@/web/lib/icons";
 import { useRef, useState } from "react";
+import type { RefObject } from "react";
 
 import { FilePicker, useUploads } from "@/web/features/files";
 import { formatCountOf } from "@/web/lib/format";
 import { Button } from "@/web/lib/ui/button";
 import { Spinner } from "@/web/lib/ui/spinner";
 
-import { useSendMessage } from "./use-send-message";
+import type { ChatMessage } from "../../message-queries";
+import { useSendMessage } from "../use-send-message";
+import { ReplyBanner } from "./reply-banner";
 
 // Kept per tab, not per device: on a shared school computer the next person must not find it.
 function draftKey(conversationId: string) {
@@ -14,15 +17,22 @@ function draftKey(conversationId: string) {
 }
 
 /**
- * A pill at the bottom of the screen: attach, write, send. Enter sends, Shift+Enter adds a line.
+ * A pill at the bottom of the screen: attach, write, send. Enter sends, Shift+Enter adds a line,
+ * Escape drops the reply, then leaves the field. Sending keeps the keyboard open.
  * An unsent message waits for the person's return to the conversation. A pasted image, or a photo
  * taken from the camera button on phones, is sent to the library and attached.
  */
 export function MessageComposer({
   conversationId,
   onTyping,
+  inputRef,
+  replyingTo,
+  onCancelReply,
 }: {
   conversationId: string;
+  inputRef: RefObject<HTMLTextAreaElement | null>;
+  replyingTo: ChatMessage | null;
+  onCancelReply: () => void;
   /** Called as the person writes, for the others' "écrit…" line. */
   onTyping?: () => void;
 }) {
@@ -66,9 +76,17 @@ export function MessageComposer({
       return;
     }
 
-    send.mutate({ body: body.trim(), fileIds, linkType: null, linkId: null });
+    send.mutate({
+      body: body.trim(),
+      fileIds,
+      linkType: null,
+      linkId: null,
+      replyToId: replyingTo?.id ?? null,
+    });
 
     changeBody("");
+
+    onCancelReply();
 
     setFileIds([]);
   }
@@ -82,6 +100,7 @@ export function MessageComposer({
         submit();
       }}
     >
+      {replyingTo && <ReplyBanner message={replyingTo} onCancel={onCancelReply} />}
       {isUploading && (
         <p
           className="flex items-center gap-2 self-start rounded-full bg-muted px-3 py-0.5 text-sm tabular-nums"
@@ -136,6 +155,7 @@ export function MessageComposer({
         </Button>
         <textarea
           aria-label="Message"
+          ref={inputRef}
           // Return sends: phone keyboards then label that key "Envoyer" instead of a line break.
           enterKeyHint="send"
           className="field-sizing-content max-h-40 min-h-9 flex-1 resize-none bg-transparent px-1 py-1.5 text-base outline-none placeholder:text-muted-foreground/72 sm:min-h-8 sm:py-1 sm:text-sm"
@@ -152,6 +172,16 @@ export function MessageComposer({
             }
           }}
           onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.preventDefault();
+
+              if (replyingTo) {
+                onCancelReply();
+              } else {
+                event.currentTarget.blur();
+              }
+            }
+
             if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
               event.preventDefault();
 
@@ -172,6 +202,8 @@ export function MessageComposer({
           }
           className="rounded-full"
           disabled={isEmpty || isUploading}
+          // The field keeps the focus, so a phone keyboard does not close between two messages.
+          onPointerDown={(event) => event.preventDefault()}
           size="icon"
           type="submit"
         >
