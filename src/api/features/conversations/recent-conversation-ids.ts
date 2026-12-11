@@ -1,4 +1,4 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 
 import { conversationMembers, conversations } from "../../../shared/db/schema";
 import type { Db } from "../../lib/db";
@@ -15,7 +15,7 @@ export async function recentConversationIds(db: Db, userId: string) {
     .select({ id: conversations.id })
     .from(conversationMembers)
     .innerJoin(conversations, eq(conversations.id, conversationMembers.conversationId))
-    .where(eq(conversationMembers.userId, userId))
+    .where(and(eq(conversationMembers.userId, userId), isNull(conversations.deletedAt)))
     .orderBy(
       desc(sql`${conversations.type} = 'support' and ${conversations.ownerId} = ${userId}`),
       desc(sql`coalesce(${conversations.lastMessageAt}, ${conversations.createdAt})`),

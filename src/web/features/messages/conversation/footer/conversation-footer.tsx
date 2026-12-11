@@ -5,6 +5,7 @@ import { ArrowDownIcon } from "@/web/lib/icons";
 import { Button } from "@/web/lib/ui/button";
 
 import type { ChatMessage, Conversation } from "../../message-queries";
+import { DeletedNotice } from "./deleted-notice";
 import { MessageComposer } from "./message-composer";
 import { useTypeToFocus } from "./use-type-to-focus";
 
@@ -61,7 +62,8 @@ export function ConversationFooter({
           {unseenCount > 0 && <span className="tabular-nums">{unseen}</span>}
         </Button>
       )}
-      {conversation.canWrite ? (
+      {conversation.isDeleted && <DeletedNotice conversationId={conversationId} />}
+      {!conversation.isDeleted && conversation.canWrite && (
         <>
           {conversation.isTeamReply && (
             <p className="pb-1.5 text-center text-muted-foreground text-xs">
@@ -76,7 +78,8 @@ export function ConversationFooter({
             replyingTo={replyingTo}
           />
         </>
-      ) : (
+      )}
+      {!conversation.isDeleted && !conversation.canWrite && (
         <p className="py-2 text-center text-muted-foreground text-sm">
           {conversation.isArchived
             ? "Conversation archivée : on ne peut plus y écrire."

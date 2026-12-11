@@ -4,7 +4,13 @@ import { useState } from "react";
 import { PersonLink } from "@/web/features/links";
 import { useViewer } from "@/web/features/session";
 import { formatCountOf } from "@/web/lib/format";
-import { CalendarIcon, ChevronDownIcon, LogOutIcon, UsersRoundIcon } from "@/web/lib/icons";
+import {
+  CalendarIcon,
+  ChevronDownIcon,
+  LogOutIcon,
+  Trash2Icon,
+  UsersRoundIcon,
+} from "@/web/lib/icons";
 import { Button } from "@/web/lib/ui/button";
 import {
   Dialog,
@@ -23,12 +29,14 @@ import type { Conversation } from "../../message-queries";
 type ConversationDetailsDialogProps = {
   conversation: Conversation;
   onLeave?: () => void;
+  onDelete?: () => void;
 };
 
-/** The title bar, and behind it who is in the conversation, what it belongs to and leaving it. */
+/** The title bar, and behind it who is in the conversation, what it belongs to, leaving or deleting. */
 export function ConversationDetailsDialog({
   conversation,
   onLeave,
+  onDelete,
 }: ConversationDetailsDialogProps) {
   const viewer = useViewer();
   const [isOpen, setOpen] = useState(false);
@@ -86,19 +94,34 @@ export function ConversationDetailsDialog({
             </Button>
           )}
         </DialogPanel>
-        {onLeave && (
+        {(onLeave || onDelete) && (
           <DialogFooter>
-            <Button
-              onClick={() => {
-                setOpen(false);
+            {onLeave && (
+              <Button
+                onClick={() => {
+                  setOpen(false);
 
-                onLeave();
-              }}
-              variant="destructive-outline"
-            >
-              <LogOutIcon aria-hidden="true" />
-              Quitter la conversation
-            </Button>
+                  onLeave();
+                }}
+                variant="outline"
+              >
+                <LogOutIcon aria-hidden="true" />
+                Quitter la conversation
+              </Button>
+            )}
+            {onDelete && (
+              <Button
+                onClick={() => {
+                  setOpen(false);
+
+                  onDelete();
+                }}
+                variant="destructive-outline"
+              >
+                <Trash2Icon aria-hidden="true" />
+                Supprimer pour tout le monde
+              </Button>
+            )}
           </DialogFooter>
         )}
       </DialogPopup>

@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 
 import {
@@ -67,7 +67,7 @@ export async function loadGroupDetail(
   const [conversation] = await db
     .select({ id: conversations.id })
     .from(conversations)
-    .where(eq(conversations.groupId, id));
+    .where(and(eq(conversations.groupId, id), isNull(conversations.deletedAt)));
 
   return {
     ...row.group,

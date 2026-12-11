@@ -22,13 +22,12 @@ import { createConversation, removeConversationMember } from "./create-conversat
 import { isLeavable } from "./conversation-entitlement";
 import { findOrCreateDirect, haveMet } from "./direct-conversations";
 import { postMessage } from "./post-message";
+import { conversationUpkeepRoutes } from "./upkeep-routes";
 import { recentConversationIds } from "./recent-conversation-ids";
 import { loadReactions, setReaction } from "./reactions";
-import { markConversationRead, markConversationUnread } from "./read-state";
 import { relayToRoom } from "./relay-to-room";
 import { loadQuotes, requireReplyTarget } from "./reply-quotes";
 import { inEu } from "../../lib/in-eu";
-import { publishLive } from "../live/publish-live";
 
 const reactionParamSchema = z.object({
   id: z.string().min(1),
@@ -67,6 +66,7 @@ export const conversationRoutes = new Hono<AppEnv>()
           eq(conversations.type, "support"),
           eq(conversations.ownerId, viewer.id),
           isNull(conversations.archivedAt),
+          isNull(conversations.deletedAt),
         ),
       );
 
@@ -222,24 +222,7 @@ export const conversationRoutes = new Hono<AppEnv>()
 
     return c.json(result.message, 201);
   })
-  .post("/:id/read", async (c) => {
-    const viewer = requireViewer(c);
-
-    await markConversationRead(c.get("db"), viewer.id, c.req.param("id"));
-
-    inBackground(c, publishLive(c.env, [viewer.id], ["conversations"]));
-
-    return c.body(null, 204);
-  })
-  .delete("/:id/read", async (c) => {
-    const viewer = requireViewer(c);
-
-    await markConversationUnread(c.get("db"), viewer.id, c.req.param("id"));
-
-    inBackground(c, publishLive(c.env, [viewer.id], ["conversations"]));
-
-    return c.body(null, 204);
-  })
+  .route("/", conversationUpkeepRoutes)
   // Leaving a lesson or group chat takes it out of the list and stops its notifications.
   .delete("/:id/membership", async (c) => {
     const viewer = requireViewer(c);

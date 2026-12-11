@@ -1,13 +1,16 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { useSession } from "@/web/features/session";
+import { canDeleteConversation } from "@/shared/conversation/can-delete-conversation";
+import { isTeam } from "@/shared/roles";
+import { useSession, useViewer } from "@/web/features/session";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
-import { CheckIcon, LogOutIcon, MessageCircleIcon } from "@/web/lib/icons";
+import { CheckIcon, LogOutIcon, MessageCircleIcon, Trash2Icon } from "@/web/lib/icons";
 import { toastError, toastUndo } from "@/web/lib/toast-error";
 
 import { conversationQuery, conversationsQuery } from "../message-queries";
 import type { ConversationSummary } from "../message-queries";
+import { useDeleteConversation } from "../use-delete-conversation";
 import type { RowAction } from "./swipeable-row";
 
 type Change = { id: string; kind: "read" | "unread" | "leave" };
@@ -27,12 +30,14 @@ async function send({ id, kind }: Change) {
 }
 
 /**
- * What can be done to a conversation from the list: mark it read or unread, or leave a lesson or
- * group chat. The list changes at once and comes back if the server refuses.
+ * What can be done to a conversation from the list: mark it read or unread, leave a lesson or
+ * group chat, or delete it. The list changes at once and comes back if the server refuses.
  */
 export function useConversationActions() {
   const queryClient = useQueryClient();
   const { actor } = useSession();
+  const viewer = useViewer();
+  const remove = useDeleteConversation();
   const listKey = conversationsQuery.queryKey;
 
   const change = useMutation({
@@ -101,8 +106,17 @@ export function useConversationActions() {
         label: "Quitter la conversation",
         shortLabel: "Quitter",
         icon: LogOutIcon,
-        isDestructive: true,
         onSelect: () => change.mutate({ id, kind: "leave" }),
+      });
+    }
+
+    if (actor === null && canDeleteConversation(conversation, isTeam(viewer.roles))) {
+      actions.push({
+        label: "Supprimer la conversation",
+        shortLabel: "Supprimer",
+        icon: Trash2Icon,
+        isDestructive: true,
+        onSelect: () => remove(id),
       });
     }
 

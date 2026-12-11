@@ -1,4 +1,4 @@
-import { and, eq, or } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
 
 import {
   conversationMembers,
@@ -32,7 +32,14 @@ export async function findOrCreateDirect(db: Db, firstId: string, secondId: stri
     .select({ id: conversationMembers.conversationId })
     .from(conversationMembers)
     .innerJoin(conversations, eq(conversations.id, conversationMembers.conversationId))
-    .where(and(eq(conversationMembers.userId, firstId), eq(conversations.type, "direct")));
+    .where(
+      and(
+        eq(conversationMembers.userId, firstId),
+        eq(conversations.type, "direct"),
+        // A deleted chat stays hidden: the two of them start a new one.
+        isNull(conversations.deletedAt),
+      ),
+    );
 
   const shared = mine.length
     ? await db

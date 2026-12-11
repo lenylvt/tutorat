@@ -92,6 +92,7 @@ export async function summarizeConversations(
       const last = lastMessages.find((entry) => entry.id === conversation.id);
 
       const isArchived = conversation.archivedAt !== null;
+      const isDeleted = conversation.deletedAt !== null;
 
       const ownerIsListed = members.some(
         (member) =>
@@ -140,11 +141,13 @@ export async function summarizeConversations(
         // Someone wrote to the team and nobody has answered yet.
         isAwaitingTeam:
           !isArchived &&
+          !isDeleted &&
           conversation.type === "support" &&
           last !== undefined &&
           last.authorId === conversation.ownerId,
-        isLeavable: me !== undefined && isLeavable(conversation),
+        isLeavable: me !== undefined && !isDeleted && isLeavable(conversation),
         isArchived,
+        isDeleted,
       };
     })
     .toSorted((a, b) => (b.lastMessageAt?.getTime() ?? 0) - (a.lastMessageAt?.getTime() ?? 0));

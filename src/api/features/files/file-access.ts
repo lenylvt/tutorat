@@ -1,7 +1,8 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 
 import {
   conversationMembers,
+  conversations,
   fileLinks,
   groupMembers,
   groups,
@@ -95,7 +96,18 @@ export async function canReadFile(db: Db, viewer: Viewer, file: { id: string; ow
     }
 
     if (link.targetType === "message") {
-      const [message] = await db.select().from(messages).where(eq(messages.id, link.targetId));
+      // A deleted message, or one of a deleted conversation, no longer opens its files.
+      const [message] = await db
+        .select({ conversationId: messages.conversationId })
+        .from(messages)
+        .innerJoin(conversations, eq(conversations.id, messages.conversationId))
+        .where(
+          and(
+            eq(messages.id, link.targetId),
+            isNull(messages.deletedAt),
+            isNull(conversations.deletedAt),
+          ),
+        );
 
       const memberships = message
         ? await db

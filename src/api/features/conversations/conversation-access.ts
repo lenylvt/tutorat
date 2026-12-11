@@ -33,6 +33,7 @@ export async function loadConversationAccess(db: Db, viewer: Viewer, conversatio
     conversation &&
     !membership &&
     conversation.archivedAt === null &&
+    conversation.deletedAt === null &&
     isLeavable(conversation) &&
     (await isEntitledTo(db, viewer.id, conversation))
   ) {
@@ -43,7 +44,10 @@ export async function loadConversationAccess(db: Db, viewer: Viewer, conversatio
 
   const isTeamViewer = isTeam(viewer.roles);
 
-  if (!conversation || (!membership && !isTeamViewer)) {
+  // A deleted conversation no longer exists for its members; the team still reads it.
+  const isHidden = conversation?.deletedAt !== null && !isTeamViewer;
+
+  if (!conversation || isHidden || (!membership && !isTeamViewer)) {
     throw new HTTPException(404, { message: "Conversation introuvable." });
   }
 
@@ -52,7 +56,10 @@ export async function loadConversationAccess(db: Db, viewer: Viewer, conversatio
   return {
     conversation,
     isMember: membership !== undefined,
-    canWrite: (membership !== undefined || isTeamReply) && conversation.archivedAt === null,
+    canWrite:
+      (membership !== undefined || isTeamReply) &&
+      conversation.archivedAt === null &&
+      conversation.deletedAt === null,
     isTeamReply:
       isTeamReply ||
       (isTeamViewer && conversation.type === "support" && conversation.ownerId !== viewer.id),

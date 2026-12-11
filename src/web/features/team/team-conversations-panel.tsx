@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import type { TeamConversationFilter } from "@/shared/team/conversation-filter";
-import { ConversationRow, matchesConversation } from "@/web/features/messages";
+import { matchesConversation, TeamConversationRow } from "@/web/features/messages";
 import { OpenDirectDialog } from "@/web/features/team-booking";
 import { SearchInput } from "@/web/lib/controls/search-input";
 import { formatCountOf } from "@/web/lib/format";
@@ -85,7 +85,7 @@ export function TeamConversationsPanel({
             </div>
           )}
           {shown.map((conversation) => (
-            <ConversationRow conversation={conversation} isTeamView key={conversation.id} />
+            <TeamConversationRow conversation={conversation} key={conversation.id} />
           ))}
         </Section>
       )}
@@ -98,6 +98,10 @@ function emptyMessage(
   isSupportInbox: boolean,
   isNarrowed: boolean,
 ) {
+  if (state === "deleted") {
+    return "Aucune conversation supprimée.";
+  }
+
   if (state === "awaiting") {
     return "Tout le monde a eu sa réponse.";
   }

@@ -14,6 +14,8 @@ type ConversationHeaderProps = {
   onSearch?: () => void;
   /** Leaves a lesson or group chat; absent where the viewer cannot leave. */
   onLeave?: () => void;
+  /** Deletes the conversation; absent where the viewer may not. */
+  onDelete?: () => void;
   /** The list sits beside the conversation on a wide screen, so going back has no meaning there. */
   hasListBeside: boolean;
 };
@@ -26,6 +28,7 @@ export function ConversationHeader({
   conversation,
   onSearch,
   onLeave,
+  onDelete,
   hasListBeside,
 }: ConversationHeaderProps) {
   const router = useRouter();
@@ -42,7 +45,11 @@ export function ConversationHeader({
       >
         <ArrowLeftIcon aria-hidden="true" />
       </Button>
-      <ConversationDetailsDialog conversation={conversation} onLeave={onLeave} />
+      <ConversationDetailsDialog
+        conversation={conversation}
+        onDelete={onDelete}
+        onLeave={onLeave}
+      />
       {onSearch && conversation.messages.length > 0 && (
         <Button
           aria-label="Rechercher dans la conversation"

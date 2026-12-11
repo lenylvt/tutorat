@@ -111,6 +111,8 @@ Quatre types de conversations :
 
 Contenu des messages : texte, photos, fichiers (500 Mo max par fichier), et des liens vers une séance, un chapitre ou un fichier. On peut **répondre à un message** précis (swipe vers la droite sur téléphone), qui est alors cité.
 
+**Supprimer une conversation** la masque pour tout le monde sans rien effacer : les deux personnes d’un chat direct peuvent le faire (swipe, avec « Annuler »), et l’équipe pour n’importe quelle conversation. L’équipe la retrouve sous « Supprimées » et peut la restaurer.
+
 La liste se filtre (non lues, directes, séances, groupes, équipe) ; sur téléphone, un swipe vers la gauche marque une conversation lue ou non lue, ou la quitte. Côté équipe, les fils de support sans réponse sont marqués **« À répondre »**, et les conversations se filtrent en un toucher (à répondre, par type, archivées) ; la recherche trouve aussi les participants.
 
 ### 3.10 Suspensions

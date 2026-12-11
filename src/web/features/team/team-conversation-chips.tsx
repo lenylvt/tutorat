@@ -11,12 +11,14 @@ const CONVERSATION_CHIPS = [
   { value: "direct", label: "Directes" },
   { value: "support", label: "Support" },
   { value: "archived", label: "Archivées" },
+  { value: "deleted", label: "Supprimées" },
 ] as const;
 
 const SUPPORT_CHIPS = [
   { value: "all", label: "Toutes" },
   { value: "awaiting", label: "À répondre" },
   { value: "archived", label: "Archivées" },
+  { value: "deleted", label: "Supprimées" },
 ] as const;
 
 type Chip = (typeof CONVERSATION_CHIPS)[number]["value"];
@@ -26,7 +28,7 @@ function searchFor(chip: Chip, onglet: ExchangesSearch["onglet"]) {
     return { onglet } satisfies ExchangesSearch;
   }
 
-  return chip === "awaiting" || chip === "archived"
+  return chip === "awaiting" || chip === "archived" || chip === "deleted"
     ? ({ onglet, etat: chip } satisfies ExchangesSearch)
     : ({ onglet, type: chip } satisfies ExchangesSearch);
 }

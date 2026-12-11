@@ -24,7 +24,13 @@ export async function filteredConversationIds(db: Db, { type, state }: TeamConve
   const rows = await db
     .select({ id: conversations.id })
     .from(conversations)
-    .where(and(type ? eq(conversations.type, type) : undefined, stateCondition(state)))
+    .where(
+      and(
+        type ? eq(conversations.type, type) : undefined,
+        stateCondition(state),
+        state === "deleted" ? isNotNull(conversations.deletedAt) : isNull(conversations.deletedAt),
+      ),
+    )
     .orderBy(desc(conversations.lastMessageAt))
     .limit(LIST_SIZE);
 

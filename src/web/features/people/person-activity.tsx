@@ -1,6 +1,6 @@
 import { LessonRow } from "@/web/features/lessons";
 import { GroupLink } from "@/web/features/links";
-import { ConversationRow } from "@/web/features/messages";
+import { TeamConversationRow } from "@/web/features/messages";
 import { formatDateTime } from "@/web/lib/format";
 import { Section } from "@/web/lib/screen/section";
 import { Badge } from "@/web/lib/ui/badge";
@@ -54,7 +54,7 @@ export function PersonActivity({ file }: { file: PersonFile }) {
       <Section className="lg:col-span-2" isFlush title="Conversations">
         {file.conversations.length === 0 && <Nothing>Aucune conversation.</Nothing>}
         {file.conversations.map((conversation) => (
-          <ConversationRow conversation={conversation} isTeamView key={conversation.id} />
+          <TeamConversationRow conversation={conversation} key={conversation.id} />
         ))}
       </Section>
     </div>

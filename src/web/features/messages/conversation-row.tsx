@@ -67,6 +67,7 @@ export function ConversationRow({
           </span>
           {isAwaiting && <Badge variant="warning">À répondre</Badge>}
           {conversation.isArchived && <Badge variant="outline">Archivée</Badge>}
+          {conversation.isDeleted && <Badge variant="error">Supprimée</Badge>}
           {conversation.isUnread && (
             <span
               aria-label="Non lu"

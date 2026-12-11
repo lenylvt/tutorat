@@ -1,6 +1,6 @@
 export { ConversationPage } from "./conversation/conversation-page";
 
-export { ConversationRow } from "./conversation-row";
+export { TeamConversationRow } from "./team-conversation-row";
 
 export { MessagesPage } from "./messages-page";
 

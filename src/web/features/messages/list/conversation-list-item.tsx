@@ -25,13 +25,17 @@ function ActionItems({ actions }: { actions: ReadonlyArray<RowAction> }) {
 export function ConversationListItem({
   conversation,
   actions,
-  isCurrent,
+  isCurrent = false,
+  isTeamView = false,
 }: {
   conversation: ConversationSummary;
   actions: ReadonlyArray<RowAction>;
-  isCurrent: boolean;
+  isCurrent?: boolean;
+  isTeamView?: boolean;
 }) {
-  const row = <ConversationRow conversation={conversation} isCurrent={isCurrent} />;
+  const row = (
+    <ConversationRow conversation={conversation} isCurrent={isCurrent} isTeamView={isTeamView} />
+  );
 
   if (actions.length === 0) {
     return row;

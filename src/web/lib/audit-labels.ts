@@ -19,6 +19,8 @@ const AUDIT_LABELS = new Map(
     "class.delete": "Classe supprimée",
     "class.update": "Classe modifiée",
     "conversation.open_direct": "Conversation ouverte entre deux personnes",
+    "conversation.delete": "Conversation supprimée",
+    "conversation.restore": "Conversation restaurée",
     "group.add_member": "Élève ajouté à un groupe",
     "group.archive": "Groupe fermé",
     "group.change_tutor": "Groupe confié à un autre tuteur",

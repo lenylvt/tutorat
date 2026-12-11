@@ -545,6 +545,9 @@ export const conversations = sqliteTable(
     ownerId: text("owner_id").references(() => users.id, { onDelete: "cascade" }),
     lastMessageAt: integer("last_message_at", { mode: "timestamp_ms" }),
     archivedAt: integer("archived_at", { mode: "timestamp_ms" }),
+    // Deleting only hides: members no longer see the thread, the team still can, nothing is erased.
+    deletedAt: integer("deleted_at", { mode: "timestamp_ms" }),
+    deletedById: text("deleted_by_id"),
     createdAt: createdAt(),
   },
   (table) => [

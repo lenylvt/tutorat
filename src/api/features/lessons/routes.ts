@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, lte, or } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNull, lte, or } from "drizzle-orm";
 import { Hono } from "hono";
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
@@ -141,7 +141,10 @@ export const lessonRoutes = new Hono<AppEnv>()
       .select({ id: conversations.id })
       .from(conversations)
       .where(
-        card.groupId ? eq(conversations.groupId, card.groupId) : eq(conversations.lessonId, id),
+        and(
+          card.groupId ? eq(conversations.groupId, card.groupId) : eq(conversations.lessonId, id),
+          isNull(conversations.deletedAt),
+        ),
       );
 
     const teamView = isTeamViewer

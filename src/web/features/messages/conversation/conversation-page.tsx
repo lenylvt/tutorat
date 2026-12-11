@@ -1,7 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 
-import { useViewer } from "@/web/features/session";
+import { canDeleteConversation } from "@/shared/conversation/can-delete-conversation";
+import { isTeam } from "@/shared/roles";
+import { useSession, useViewer } from "@/web/features/session";
 import { useDocumentTitle } from "@/web/lib/hooks/use-document-title";
 import { useMediaQuery } from "@/web/lib/hooks/use-media-query";
 import { usePublishPageTitle } from "@/web/lib/screen/page-title-store";
@@ -10,6 +13,7 @@ import { useBackHref } from "@/web/lib/screen/use-back-href";
 
 import { conversationQuery } from "../message-queries";
 import type { ChatMessage, Conversation } from "../message-queries";
+import { useDeleteConversation } from "../use-delete-conversation";
 import { ConversationFooter } from "./footer/conversation-footer";
 import { MessageThread } from "./message-thread";
 import { ThreadSearchBar } from "./search/thread-search-bar";
@@ -36,6 +40,10 @@ function ConversationBody({
   hasListBeside: boolean;
 }) {
   const viewer = useViewer();
+  const { actor } = useSession();
+  const router = useRouter();
+  const backHref = useBackHref("/messages");
+  const deleteConversation = useDeleteConversation();
   const remove = useDeleteMessage(conversationId);
   const react = useReactToMessage(conversationId);
   const pending = usePendingMessages(conversationId, conversation.messages);
@@ -46,6 +54,20 @@ function ConversationBody({
   const leave = useLeaveConversation(conversationId);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
+
+  const canRemove =
+    actor === null &&
+    !conversation.isDeleted &&
+    canDeleteConversation(
+      { type: conversation.type ?? "direct", isMember: conversation.isMember ?? false },
+      isTeam(viewer.roles),
+    );
+
+  function removeAndGoBack() {
+    void router.navigate({ href: backHref });
+
+    deleteConversation(conversationId);
+  }
 
   function reply(message: ChatMessage) {
     setReplyingTo(message);
@@ -65,6 +87,7 @@ function ConversationBody({
           <ConversationHeader
             conversation={conversation}
             hasListBeside={hasListBeside}
+            onDelete={canRemove ? removeAndGoBack : undefined}
             onLeave={conversation.canLeave ? () => leave.mutate() : undefined}
             onSearch={search.isOpen ? undefined : search.open}
           />
