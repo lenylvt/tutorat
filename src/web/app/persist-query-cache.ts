@@ -1,4 +1,5 @@
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
+import { defaultShouldDehydrateQuery } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
 import { persistQueryClient } from "@tanstack/react-query-persist-client";
 import { del, get, set } from "idb-keyval";
@@ -35,6 +36,10 @@ export async function persistQueryCache(queryClient: QueryClient) {
   const [, restored] = persistQueryClient({
     queryClient,
     persister,
+    dehydrateOptions: {
+      shouldDehydrateQuery: (query) =>
+        query.queryKey[0] !== "magic-link" && defaultShouldDehydrateQuery(query),
+    },
     maxAge: QUERY_CACHE_MAX_AGE,
     buster: BUILD_ID,
   });

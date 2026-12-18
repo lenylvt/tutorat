@@ -39,13 +39,15 @@ export function MagicLinkPage({ token, returnPath }: MagicLinkPageProps) {
 
       // Signed in or not is what the session says, whatever the verify call answered: an already
       // spent token still lands here signed in if an earlier open of this link worked.
+      await queryClient.cancelQueries({ queryKey: sessionQuery.queryKey });
+
       const { viewer } = await queryClient.fetchQuery({ ...sessionQuery, staleTime: 0 });
 
       return viewer !== null;
     },
     retry: false,
     staleTime: Number.POSITIVE_INFINITY,
-    gcTime: Number.POSITIVE_INFINITY,
+    gcTime: 0,
   });
 
   const isSignedIn = verification.data === true;

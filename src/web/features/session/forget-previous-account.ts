@@ -38,7 +38,15 @@ export function forgetPreviousAccount(queryClient: QueryClient) {
     viewerId = next;
 
     if (previous !== undefined) {
-      queryClient.removeQueries({ predicate: (query) => query.queryHash !== SESSION_HASH });
+      queryClient.removeQueries({
+        predicate: (query) => {
+          // The link itself refreshes the session. Cancelling it here strands its observer before redirect.
+          const isVerifying =
+            query.queryKey[0] === "magic-link" && query.state.fetchStatus === "fetching";
+
+          return query.queryHash !== SESSION_HASH && !isVerifying;
+        },
+      });
     }
   });
 }

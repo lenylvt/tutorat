@@ -172,7 +172,6 @@ export function LoginPage() {
                       devLink={sent.devLink}
                       email={sent.email}
                       onChangeEmail={() => setSent(null)}
-                      onSignedIn={() => void navigate({ to: "/", replace: true })}
                     />
                   </motion.div>
                 )}

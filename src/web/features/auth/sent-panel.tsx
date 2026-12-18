@@ -18,7 +18,6 @@ type SentPanelProps = {
   devLink: string | null;
   devCode: string | null;
   onChangeEmail: () => void;
-  onSignedIn: () => void;
 };
 
 /**
@@ -26,7 +25,7 @@ type SentPanelProps = {
  * the default browser, whose cookies the app never sees. In a browser the link works too, and the
  * session poll of the login page notices it.
  */
-export function SentPanel({ email, devLink, devCode, onChangeEmail, onSignedIn }: SentPanelProps) {
+export function SentPanel({ email, devLink, devCode, onChangeEmail }: SentPanelProps) {
   const queryClient = useQueryClient();
   const [code, setCode] = useState("");
   const [isChecking, setIsChecking] = useState(false);
@@ -37,25 +36,35 @@ export function SentPanel({ email, devLink, devCode, onChangeEmail, onSignedIn }
 
     setCodeError(null);
 
-    const { error } = await authClient.signIn.emailOtp({ email, otp: value });
+    try {
+      const { error } = await authClient.signIn.emailOtp({ email, otp: value });
 
-    if (error) {
+      if (error) {
+        setCode("");
+
+        setCodeError(
+          error.code === "TOO_MANY_ATTEMPTS"
+            ? "Trop d’essais. Demandez un nouveau code."
+            : "Code incorrect ou expiré. Vérifiez le dernier e-mail reçu.",
+        );
+
+        return;
+      }
+
+      await queryClient.cancelQueries({ queryKey: sessionQuery.queryKey });
+
+      const { viewer } = await queryClient.fetchQuery({ ...sessionQuery, staleTime: 0 });
+
+      if (!viewer) {
+        setCodeError("Session introuvable. Demandez un nouveau code.");
+
+        return;
+      }
+    } catch {
+      setCodeError("Connexion interrompue. Vérifiez votre réseau puis réessayez.");
+    } finally {
       setIsChecking(false);
-
-      setCode("");
-
-      setCodeError(
-        error.code === "TOO_MANY_ATTEMPTS"
-          ? "Trop d’essais. Demandez un nouveau code."
-          : "Code incorrect ou expiré. Vérifiez le dernier e-mail reçu.",
-      );
-
-      return;
     }
-
-    await queryClient.invalidateQueries(sessionQuery);
-
-    onSignedIn();
   }
 
   return (
