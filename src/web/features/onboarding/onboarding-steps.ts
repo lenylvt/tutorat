@@ -1,4 +1,4 @@
-import { canTutor } from "@/shared/roles";
+import { canTutor, isTeam } from "@/shared/roles";
 import type { Role } from "@/shared/roles";
 import type { Level } from "@/shared/levels";
 
@@ -74,13 +74,16 @@ type Person = {
 const TUTOR_STEPS = ["chapters", "availability", "capacity"] as const;
 
 /**
- * The steps of this person's first visit. Former students only read and install; everyone else
+ * The steps of this person's first visit. Former students and team-only accounts read and install; everyone else
  * says who they are and their name, a student gives a class, and the tutor steps follow once the server has made
  * them a tutor, so the list grows when the profile is saved. A student tutor then reads and
  * accepts what tutoring asks of them.
  */
 export function onboardingSteps(person: Person, role: OnboardingRole) {
-  if (person.level === "alumni") {
+  const isTeamOnly =
+    isTeam(person.roles) && !person.roles.includes("student") && !canTutor(person.roles);
+
+  if (person.level === "alumni" || isTeamOnly) {
     return ["info", "install"] as const satisfies ReadonlyArray<OnboardingStepKey>;
   }
 

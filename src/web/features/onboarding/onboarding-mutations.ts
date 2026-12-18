@@ -16,7 +16,7 @@ function useSessionMutation<Input, Output>(mutationFn: (input: Input) => Promise
     mutationFn,
     onError: (error) => toastError(error),
     // The session decides which step comes next, so it is always re-read from the server.
-    onSuccess: async () => queryClient.invalidateQueries(sessionQuery),
+    onSuccess: async () => queryClient.invalidateQueries(sessionQuery, { throwOnError: true }),
   });
 }
 
