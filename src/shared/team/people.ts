@@ -1,12 +1,13 @@
 import { z } from "zod";
 
+import { monlyceeAddressSchema } from "../auth";
 import { LEVELS, ROLES, TRACKS, TUTOR_STATUSES } from "../db/column-values";
 import { isoDateSchema } from "../calendar/iso-date";
 
 export const personUpdateSchema = z.object({
   name: z.string().trim().min(2, "Au moins 2 caractères.").max(80),
   // Where the sign-in code goes: changing it moves the account to the new address.
-  email: z.string().trim().toLowerCase().pipe(z.email("Adresse e-mail invalide.")),
+  email: monlyceeAddressSchema,
   level: z.enum(LEVELS).nullable(),
   track: z.enum(TRACKS).nullable(),
   classId: z.string().min(1).nullable(),

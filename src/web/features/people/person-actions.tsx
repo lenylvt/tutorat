@@ -1,3 +1,4 @@
+import { DeletePersonDialog } from "./delete-person-dialog";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { LogOutIcon, ShieldAlertIcon, ShieldCheckIcon } from "@/web/lib/icons";
 import { useState } from "react";
@@ -131,7 +132,6 @@ function ReactivateButton({ person }: { person: PersonFile["person"] }) {
   );
 }
 
-/** "Agir pour" first, then sign out, then suspend last, the heaviest. */
 export function PersonActions({ person }: { person: PersonFile["person"] }) {
   const viewer = useViewer();
 
@@ -157,6 +157,7 @@ export function PersonActions({ person }: { person: PersonFile["person"] }) {
         Déconnecter
       </Button>
       {person.suspension ? <ReactivateButton person={person} /> : <SuspendDialog person={person} />}
+      {viewer.roles.includes("admin") && <DeletePersonDialog person={person} />}
     </div>
   );
 }

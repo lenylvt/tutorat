@@ -1,3 +1,4 @@
+import { identifiantOf } from "@/shared/auth";
 import { Link } from "@tanstack/react-router";
 
 import { LEVEL_LABELS, TRACK_LABELS, hasTrack } from "@/shared/levels";
@@ -45,8 +46,11 @@ export function PersonRow({ person, isSelected, onSelectedChange }: PersonRowPro
           {person.name}
           {school && <span className="font-normal text-muted-foreground"> · {school}</span>}
         </Link>
-        <span className="truncate text-muted-foreground text-sm" title={person.email}>
-          {person.email}
+        <span
+          className="truncate text-muted-foreground text-sm"
+          title={identifiantOf(person.email)}
+        >
+          {identifiantOf(person.email)}
           {person.lastSeenAt && ` · vu ${formatAgo(person.lastSeenAt)}`}
         </span>
       </div>

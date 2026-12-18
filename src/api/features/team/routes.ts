@@ -12,7 +12,7 @@ import { teamGroupRoutes } from "./booking/group-routes";
 import { teamLessonRoutes } from "./booking/lesson-routes";
 import { teamOpenHourRoutes } from "./booking/open-hour-routes";
 import { teamRequestRoutes } from "./booking/request-routes";
-import { newPersonRoutes } from "./new-person-routes";
+import { newPersonRoutes } from "./accounts/new-person-routes";
 import { teamConversationRoutes } from "./team-conversation-routes";
 
 export const teamRoutes = new Hono<AppEnv>()

@@ -1,3 +1,4 @@
+import { ImportPeopleDialog } from "./import-people-dialog";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
@@ -75,7 +76,10 @@ export function PeoplePage({ filters, onFiltersChange }: PeoplePageProps) {
         selected.size > 0 ? (
           <BulkActions onDone={() => setSelected(new Set())} userIds={[...selected]} />
         ) : (
-          <NewPersonDialog />
+          <div className="flex flex-wrap gap-2">
+            {people.data && <ImportPeopleDialog people={people.data} />}
+            <NewPersonDialog />
+          </div>
         )
       }
       hint="Les élèves, les tuteurs et l’équipe : ouvrez une fiche pour la modifier, ou sélectionnez plusieurs personnes pour agir sur toutes."

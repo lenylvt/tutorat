@@ -1,7 +1,8 @@
+import { parseIdentifiants } from "@/shared/team/parse-identifiants";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { identifiantOf, MONLYCEE_DOMAIN, monlyceeAddressSchema } from "@/shared/auth";
+import { identifiantOf, MONLYCEE_DOMAIN } from "@/shared/auth";
 import { useSession } from "@/web/features/session";
 import { api } from "@/web/lib/api";
 import { call } from "@/web/lib/api-call";
@@ -16,32 +17,6 @@ const allowlistQuery = {
   queryKey: ["team", "allowlist"],
   queryFn: async () => call(api.api.team.school.allowlist.$get()),
 };
-
-function parseIdentifiants(text: string) {
-  const tokens = [
-    ...new Set(
-      text
-        .split(/[\s,;]+/u)
-        .map((token) => token.trim().toLowerCase())
-        .filter((token) => token !== ""),
-    ),
-  ];
-
-  const addresses: Array<string> = [];
-  const invalid: Array<string> = [];
-
-  for (const token of tokens) {
-    const parsed = monlyceeAddressSchema.safeParse(token);
-
-    if (parsed.success) {
-      addresses.push(parsed.data);
-    } else {
-      invalid.push(token);
-    }
-  }
-
-  return { addresses: [...new Set(addresses)], invalid };
-}
 
 function AllowlistEditor({ initial, canEdit }: { initial: Array<string>; canEdit: boolean }) {
   const queryClient = useQueryClient();

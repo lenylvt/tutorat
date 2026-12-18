@@ -1,3 +1,4 @@
+import { identifiantOf } from "@/shared/auth";
 import { useQuery } from "@tanstack/react-query";
 
 import { LEVEL_LABELS, TRACK_LABELS, hasTrack } from "@/shared/levels";
@@ -27,7 +28,7 @@ const TAB_LABELS = {
 
 function schoolLine(person: PersonFile["person"]) {
   const parts = [
-    person.email,
+    identifiantOf(person.email),
     person.level &&
       `${LEVEL_LABELS[person.level]}${hasTrack(person.level) && person.track ? ` ${TRACK_LABELS[person.track]}` : ""}`,
     person.className,

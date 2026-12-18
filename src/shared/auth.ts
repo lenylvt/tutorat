@@ -15,7 +15,7 @@ export const monlyceeAddressSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .transform((value) => value.replace(new RegExp(`@${MONLYCEE_DOMAIN}$`, "u"), ""))
+  .transform((value) => value.replace(/@monlycee\.net$/iu, ""))
   .pipe(
     z
       .string()
@@ -30,5 +30,5 @@ export const monlyceeAddressSchema = z
 
 /** What a person types for an address: "jeanne.baut@monlycee.net" becomes "jeanne.baut". */
 export function identifiantOf(address: string) {
-  return address.replace(new RegExp(`@${MONLYCEE_DOMAIN}$`, "u"), "");
+  return address.replace(/@monlycee\.net$/iu, "");
 }

@@ -1,3 +1,4 @@
+import { displayName } from "@/shared/display-name";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -50,10 +51,6 @@ function emptyDraft() {
   return draft;
 }
 
-/**
- * An account made by the team for someone who has not signed up: they get an e-mail and sign in
- * with this address, onboarding already done.
- */
 export function NewPersonDialog() {
   const school = useSchool();
   const viewer = useViewer();
@@ -122,18 +119,29 @@ export function NewPersonDialog() {
           <DialogHeader>
             <DialogTitle>Nouvelle personne</DialogTitle>
             <DialogDescription>
-              Son adresse est ajoutée à la liste autorisée ; un tuteur ou un prof créé ici est
-              validé d’office.
+              La personne recevra une invitation. Les tuteurs et les profs sont validés d’office.
             </DialogDescription>
           </DialogHeader>
           <DialogPanel className="flex flex-col gap-4">
             <Field>
-              <FieldLabel>Adresse e-mail</FieldLabel>
+              <FieldLabel>Identifiant Monlycée</FieldLabel>
               <Input
                 autoComplete="off"
                 className="pointer-coarse:text-[16px]"
-                onChange={(event) => setDraft({ ...draft, email: event.target.value })}
-                type="email"
+                onChange={(event) => {
+                  const email = event.target.value.trim().toLowerCase();
+
+                  setDraft({
+                    ...draft,
+                    email,
+                    name:
+                      draft.name === "" || draft.name === displayName(draft.email)
+                        ? displayName(email)
+                        : draft.name,
+                  });
+                }}
+                autoCapitalize="none"
+                placeholder="prenom.nom"
                 value={draft.email}
               />
             </Field>

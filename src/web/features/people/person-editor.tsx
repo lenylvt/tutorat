@@ -1,3 +1,4 @@
+import { identifiantOf } from "@/shared/auth";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import type { z } from "zod";
@@ -41,7 +42,7 @@ export function PersonEditor({ person }: { person: PersonFile["person"] }) {
 
   const [draft, setDraft] = useState<PersonUpdate>({
     name: person.name,
-    email: person.email,
+    email: identifiantOf(person.email),
     level: person.level,
     track: person.track,
     classId: person.classId,
@@ -92,15 +93,15 @@ export function PersonEditor({ person }: { person: PersonFile["person"] }) {
           />
         </Field>
         <Field>
-          <FieldLabel>Adresse e-mail</FieldLabel>
+          <FieldLabel>Identifiant Monlycée</FieldLabel>
           <Input
             autoComplete="off"
             className="pointer-coarse:text-[16px]"
             onChange={(event) => setDraft({ ...draft, email: event.target.value })}
-            type="email"
+            autoCapitalize="none"
             value={draft.email}
           />
-          <FieldDescription>Le code de connexion part à cette adresse.</FieldDescription>
+          <FieldDescription>Cet identifiant sert à se connecter.</FieldDescription>
         </Field>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

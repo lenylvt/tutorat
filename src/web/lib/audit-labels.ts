@@ -44,6 +44,7 @@ const AUDIT_LABELS = new Map(
     "message.delete": "Message supprimé",
     "open_hour.update": "Open Hours modifiées",
     "periods.update": "Grille des créneaux modifiée",
+    "person.delete": "Compte supprimé",
     "person.create": "Compte créé par l’équipe",
     "request.assign": "Demande attribuée à un tuteur",
     "request.broadcast": "Demande proposée à tous les tuteurs",
